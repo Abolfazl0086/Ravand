@@ -5,7 +5,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/ravand.svg'
+  './icons/ravand-192.png'
 ];
 
 self.addEventListener('install', event => {
