@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="2">
+<meta name="ravand-version" content="3">
+<meta name="ravand-version-name" content="1.1">
 <script>window.addEventListener('error',function(){window.__ravandErr=true})</script>
 <title>Ravand</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
@@ -303,6 +304,10 @@ h1{font-size:26px;letter-spacing:-.5px}
 .calagenda{display:grid;gap:8px}.cal-add-row{display:flex;justify-content:center;padding:12px 0}.cal-add-trigger{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--panel);color:var(--ac);font-size:26px;line-height:1;box-shadow:var(--shadow-soft);cursor:pointer}.cal-add-trigger:hover{background:var(--acs);border-color:var(--ac)}.calagenda-day{border:1px solid var(--ln);background:var(--panel);border-radius:12px;padding:12px}.calagenda-day h3{margin:0 0 8px;font-size:15px}.calagenda-day.active{border-color:var(--ac)}.calitem{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--ln)}.calitem:first-of-type{border-top:0}.calcheck{width:19px;height:19px;flex:none;margin-top:3px;accent-color:var(--ac)}.calitem.done .caltext{text-decoration:line-through;color:var(--mu)}.caltext{flex:1;overflow-wrap:anywhere}.calpriority{font-size:11px;color:var(--mu)}
 @media(max-width:760px){.calmonth,.calweekheads{gap:2px}.calday{padding:3px;min-height:76px;border-radius:7px}.calday.selected{padding:2px}.calnum{min-width:22px;height:22px;font-size:12px}.calchip{font-size:10px;padding:2px 3px}.calcount{display:block;margin:0;font-size:10px}.calbar{padding:8px}.calbar .caltitle{min-width:100%;order:-1}}
 
+.side-footer{margin-top:24px;padding:14px 8px 6px;border-top:1px solid var(--ln);display:grid;gap:9px}
+.side-version{font-size:12px;color:var(--mu);text-align:center;direction:rtl}
+.side-version strong{font-variant-numeric:tabular-nums;color:var(--tx);font-weight:700}
+@media(max-width:760px){.side-footer{margin-top:18px}}
 </style>
 </head>
 <body>
@@ -424,7 +429,8 @@ function side(){
   const nav=(v,label,n,c)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}">${c?`<i class="dot" style="background:${c}"></i>`:`<span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':'folder')}</span>`}<span class="nav-label">${label}</span><span class="n">${n?fa(n):''}</span></button>`;
   $('#side').innerHTML=`<div class="brand"><span class="brandMark">${svgI("check")}</span><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+
    `<h4>پروژه‌ها</h4>`+(treeRows(open,nav)||'<div class="sub" style="padding:0 10px;margin:0">هنوز پروژه‌ای ندارید</div>')+
-   `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>`;
+   `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>
+   <div class="side-footer"><div class="side-version">نسخه <strong>1.1</strong></div></div>`;
   $('#proj').innerHTML=moveOpts('inbox');
   const cur=['inbox','today','upcoming'].includes(S.view)?'inbox':S.view;$('#proj').value=cur;
 }
