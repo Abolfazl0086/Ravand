@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="ravand-version" content="3">
+<meta name="ravand-version-name" content="1.1">
+<meta name="theme-color" content="#167b6d">
+<link rel="manifest" href="./manifest.webmanifest">
 <title>Ravand</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap">
 <style>
@@ -301,6 +305,13 @@ h1{font-size:26px;letter-spacing:-.5px}
 .calagenda{display:grid;gap:8px}.cal-add-row{display:flex;justify-content:center;padding:12px 0}.cal-add-trigger{width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--panel);color:var(--ac);font-size:26px;line-height:1;box-shadow:var(--shadow-soft);cursor:pointer}.cal-add-trigger:hover{background:var(--acs);border-color:var(--ac)}.calagenda-day{border:1px solid var(--ln);background:var(--panel);border-radius:12px;padding:12px}.calagenda-day h3{margin:0 0 8px;font-size:15px}.calagenda-day.active{border-color:var(--ac)}.calitem{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--ln)}.calitem:first-of-type{border-top:0}.calcheck{width:19px;height:19px;flex:none;margin-top:3px;accent-color:var(--ac)}.calitem.done .caltext{text-decoration:line-through;color:var(--mu)}.caltext{flex:1;overflow-wrap:anywhere}.calpriority{font-size:11px;color:var(--mu)}
 @media(max-width:760px){.calmonth,.calweekheads{gap:2px}.calday{padding:3px;min-height:76px;border-radius:7px}.calday.selected{padding:2px}.calnum{min-width:22px;height:22px;font-size:12px}.calchip{font-size:10px;padding:2px 3px}.calcount{display:block;margin:0;font-size:10px}.calbar{padding:8px}.calbar .caltitle{min-width:100%;order:-1}}
 
+.side-footer{margin-top:24px;padding:14px 8px 6px;border-top:1px solid var(--ln);display:grid;gap:9px}
+.install-app{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid color-mix(in srgb,var(--ac) 30%,var(--ln));background:var(--acs);color:var(--ac);border-radius:11px;padding:9px 10px;font-weight:700;font-size:13px}
+.install-app:hover{filter:brightness(.98)}
+.install-app:disabled{opacity:.65;cursor:default}
+.side-version{font-size:12px;color:var(--mu);text-align:center;direction:rtl}
+.side-version strong{font-variant-numeric:tabular-nums;color:var(--tx);font-weight:700}
+@media(max-width:760px){.side-footer{margin-top:18px}.install-app{min-height:42px}}
 </style>
 </head>
 <body>
@@ -422,7 +433,8 @@ function side(){
   const nav=(v,label,n,c)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}">${c?`<i class="dot" style="background:${c}"></i>`:`<span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':'folder')}</span>`}<span class="nav-label">${label}</span><span class="n">${n?fa(n):''}</span></button>`;
   $('#side').innerHTML=`<div class="brand"><span class="brandMark">${svgI("check")}</span><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+
    `<h4>پروژه‌ها</h4>`+(treeRows(open,nav)||'<div class="sub" style="padding:0 10px;margin:0">هنوز پروژه‌ای ندارید</div>')+
-   `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>`;
+   `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>
+   <div class="side-footer"><button class="install-app" id="pwaInstall" type="button">نصب Ravand روی دسکتاپ</button><div class="side-version">نسخه <strong>1.1</strong></div></div>`;
   $('#proj').innerHTML=moveOpts('inbox');
   const cur=['inbox','today','upcoming'].includes(S.view)?'inbox':S.view;$('#proj').value=cur;
 }
@@ -692,5 +704,105 @@ $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
 document.addEventListener('keydown',e=>{if(e.target.id==='np'&&e.key==='Enter')$('#npb').click();if(e.target.id==='sp'&&e.key==='Enter')$('#spb').click()});
 render();
 </script>
+
+<script>
+/* Ravand PWA: نصب دسکتاپ، اجرای آفلاین و اعلان به‌روزرسانی */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var deferredInstall=null, updateNotice=null, reloading=false;
+  var standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+
+  function showMessage(message){
+    var old=document.getElementById('ravandPwaMessage');
+    if(old)old.remove();
+    var box=document.createElement('div');
+    box.id='ravandPwaMessage';
+    box.style.cssText='position:fixed;z-index:100001;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;padding:13px 15px;border:1px solid var(--ln);border-radius:13px;background:var(--panel);color:var(--tx);box-shadow:0 8px 28px rgba(0,0,0,.2);font:13px/1.8 Vazirmatn,Tahoma,sans-serif;text-align:right';
+    box.textContent=message;
+    document.body.appendChild(box);
+    setTimeout(function(){if(box.isConnected)box.remove()},6500);
+  }
+
+  function showUpdate(registration){
+    if(updateNotice&&updateNotice.isConnected)return;
+    var waiting=registration.waiting;
+    if(!waiting)return;
+    var box=document.createElement('div');
+    box.id='ravandUpdateNotice';
+    box.dir='rtl';
+    box.style.cssText='position:fixed;z-index:100002;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:620px;margin:auto;padding:12px 14px;border:1px solid var(--ln);border-radius:13px;background:var(--panel);color:var(--tx);box-shadow:0 8px 28px rgba(0,0,0,.22);display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:13px Vazirmatn,Tahoma,sans-serif';
+    var label=document.createElement('span');
+    label.textContent='نسخه جدید Ravand آماده است';
+    label.style.cssText='flex:1;min-width:150px;font-weight:700';
+    var apply=document.createElement('button');
+    apply.type='button';apply.textContent='به‌روزرسانی';
+    apply.style.cssText='border:0;border-radius:9px;padding:7px 13px;background:var(--ac);color:#fff;font:600 13px Vazirmatn,Tahoma,sans-serif';
+    apply.addEventListener('click',function(){
+      apply.disabled=true;apply.textContent='در حال آماده‌سازی…';
+      var worker=registration.waiting;
+      if(worker)worker.postMessage({type:'SKIP_WAITING'});
+    });
+    var later=document.createElement('button');
+    later.type='button';later.textContent='بعداً';
+    later.style.cssText='border:0;background:none;color:var(--mu);padding:7px 8px;font:13px Vazirmatn,Tahoma,sans-serif';
+    later.addEventListener('click',function(){box.remove();updateNotice=null});
+    box.appendChild(label);box.appendChild(apply);box.appendChild(later);
+    document.body.appendChild(box);updateNotice=box;
+  }
+
+  function installButton(){
+    var button=document.getElementById('pwaInstall');
+    if(!button)return;
+    if(standalone){button.textContent='Ravand روی دسکتاپ نصب شده';button.disabled=true;}
+    else if(deferredInstall){button.textContent='نصب Ravand روی دسکتاپ';button.disabled=false;}
+    else{button.textContent='نصب Ravand روی دسکتاپ';button.disabled=false;}
+  }
+
+  window.addEventListener('beforeinstallprompt',function(event){
+    event.preventDefault();deferredInstall=event;installButton();
+  });
+  window.addEventListener('appinstalled',function(){
+    standalone=true;deferredInstall=null;installButton();
+    showMessage('Ravand با موفقیت روی دستگاه نصب شد.');
+  });
+
+  document.addEventListener('click',async function(event){
+    var button=event.target.closest('#pwaInstall');
+    if(!button)return;
+    if(standalone){showMessage('Ravand روی دستگاه شما نصب شده است. می‌توانید آن را از منوی Start یا فهرست برنامه‌ها اجرا کنید.');return;}
+    if(deferredInstall){
+      deferredInstall.prompt();
+      try{await deferredInstall.userChoice;}catch(e){}
+      deferredInstall=null;installButton();
+    }else{
+      showMessage('برای نصب، در مرورگر Chrome یا Edge منوی سه‌نقطه را باز کنید و گزینه Install Ravand یا نصب برنامه را انتخاب کنید. برای نصب اولیه باید اینترنت وصل باشد.');
+    }
+  });
+
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(registration){
+    function checkWaiting(){if(registration.waiting&&navigator.serviceWorker.controller)showUpdate(registration);}
+    checkWaiting();
+    registration.addEventListener('updatefound',function(){
+      var worker=registration.installing;
+      if(!worker)return;
+      worker.addEventListener('statechange',function(){
+        if(worker.state==='installed'&&navigator.serviceWorker.controller)checkWaiting();
+      });
+    });
+    window.addEventListener('focus',function(){if(navigator.onLine)registration.update().catch(function(){});});
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible'&&navigator.onLine)registration.update().catch(function(){});
+    });
+    setInterval(function(){if(navigator.onLine)registration.update().catch(function(){});},60*60*1000);
+  }).catch(function(error){console.warn('Ravand offline support could not start:',error);});
+
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloading)return;
+    reloading=true;window.location.reload();
+  });
+  installButton();
+})();
+</script>
+
 </body>
 </html>
