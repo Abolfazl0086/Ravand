@@ -71,7 +71,7 @@
   if(!S.kb||typeof S.kb!=='object')S.kb={};
 
   /* Reuse the existing attachment database so older files remain available. */
-  let fileDB=null;
+  let fileDB=null;const fileMem=new Map();
   const dbReady=new Promise(resolve=>{
     try{
       const req=indexedDB.open('karha-files',1);
@@ -87,9 +87,9 @@
     tx.onerror=()=>reject(tx.error);
     tx.onabort=()=>reject(tx.error);
   });
-  const putFile=async(id,blob)=>{await dbReady;if(fileDB)await dbAction('readwrite',s=>s.put({id,blob}))};
-  const getFile=async id=>{await dbReady;return fileDB?dbAction('readonly',s=>s.get(id)).then(x=>x&&x.blob):null};
-  const delFile=async id=>{await dbReady;if(fileDB)try{await dbAction('readwrite',s=>s.delete(id))}catch(e){}};
+  const putFile=async(id,blob)=>{await dbReady;if(fileDB)await dbAction('readwrite',s=>s.put({id,blob}));else fileMem.set(id,blob)};
+  const getFile=async id=>{await dbReady;return fileDB?dbAction('readonly',s=>s.get(id)).then(x=>x&&x.blob):fileMem.get(id)};
+  const delFile=async id=>{await dbReady;fileMem.delete(id);if(fileDB)try{await dbAction('readwrite',s=>s.delete(id))}catch(e){}};
   const pendingUploads=[];
   const expandedNotes=new Set(),expandedFiles=new Set();
 
@@ -220,7 +220,7 @@
     const projOptions='<option value="" '+(!t.p?'selected':'')+'>بدون پروژه</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'" '+(t.p===p.id?'selected':'')+'>'+esc(p.n)+'</option>').join('');
     const form='<h2>'+(id?'ویرایش کار':'کار جدید')+'<button id="x">'+I('x')+'</button></h2>'+
       '<input id="mt" maxlength="200" value="'+esc(t.t)+'" placeholder="عنوان کار...">'+
-      '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-30,180,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
+      '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-365,730,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
       '<label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
       '<label class="fl">'+I('folder')+'<select id="md_j">'+projOptions+'</select></label>'+
       '<label class="fl">'+I('rep')+'<select id="md_r">'+[['none','بدون تکرار'],['day','هر روز'],['week','هر هفته'],['month','هر ماه'],['year','هر سال']].map(o=>'<option value="'+o[0]+'" '+((t.rep||'none')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
@@ -268,7 +268,7 @@
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null;
     const dueOpts='<option value="">بدون مهلت</option>'+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(dueOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
-    const blocked=new Set([p.id]);let changed=true;while(changed){changed=false;S.projects.forEach(x=>{if(blocked.has(x.par)&&!blocked.has(x.id)){blocked.add(x.id);changed=true}})}
+    const blocked=new Set(p.id?[p.id]:[]);let changed=true;while(changed){changed=false;S.projects.forEach(x=>{if(x.par&&blocked.has(x.par)&&!blocked.has(x.id)){blocked.add(x.id);changed=true}})}
     const parents='<option value="">بدون پروژه والد</option>'+S.projects.filter(x=>!blocked.has(x.id)).map(x=>'<option value="'+esc(x.id)+'" '+(p.par===x.id?'selected':'')+'>'+esc(x.n)+'</option>').join('');
     modal('<h2>'+(editId?'ویرایش پروژه':'پروژه جدید')+'<button id="x">'+I('x')+'</button></h2><input id="pn" value="'+esc(p.n)+'" placeholder="نام پروژه"><textarea id="pd" placeholder="توضیحات پروژه">'+esc(p.d||'')+'</textarea><div class="f2"><label class="fl">'+I('folder')+'<select id="pp">'+parents+'</select></label><label class="fl">'+I('cal')+'<select id="pDue">'+dueOpts+'</select></label><label class="fl">رنگ<select id="pc"><option value="#2de2b4">سبز</option><option value="#9b7bff">بنفش</option><option value="#3b9bff">آبی</option><option value="#f5b23c">نارنجی</option><option value="#35d46b">سبز روشن</option></select></label></div><button class="btn big" id="ap">ذخیره پروژه</button>');
     q('#pc').value=p.c||'#2de2b4';
@@ -303,7 +303,7 @@
   }
   async function resetAppData(){
     if(!confirm('همهٔ کارها، پروژه‌ها، یادداشت‌ها و فایل‌های پیوست پاک شوند؟'))return;
-    try{await dbReady;if(fileDB)await dbAction('readwrite',s=>s.clear())}catch(e){}
+    try{await dbReady;if(fileDB)await dbAction('readwrite',s=>s.clear());fileMem.clear()}catch(e){}
     S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};S.theme='dark';S.view='home';S.pid='';S.day=0;S.cd=0;S.pr={n:'',a:0};
     try{localStorage.removeItem('rv1');localStorage.removeItem('karha-v1');localStorage.removeItem('karha-theme')}catch(e){}
     save();persistLegacy();render();toast('برنامه بازنشانی شد');
@@ -364,9 +364,9 @@
     if(b.id==='backup'){await exportBackup();return}
     if(b.id==='restoreBtn'){q('#restoreFile').click();return}
     if(b.id==='restoreFile')return;
-    if(b.id==='resetApp'){q('#resetModal').hidden=false;return}
-    if(b.id==='resetCancel'){q('#resetModal').hidden=true;return}
-    if(b.id==='resetConfirm'){q('#resetModal').hidden=true;await resetAppData();return}
+    if(b.id==='resetApp'){q('#resetModal').hidden=false;q('#resetModal').classList.add('on');return}
+    if(b.id==='resetCancel'){q('#resetModal').hidden=true;q('#resetModal').classList.remove('on');return}
+    if(b.id==='resetConfirm'){q('#resetModal').hidden=true;q('#resetModal').classList.remove('on');await resetAppData();return}
     if(b.id==='manualUpdate'){await manualUpdate(b);return}
     if(b.id==='addsec'){addS();return}
   });
