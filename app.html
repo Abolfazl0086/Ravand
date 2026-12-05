@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="4">
+<meta name="ravand-version" content="5">
 <meta name="ravand-version-name" content="1.1">
 <script>window.addEventListener('error',function(){window.__ravandErr=true})</script>
 <title>Ravand</title>
@@ -336,6 +336,67 @@ h1{font-size:26px;letter-spacing:-.5px}
 .composer-field:focus-within,.composer-title:focus,.composer-note:focus{border-color:var(--ac)!important;outline:none;box-shadow:0 0 0 2px var(--acs)}
 @media(max-width:520px){.task-composer{padding:11px 10px 12px;border-radius:14px}.composer-fields{gap:6px}.composer-field{min-height:41px;padding:4px 6px;gap:5px}.composer-field>.ico{width:17px;height:17px;flex-basis:17px}.field-control select,.field-control .pill{font-size:12px}.composer-head h2{font-size:17px}.composer-note{min-height:62px}}
 @media(max-width:350px){.composer-fields{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Refined task composer — calmer hierarchy and compact controls */
+.task-composer{
+  padding:15px 17px 14px!important;
+  border:1px solid color-mix(in srgb,var(--ac) 17%,var(--ln))!important;
+  border-radius:15px!important;
+  background:var(--panel)!important;
+  box-shadow:0 5px 18px rgba(24,55,47,.055)!important;
+}
+.composer-head{padding:0 0 8px!important;margin:0 0 9px!important;border-bottom:1px solid var(--ln)}
+.composer-head h2{font-size:16px!important;display:flex;align-items:center;gap:8px}
+.composer-head h2:after{content:none!important}
+.composer-head h2:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--acs)}
+.composer-close{width:29px!important;height:29px!important;border-radius:9px!important;font-size:19px!important}
+.composer-title{
+ min-height:46px!important;margin:0 0 10px!important;padding:8px 12px!important;
+ border:1px solid var(--ln)!important;border-radius:10px!important;
+ background:var(--bg)!important;font-size:15px!important;font-weight:600;
+}
+.composer-title::placeholder{font-weight:400;color:var(--mu);opacity:.85}
+.composer-fields{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:0 0 9px!important}
+.composer-field{min-height:40px!important;padding:4px 8px!important;gap:6px!important;border-radius:9px!important;background:var(--bg)!important}
+.composer-field>.ico{width:16px!important;height:16px!important;flex-basis:16px!important}
+.field-control select,.field-control .pill{font-size:12px!important;min-height:28px!important}
+.field-chevron{font-size:16px!important}
+.composer-note{min-height:56px!important;margin:0 0 8px!important;padding:8px 11px!important;border-radius:9px!important;background:var(--bg)!important;font-size:13px!important;line-height:1.7!important}
+.composer-attachment{
+ width:auto!important;min-height:35px!important;display:inline-flex!important;
+ margin:0 0 0!important;padding:6px 10px!important;border-radius:9px!important;
+ background:transparent!important;border:1px dashed var(--ln)!important;
+ color:var(--mu)!important;font-size:12px!important;
+}
+.composer-attachment:hover{border-color:var(--ac)!important;background:var(--acs)!important;color:var(--ac)!important}
+.composer-attachment .ico{width:16px!important;height:16px!important}
+.composer-files{margin:8px 0!important}
+.composer-submit{
+ width:auto!important;min-width:126px;min-height:37px!important;display:inline-flex!important;
+ margin:0 8px 0 0!important;padding:7px 15px!important;border-radius:9px!important;
+ background:var(--ac)!important;color:#fff!important;font-size:13px!important;
+ box-shadow:0 3px 9px color-mix(in srgb,var(--ac) 18%,transparent)!important;
+}
+:root[data-theme="dark"] .composer-submit{color:#10201d!important}
+.composer-submit .ico{width:16px!important;height:16px!important}
+.composer-field:focus-within,.composer-title:focus,.composer-note:focus{
+ border-color:var(--ac)!important;outline:none!important;box-shadow:0 0 0 3px var(--acs)!important
+}
+@media(max-width:760px){
+ .task-composer{padding:12px!important;border-radius:13px!important}
+ .composer-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .composer-field{min-height:41px!important;padding:4px 7px!important}
+ .composer-title{min-height:44px!important}
+ .composer-note{min-height:54px!important}
+ .composer-submit{min-width:116px!important;min-height:39px!important}
+}
+@media(max-width:360px){
+ .task-composer{padding:10px!important}
+ .composer-fields{gap:6px!important}
+ .composer-field{gap:4px!important;padding-inline:5px!important}
+ .field-control select,.field-control .pill{font-size:11px!important}
+}
 
 </style>
 </head>
