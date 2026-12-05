@@ -665,6 +665,7 @@ async function manualUpdate(button){
     const version=readVersion(html);
     localStorage.setItem('ravand-ota-html',html);
     localStorage.setItem('ravand-ota-v',String(version));
+    localStorage.setItem('ravand-ota-boot','1');
     document.open();document.write(html);document.close();
   };
   try{
@@ -673,16 +674,19 @@ async function manualUpdate(button){
     const html=await response.text();
     if(!valid(html))throw new Error('invalid');
     const remote=readVersion(html);
-    if(remote>current){apply(html);return}
+    const rejected=Number(localStorage.getItem('ravand-ota-bad')||0);
+    if(remote>current&&remote>rejected){apply(html);return}
     let cached='';
     try{cached=localStorage.getItem('ravand-ota-html')||''}catch(e){}
-    if(valid(cached)&&readVersion(cached)>current){apply(cached);return}
-    if(remote===current)toast('برنامه به‌روز است؛ نسخهٔ '+remote+' نصب شده است');
+    if(valid(cached)&&readVersion(cached)>current&&readVersion(cached)>rejected){apply(cached);return}
+    if(remote>rejected&&remote===current)toast('برنامه به‌روز است؛ نسخهٔ '+remote+' نصب شده است');
+    else if(remote<=rejected)toast('این نسخه قبلاً به‌دلیل خطای اجرا کنار گذاشته شده است؛ نسخهٔ جدیدتری لازم است');
     else toast('نسخهٔ فعلی از نسخهٔ منتشرشده جدیدتر است');
   }catch(error){
     let cached='';
+    const rejected=Number(localStorage.getItem('ravand-ota-bad')||0);
     try{cached=localStorage.getItem('ravand-ota-html')||''}catch(e){}
-    if(valid(cached)&&readVersion(cached)>current){apply(cached);return}
+    if(valid(cached)&&readVersion(cached)>current&&readVersion(cached)>rejected){apply(cached);return}
     toast('بررسی بروزرسانی انجام نشد؛ اتصال اینترنت را بررسی کنید');
   }finally{
     if(document.contains(button)){button.disabled=false;button.textContent=oldText}
@@ -894,12 +898,13 @@ pend();
 $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
 document.addEventListener('keydown',e=>{if(e.target.id==='projectName'&&e.key==='Enter'){e.preventDefault();saveProjectForm()}});
 render();
+/* Android OTA health handshake: reaching the first successful render confirms the update booted. */
+try{if(!window.__ravandErr)localStorage.removeItem('ravand-ota-boot')}catch(e){}
 </script>
 <script>
 /* Ravand OTA updater: نسخهٔ جدید را از GitHub Pages می‌گیرد و برای اجرای بعدی ذخیره می‌کند */
 (function(){
   var BASE='https://abolfazl0086.github.io/Ravand/';
-  try{setTimeout(function(){if(!window.__ravandErr)localStorage.removeItem('ravand-ota-boot')},4000)}catch(e){}
   function toast(){
     var d=document.createElement('div');
     d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;background:var(--panel,#fff);color:var(--tx,#222);border:1px solid var(--ln,#ccc);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 18px rgba(0,0,0,.25);font:600 14px Vazirmatn,Tahoma,sans-serif';
