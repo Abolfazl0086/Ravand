@@ -655,7 +655,7 @@ render();
 
   window.tform=function(id,def,pr,st,en){
     pendingUploads.length=0;
-    const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.view==='proj'&&S.pid?S.pid:(S.projects[0]?S.projects[0].id:''),pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
+    const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.view==='proj'&&S.pid?S.pid:(S.projects[0]?S.projects[0].id:''),cat:S.taskCat||'',pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
     if(!t)return;
     const options=(start,end,current)=>(current!=null&&(current<start||current>end)?'<option value="'+current+'" selected>'+esc(dateLabel(current))+'</option>':'')+Array.from({length:end-start+1},(_,i)=>start+i).map(n=>'<option value="'+n+'" '+(current===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
     const projOptions='<option value="" '+(!t.p?'selected':'')+'>بدون پروژه</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'" '+(t.p===p.id?'selected':'')+'>'+esc(p.n)+'</option>').join('');
