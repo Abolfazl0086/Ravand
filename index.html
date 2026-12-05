@@ -442,7 +442,11 @@ render();
       S.pr=S.pr||{n:'',a:0};
       S.theme=localStorage.getItem('karha-theme')||S.theme||'dark';
       save();
-    }catch(e){console.warn('Ravand migration skipped',e)}
+    }catch(e){
+      /* Never expose prototype demo data if a legacy migration cannot be read. */
+      S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};
+      console.warn('Ravand migration skipped; initialized a clean state',e);
+    }
     try{localStorage.setItem('ravand-design-migrated','1')}catch(e){}
   }
   S.tasks=(S.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({...t,p:typeof t.p==='string'?t.p:'',pr:t.pr||'low',rep:t.rep||'none',files:Array.isArray(t.files)?t.files:[],done:!!t.done}));
