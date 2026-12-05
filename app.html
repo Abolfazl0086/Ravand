@@ -309,32 +309,33 @@ h1{font-size:26px;letter-spacing:-.5px}
 .side-version strong{font-variant-numeric:tabular-nums;color:var(--tx);font-weight:700}
 @media(max-width:760px){.side-footer{margin-top:18px}}
 
-/* New task composer — inspired by the approved reference */
-.task-composer{position:relative;margin:8px 0 18px;padding:22px 24px 20px;border:1px solid var(--ln);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,var(--ac)),var(--panel));box-shadow:0 16px 38px rgba(0,0,0,.10)}
-.composer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 15px;margin-bottom:18px;border-bottom:1px solid var(--ln)}
-.composer-head h2{margin:0;font-size:25px;font-weight:700;line-height:1.5}
-.composer-head h2:after{content:"";display:inline-block;width:7px;height:34px;margin-inline-start:13px;vertical-align:middle;border-radius:8px;background:var(--ac)}
-.composer-close{width:48px;height:48px;border:1px solid var(--ln);border-radius:50%;background:var(--side);color:var(--mu);font-size:30px;line-height:1}
+/* Compact task composer refinement */
+.task-composer{position:relative;margin:6px 0 14px;padding:13px 15px 14px;border:1px solid var(--ln);border-radius:17px;background:var(--panel);box-shadow:0 7px 20px rgba(0,0,0,.07)}
+.composer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 1px 9px;margin-bottom:10px;border-bottom:1px solid var(--ln)}
+.composer-head h2{margin:0;font-size:18px;font-weight:700;line-height:1.45}
+.composer-head h2:after{content:"";display:inline-block;width:4px;height:21px;margin-inline-start:8px;vertical-align:middle;border-radius:5px;background:var(--ac)}
+.composer-close{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:50%;background:var(--side);color:var(--mu);font-size:22px;line-height:1}
 .composer-close:hover{background:var(--acs);color:var(--ac)}
-.composer-title{width:100%;min-height:54px;margin-bottom:13px;padding:9px 14px!important;border:1px solid var(--ln)!important;border-radius:13px!important;background:var(--bg)!important}
-.composer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:16px}
-.composer-field{min-width:0;min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 13px;border:1px solid var(--ln);border-radius:16px;background:color-mix(in srgb,var(--panel) 90%,var(--bg));color:var(--ac)}
-.composer-field>.ico{width:27px;height:27px;stroke-width:2}
+.composer-title{width:100%;min-height:42px;margin:0 0 9px;padding:7px 11px!important;border:1px solid var(--ln)!important;border-radius:10px!important;background:var(--bg)!important;font-size:14px!important}
+.composer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.composer-field{min-width:0;min-height:44px;display:flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--ln);border-radius:11px;background:var(--bg);color:var(--ac)}
+.composer-field>.ico{width:19px;height:19px;flex:0 0 19px;stroke-width:1.9}
 .field-control{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end}
-.field-control select,.field-control .pill{width:100%;min-width:0;min-height:42px;padding:5px 7px;border:0;background:transparent;color:var(--tx);font-size:16px;text-align:right}
+.field-control select,.field-control .pill{width:100%;min-width:0;min-height:30px;padding:3px 4px;border:0;background:transparent;color:var(--tx);font-size:13px;text-align:right}
 .field-control select{appearance:none;direction:rtl}
 .field-control .pill{border:0;text-align:right}
-.field-chevron{font-size:26px;line-height:1;color:var(--mu);padding-inline:3px}
-.composer-note{display:block;width:100%;min-height:112px;margin:0 0 13px!important;padding:14px 16px!important;border:1px solid var(--ln)!important;border-radius:16px!important;background:var(--bg)!important;resize:vertical;font-size:16px}
-.composer-attachment{width:100%;min-height:68px;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 13px;padding:12px 16px;border:1px solid var(--ln);border-radius:16px;background:var(--side);font-size:16px;color:var(--mu);text-align:right}
-.composer-attachment .ico{width:26px;height:26px}
-.composer-files{margin:0 0 13px!important}
+.field-chevron{font-size:19px;line-height:1;color:var(--mu);padding-inline:1px}
+.composer-note{display:block;width:100%;min-height:68px;margin:0 0 8px!important;padding:9px 11px!important;border:1px solid var(--ln)!important;border-radius:11px!important;background:var(--bg)!important;resize:vertical;font-size:13px!important}
+.composer-attachment{width:100%;min-height:40px;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 0 8px;padding:7px 11px;border:1px solid var(--ln);border-radius:10px;background:var(--side);font-size:13px;color:var(--mu);text-align:right}
+.composer-attachment .ico{width:19px;height:19px}
+.composer-files{margin:0 0 8px!important}
 .legacy-control{display:none!important}
-.composer-submit{width:100%;min-height:68px;margin:0!important;border:0;border-radius:18px;background:linear-gradient(100deg,#22cda9,#16bfa1);color:#08231e!important;font-size:22px;font-weight:700;box-shadow:0 8px 20px rgba(22,191,161,.18)}
-.composer-submit .ico{width:26px;height:26px}
-.reopen-composer{width:100%;min-height:54px;margin:8px 0 18px;border:1px solid var(--ln);border-radius:14px;background:var(--panel);color:var(--ac);font:700 16px Vazirmatn,Tahoma,sans-serif}
-@media(max-width:760px){.task-composer{padding:16px 14px;border-radius:19px}.composer-head{padding-bottom:12px;margin-bottom:13px}.composer-head h2{font-size:22px}.composer-close{width:42px;height:42px}.composer-fields{gap:9px}.composer-field{min-height:56px;padding:6px 9px;gap:7px;border-radius:13px}.composer-field>.ico{width:21px;height:21px}.field-control select,.field-control .pill{font-size:14px}.field-chevron{font-size:22px}.composer-note{min-height:100px;font-size:15px}.composer-attachment{min-height:58px}.composer-submit{min-height:60px;font-size:19px}}
-@media(max-width:390px){.composer-fields{grid-template-columns:minmax(0,1fr)}.composer-field{min-height:53px}}
+.composer-submit{width:100%;min-height:46px;margin:0!important;border:0;border-radius:11px;background:var(--ac);color:#08231e!important;font-size:15px;font-weight:700;box-shadow:none}
+.composer-submit .ico{width:19px;height:19px}
+.reopen-composer{width:100%;min-height:42px;margin:6px 0 14px;border:1px solid var(--ln);border-radius:11px;background:var(--panel);color:var(--ac);font:700 14px Vazirmatn,Tahoma,sans-serif}
+.composer-field:focus-within,.composer-title:focus,.composer-note:focus{border-color:var(--ac)!important;outline:none;box-shadow:0 0 0 2px var(--acs)}
+@media(max-width:520px){.task-composer{padding:11px 10px 12px;border-radius:14px}.composer-fields{gap:6px}.composer-field{min-height:41px;padding:4px 6px;gap:5px}.composer-field>.ico{width:17px;height:17px;flex-basis:17px}.field-control select,.field-control .pill{font-size:12px}.composer-head h2{font-size:17px}.composer-note{min-height:62px}}
+@media(max-width:350px){.composer-fields{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
