@@ -37,7 +37,7 @@
   }
 
   /* Remove demo records from the visual prototype; preserve real user data through migration. */
-  if(!localStorage.getItem('rv1')){
+  if(!localStorage.getItem('ravand-design-migrated')){
     try{
       const old=JSON.parse(localStorage.getItem('karha-v1')||'null');
       if(old && (Array.isArray(old.tasks)||Array.isArray(old.projects))){
@@ -62,6 +62,7 @@
       S.theme=localStorage.getItem('karha-theme')||S.theme||'dark';
       save();
     }catch(e){console.warn('Ravand migration skipped',e)}
+    try{localStorage.setItem('ravand-design-migrated','1')}catch(e){}
   }
   S.tasks=(S.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({...t,p:typeof t.p==='string'?t.p:'',pr:t.pr||'low',rep:t.rep||'none',files:Array.isArray(t.files)?t.files:[],done:!!t.done}));
   S.projects=(S.projects||[]).filter(p=>p&&p.id).map(p=>({...p,n:p.n||p.name||'پروژه',d:p.d||p.description||'',c:p.c||p.color||'#4386c6',par:p.par||'',milestones:Array.isArray(p.milestones)?p.milestones:[]}));
@@ -98,7 +99,7 @@
   function taskCard(t){
     const p=project(t.p),isDone=!!t.done;
     const fileCount=(t.files||[]).length;
-    return '<div class="row '+(isDone?'done':'')+'" style="--c:'+p.c+'"><button class="cb" data-task-toggle="'+esc(t.id)+'" data-day="'+(t.day==null?'':t.day)+'">'+I('check')+'</button><span class="tt">'+esc(t.t)+'</span><span class="tag" style="--c:'+p.c+'">'+esc(p.n)+'</span><span class="tag" style="--c:'+priorityColor(t.pr)+'">'+priorityText(t.pr)+'</span><span class="meta">'+(t.day==null?'':dateLabel(t.day))+(t.tm?' • '+esc(t.tm):'')+(t.rep&&t.rep!=='none'?' • تکرار':'')+'</span><span class="ra"><button data-te="'+esc(t.id)+'" title="ویرایش">'+I('edit')+'</button><button data-note="'+esc(t.id)+'" title="جزئیات">'+I('doc')+'</button><button data-att="'+esc(t.id)+'" title="پیوست‌ها">'+I('clip')+(fileCount?' '+fa(fileCount):'')+'</button><button data-td="'+esc(t.id)+'" title="حذف">'+I('x')+'</button></span>'+(expandedNotes.has(String(t.id))?'<div class="pn"><textarea class="note" data-task-note="'+esc(t.id)+'" rows="3" placeholder="جزئیات کار...">'+esc(t.n||'')+'</textarea></div>':'')+taskFilesHtml(t)+'</div>';
+    return '<div class="row '+(isDone?'done':'')+'" style="--c:'+p.c+'"><button class="cb" data-task-toggle="'+esc(t.id)+'" data-day="'+(t.occDay!=null?t.occDay:(t.day==null?'':t.day))+'">'+I('check')+'</button><span class="tt">'+esc(t.t)+'</span><span class="tag" style="--c:'+p.c+'">'+esc(p.n)+'</span><span class="tag" style="--c:'+priorityColor(t.pr)+'">'+priorityText(t.pr)+'</span><span class="meta">'+(t.day==null?'':dateLabel(t.day))+(t.tm?' • '+esc(t.tm):'')+(t.rep&&t.rep!=='none'?' • تکرار':'')+'</span><span class="ra"><button data-te="'+esc(t.id)+'" title="ویرایش">'+I('edit')+'</button><button data-note="'+esc(t.id)+'" title="جزئیات">'+I('doc')+'</button><button data-att="'+esc(t.id)+'" title="پیوست‌ها">'+I('clip')+(fileCount?' '+fa(fileCount):'')+'</button><button data-task-delete="'+esc(t.id)+'" title="حذف">'+I('x')+'</button></span>'+(expandedNotes.has(String(t.id))?'<div class="pn"><textarea class="note" data-task-note="'+esc(t.id)+'" rows="3" placeholder="جزئیات کار...">'+esc(t.n||'')+'</textarea></div>':'')+taskFilesHtml(t)+'</div>';
   }
   const tasksForDay = day => S.tasks.flatMap(t=>{
     if(!t.rep||t.rep==='none')return t.day===day?[t]:[];
@@ -173,6 +174,7 @@
     const monthDays=[];let d=first;while(jp(d).month===j.month&&monthDays.length<32){monthDays.push(d);d++}
     const start=(dateOf(first).getDay()+1)%7,weekStart=anchor-((dateOf(anchor).getDay()+1)%7);
     const days=mode==='week'?Array.from({length:7},(_,i)=>weekStart+i):mode==='day'?[anchor]:Array.from({length:Math.ceil((start+monthDays.length)/7)*7},(_,i)=>first-start+i);
+    CM={f:first,len:monthDays.length};
     const cells=days.map(n=>{const a=tasksForDay(n);return '<button class="cc '+(n===0?'td ':'')+(n===anchor?'sl':'')+'" data-cs="'+n+'"><b>'+fa(jp(n).day)+'</b>'+a.slice(0,2).map(t=>'<span class="ct" style="--c:'+project(t.p).c+'">'+esc(t.t)+'</span>').join('')+(a.length>2?'<small>+'+fa(a.length-2)+'</small>':'')+'</button>'}).join('');
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجوی کارها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('cal','تقویم','نمای ماهانه، هفتگی و روزانه با تاریخ شمسی')+'<div class="toolbar"><div class="seg">'+[['month','ماه'],['week','هفته'],['day','روز']].map(o=>'<button data-cm="'+o[0]+'" class="'+(mode===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div><div class="dn"><button data-cn="-1">'+I('chR')+'</button><div>'+F(anchor,{month:'long',year:'numeric'})+'</div><button data-cn="1">'+I('chL')+'</button></div><button class="sel" data-ct>امروز</button><button class="btn" data-ca>'+I('plus')+'کار جدید</button></div><div class="sec"><div class="cg">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<div class="wd">'+x+'</div>').join('')+cells+'</div></div>'+(mode==='day'?'<div class="sec">'+listTasks(tasksForDay(anchor))+'</div>':'');
   }
@@ -258,7 +260,7 @@
       const name=q('#pn').value.trim();if(!name){q('#pn').focus();return}
       const off=q('#pDue').value,dueISO=off===''?'':dayISO(Number(off)),due=off===''?'بدون مهلت':dateLabel(Number(off));
       const data={n:name,d:q('#pd').value.trim(),par:q('#pp').value,c:q('#pc').value,due,dueISO,ic:'folder',st:'act'};
-      if(editId)Object.assign(p,data);else{data.id='p'+Date.now();data.createdAt=Date.now();data.archived=false;data.milestones=[];S.projects.push(data);S.kb[p.id]=DEFSEC();S.pid=data.id}
+      if(editId)Object.assign(p,data);else{data.id='p'+Date.now();data.createdAt=Date.now();data.archived=false;data.milestones=[];S.projects.push(data);S.kb[data.id]=DEFSEC();S.pid=data.id}
       close();save();persistLegacy();render();
     };
   };
@@ -301,6 +303,7 @@
       if(!remote||html.length<5000||!html.includes('</html>'))throw new Error('invalid');
       const rejected=Number(localStorage.getItem('ravand-ota-bad')||0);
       if(remote>current&&remote>rejected){
+        try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML)}catch(e){}
         localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));localStorage.setItem('ravand-ota-boot','1');
         document.open();document.write(html);document.close();return;
       }
@@ -320,6 +323,7 @@
   window.bind=function(){originalBind();};
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.taskDelete){const t=S.tasks.find(x=>idEq(x.id,b.dataset.taskDelete));if(t){for(const f of t.files||[])await delFile(f.id);S.tasks=S.tasks.filter(x=>!idEq(x.id,b.dataset.taskDelete));save();persistLegacy();render()}return}
     if(b.dataset.taskToggle){
       e.preventDefault();const t=S.tasks.find(x=>idEq(x.id,b.dataset.taskToggle));if(!t)return;
       const day=b.dataset.day===''?null:Number(b.dataset.day);
@@ -372,4 +376,5 @@
   const oldTheme=localStorage.getItem('karha-theme');
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
+  try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
 })();
