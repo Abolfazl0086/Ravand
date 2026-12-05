@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="13">
+<meta name="ravand-version" content="14">
 <meta name="ravand-version-name" content="1.1">
 <script>window.addEventListener('error',function(){window.__ravandErr=true})</script>
 <title>Ravand</title>
@@ -565,7 +565,7 @@ const pName=id=>id==='inbox'?'بدون پروژه':(S.projects.find(p=>p.id===id
 function side(){
  const t=iso(today()),open=S.tasks.filter(x=>!x.done),cnt={today:open.filter(x=>x.date&&x.date<=t).length,upcoming:open.filter(x=>x.date>t).length};
  const nav=(v,l,n)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}"><span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':v==='projects'?'folder':'settings')}</span><span class="nav-label">${l}</span><span class="n">${n?fa(n):''}</span></button>`;
- $('#side').innerHTML=`<div class="brand"><button class="brandMark menu-close" id="closeMenuBtn" type="button" aria-label="بستن فهرست" title="بستن فهرست">${svgI("check")}</button><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+nav('projects','پروژه‌ها',S.projects.filter(p=>!p.archived).length)+nav('settings','تنظیمات')+`<div class="side-footer"><button class="install-app" id="pwaInstall" type="button">نصب Ravand روی دسکتاپ</button><div class="side-version">نسخه <strong>1.1</strong></div></div>`;
+ $('#side').innerHTML=`<div class="brand"><button class="brandMark menu-close" id="closeMenuBtn" type="button" aria-label="بستن فهرست" title="بستن فهرست">${svgI("check")}</button><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+nav('projects','پروژه‌ها',S.projects.filter(p=>!p.archived).length)+nav('settings','تنظیمات')+`<div class="side-footer">${(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform())?"":'<button class="install-app" id="pwaInstall" type="button">نصب Ravand روی دسکتاپ</button>'}<div class="side-version">نسخه <strong>1.1</strong></div></div>`;
  $('#proj').innerHTML=moveOpts('inbox');$('#proj').value=['inbox','today','upcoming','calendar','settings','projects'].includes(S.view)?'inbox':S.view;
 }
 function ptree(){const out=[],walk=(par,d,path)=>S.projects.filter(p=>(p.par||'')===par).forEach(p=>{const pa=[...path,p.name];out.push({id:p.id,name:p.name,color:p.color,depth:d,path:pa});walk(p.id,d+1,pa)});walk('',0,[]);return out}
