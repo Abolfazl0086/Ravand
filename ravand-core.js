@@ -121,7 +121,7 @@
   }
   function taskCounts(){
     const today=tasksForDay(0),open=S.tasks.filter(t=>!t.done);
-    return {today:today.length,open:open.length,done:S.tasks.filter(t=>t.done).length,important:S.tasks.filter(t=>t.pr==='high'&&!t.done).length,late:S.tasks.filter(t=>!t.done&&t.day!=null&&t.day<0).length};
+    return {today:today.length,open:open.length,done:S.tasks.filter(t=>t.done).length,important:S.tasks.filter(t=>t.pr==='high'&&!t.done).length,late:S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0).length};
   }
   function pageHead(icon,title,sub){
     return '<div class="ban"><div class="bt"><span class="bico">'+I(icon)+'</span><div><h1>'+title+'</h1><p>'+sub+'</p></div></div></div>';
@@ -190,7 +190,7 @@
       '<div class="kb '+(S.kv?'':'list')+'">'+K.map(s=>'<div class="col" data-col="'+esc(s.id)+'" style="--c:'+s.c+'"><div class="sh"><h2>'+I(s.ic||'list')+esc(s.n)+'</h2><span class="sp"></span><button class="link" data-ak="'+esc(s.id)+'">'+I('plus')+'کارت</button></div>'+s.t.map(t=>'<div class="kc '+(t.done?'done':'')+'" draggable="true" data-k="'+esc(t.id)+'" style="--c:'+s.c+'"><div class="row"><span class="tt">'+esc(t.t)+'</span><span class="ra"><button data-ke="'+esc(t.id)+'">'+I('edit')+'</button><button data-kd="'+esc(t.id)+'">'+I('x')+'</button></span></div><small>'+esc(t.d||'')+'</small></div>').join('')+'</div>').join('')+'</div>';
   }
   function taskListPage(kind){
-    const c=taskCounts(),list=kind==='imp'?S.tasks.filter(t=>t.pr==='high'&&!t.done):kind==='done'?S.tasks.filter(t=>t.done):S.tasks.filter(t=>!t.done&&t.day!=null&&t.day<0);
+    const c=taskCounts(),list=kind==='imp'?S.tasks.filter(t=>t.pr==='high'&&!t.done):kind==='done'?S.tasks.filter(t=>t.done):S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0);
     const title=kind==='imp'?'کارهای مهم':kind==='done'?'تکمیل‌شده':'عقب‌افتاده';
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead(kind==='imp'?'star':kind==='done'?'ok':'flag',title,'کارهای مرتبط با وضعیت انتخاب‌شده')+'<div class="sec"><div class="sh"><h2>'+fa(list.length)+' کار</h2><span class="sp"></span>'+(kind==='imp'?'<button class="btn" data-new>'+I('plus')+'کار جدید</button>':'')+'</div>'+listTasks(list)+'</div>';
   }
@@ -222,7 +222,7 @@
   }
   function tagsPage(){return '<div class="top"><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('tag','برچسب‌ها','این بخش برای مدیریت برچسب‌ها در نسخه‌های بعدی حفظ شده است.')+'<div class="sec empty">ساختار این بخش حفظ شده و در مرحلهٔ بعدی تکمیل می‌شود.</div>';}
   function notifications(){
-    const overdue=S.tasks.filter(t=>!t.done&&t.day!=null&&t.day<0),today=tasksForDay(0).filter(t=>!t.done);
+    const overdue=S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0),today=tasksForDay(0).filter(t=>!t.done);
     modal('<h2>اعلان‌ها<button id="x">'+I('x')+'</button></h2><h3>عقب‌افتاده</h3>'+listTasks(overdue)+'<h3>امروز</h3>'+listTasks(today));
   }
 
