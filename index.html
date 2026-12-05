@@ -2,7 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="ravand-version" content="15">\n<meta name="ravand-version-name" content="1.2">\n<meta name="theme-color" content="#167b6d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="ravand-version" content="15">
+<meta name="ravand-version-name" content="1.2">
+<meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" href="./icons/ravand.svg">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
@@ -158,7 +161,10 @@ body.scl .top{padding-inline-start:200px}
 @media(max-width:1100px){.cols,.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){aside{position:fixed;inset:0 0 0 auto;z-index:40;transform:translateX(100%);transition:.3s}aside.open{transform:none}.menu{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card)}.grid{grid-template-columns:1fr}.ban{flex-direction:column-reverse;align-items:flex-start}.art{display:none}.row{flex-wrap:wrap}main{padding:12px}.search{flex:1}}
 </style>
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/ravand-192.png">\n<link rel="apple-touch-icon" href="./icons/ravand-192.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<style>
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/ravand-192.png">
+<link rel="apple-touch-icon" href="./icons/ravand-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
 /* Integration refinements */
 #resetModal[hidden]{display:none!important}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -169,7 +175,8 @@ body.scl .top{padding-inline-start:200px}
 .task-actions button{border:1px solid var(--bd);border-radius:9px;padding:5px 8px;color:var(--mu)}
 .task-actions button:hover{background:var(--card2);color:var(--ac)}
 @media(max-width:760px){.settings-grid{grid-template-columns:1fr}.settings-grid .sec{padding:14px}}
-</style>\n</head>
+</style>
+</head>
 <body data-app-mode="web">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
 <aside id="side" class="open"></aside>
@@ -366,7 +373,8 @@ document.onkeydown=e=>{if(e.key=="Escape")close()};
 const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].includes(h)))S.view=h;
 render();
 </script>
-<script>\n/* Ravand integration layer: preserves the supplied visual system while restoring legacy workflows. */
+<script>
+/* Ravand integration layer: preserves the supplied visual system while restoring legacy workflows. */
 (function () {
   'use strict';
   const q = s => document.querySelector(s);
@@ -745,7 +753,10 @@ render();
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
   try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
-})();\n</script>\n<script>\n
+})();
+</script>
+<script>
+
 /* Ravand web PWA: install prompt and controlled offline updates */
 (function(){
   if(!('serviceWorker' in navigator))return;
@@ -774,5 +785,6 @@ render();
   var reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
   updateInstall();
 })();
-\n</script></body>
+
+</script></body>
 </html>
