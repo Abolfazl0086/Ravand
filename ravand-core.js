@@ -18,7 +18,7 @@
   const oldPriority = p => p==='high'?1:p==='mid'?2:p==='low'?3:4;
   const repOld = {day:'daily',week:'weekly',month:'monthly',year:'yearly',none:''};
   const repNew = {daily:'day',weekly:'week',monthly:'month',yearly:'year'};
-  const oldView = v => v==='proj'?(S.pid||'projects'):({home:'inbox',today:'today',upcoming:'upcoming',projects:'projects',calendar:'calendar',settings:'settings',plan:'today',imp:'inbox',late:'today',done:'inbox',notes:'inbox',tags:'inbox'}[v]||'inbox');
+  const oldView = v => v==='proj'?(S.pid||'projects'):({home:'inbox',all:'inbox',today:'today',upcoming:'upcoming',projects:'projects',calendar:'calendar',settings:'settings',plan:'today',imp:'inbox',late:'today',done:'inbox',notes:'inbox',tags:'inbox'}[v]||'inbox');
 
   /* Keep the previous storage contract readable by already-installed versions. */
   function persistLegacy(){
@@ -57,7 +57,7 @@
           return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.archived?'pause':'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:false};
         });
         S.nts=[];S.kb={};S.ex=[];S.fm={};
-        if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'home'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
+        if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
       } else {
         S.tasks=[];S.projects=[];S.nts=[];S.kb={};
       }
@@ -141,6 +141,14 @@
       '<div class="stats">'+stat('#2de2b4','ok',done,'تکمیل‌شده')+stat('#3b9bff','list',A.length,'کل کارها')+stat('#f5b23c','chart',pc+'٪','پیشرفت')+stat('#35d46b','clock',A.filter(t=>t.st).length,'زمان‌بندی‌شده')+'</div>'+
       '<div class="cols"><div class="sec"><div class="sh"><h2>'+I('ok')+'کارهای روز</h2><span class="sp"></span><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+listTasks(A)+'</div><div class="sec"><div class="sh"><h2>'+I('clock')+'برنامه روز</h2></div>'+(A.filter(t=>t.st).sort((a,b)=>(a.st||'').localeCompare(b.st||'')).map(t=>'<div class="tli"><small>'+esc(t.tm||t.st)+'</small>'+esc(t.t)+'</div>').join('')||'<p class="empty">برای این روز ساعتی ثبت نشده است.</p>')+'</div></div>';
   }
+  function allTasksPage(){
+    const filter=S.allFilter||'all',open=S.tasks.filter(t=>!t.done),done=S.tasks.filter(t=>t.done);
+    const sortTasks=a=>a.sort((x,y)=>({high:0,mid:1,low:2,none:3}[x.pr]??3)-({high:0,mid:1,low:2,none:3}[y.pr]??3)||(x.day??99999)-(y.day??99999));
+    const groups=[{id:'',n:'بدون پروژه',c:'#899692'},...S.projects.map(p=>({id:p.id,n:p.n,c:p.c}))];
+    const groupHtml=filter==='done'?'':groups.map(g=>{const list=sortTasks(open.filter(t=>String(t.p||'')===String(g.id)));return list.length?'<div class="sec"><div class="sh"><h2><i class="dot" style="background:'+g.c+'"></i>'+esc(g.n)+'</h2><span class="sp"></span><span class="meta">'+fa(list.length)+' کار باز</span></div>'+listTasks(list)+'</div>':''}).join('');
+    const doneHtml=filter==='open'?'':(done.length?'<div class="sec"><div class="sh"><h2>'+I('ok')+'انجام‌شده</h2><span class="sp"></span><span class="meta">'+fa(done.length)+' کار</span></div>'+listTasks(sortTasks(done.slice()))+'</div>':'');
+    return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در همه کارها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('list','فهرست همه کارها','همهٔ کارهای باز و تکمیل‌شده، دسته‌بندی‌شده بر اساس پروژه')+'<div class="toolbar"><div class="seg"><button data-allfilter="all" class="'+(filter==='all'?'on':'')+'">همه</button><button data-allfilter="open" class="'+(filter==='open'?'on':'')+'">باز</button><button data-allfilter="done" class="'+(filter==='done'?'on':'')+'">تکمیل‌شده</button></div><span class="sp"></span><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+(open.length||done.length?groupHtml+doneHtml:'<div class="empty">هنوز کاری ثبت نشده است.</div>');
+  }
   function upcomingPage(){
     const future=S.tasks.filter(t=>(!t.rep||t.rep==='none')&&t.day!=null&&t.day>0&&!t.done).map(t=>({...t,occDay:t.day}));
     for(let d=1;d<=90;d++)future.push(...tasksForDay(d).filter(t=>t.rep&&t.rep!=='none'&&!t.done).map(t=>({...t,occDay:d})));
@@ -150,7 +158,7 @@
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در کارهای آینده..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('cal','کارهای آینده','کارهای برنامه‌ریزی‌شده در روزهای پیش رو')+'<div class="toolbar"><button class="sel" data-go="today">بازگشت به امروز</button><span class="sp"></span><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+(items.length?[...groups.entries()].map(([d,list])=>'<div class="sec"><div class="sh"><h2>'+esc(dateLabel(d))+'</h2><span class="sp"></span><span class="meta">'+fa(list.length)+' کار</span></div>'+listTasks(list)+'</div>').join(''):'<div class="empty">کار آینده‌ای ثبت نشده است.</div>');
   }
   function sideBar(){
-    return '<div style="height:58px;flex:none"></div>'+NAV.map((n,i)=>n?'<button class="nav '+(S.view===n[0]||(n[0]==="projects"&&S.view==="proj")||(n[0]==="notes"&&S.view==="note")?"on":"")+'" data-go="'+n[0]+'">'+I(n[2])+n[1]+'</button>'+(i===1?'<button class="nav '+(S.view==="upcoming"?"on":"")+'" data-go="upcoming">'+I('cal')+'کارهای آینده</button>':''):'<hr>').join('')+'<div class="tip">'+I('leaf')+'با برنامه‌ریزی بهتر،<br>به اهدافت نزدیکتر شو...</div><div class="rnd"><button id="th" title="تغییر تم">'+I('moon')+'</button><button data-go="plan" title="آمار">'+I('chart')+'</button></div>';
+    return '<div style="height:58px;flex:none"></div>'+NAV.map((n,i)=>n?'<button class="nav '+(S.view===n[0]||(n[0]==="projects"&&S.view==="proj")||(n[0]==="notes"&&S.view==="note")?"on":"")+'" data-go="'+n[0]+'">'+I(n[2])+n[1]+'</button>'+(i===0?'<button class="nav '+(S.view==="all"?"on":"")+'" data-go="all">'+I('list')+'فهرست کارها</button>':'')+(i===1?'<button class="nav '+(S.view==="upcoming"?"on":"")+'" data-go="upcoming">'+I('cal')+'کارهای آینده</button>':''):'<hr>').join('')+'<div class="tip">'+I('leaf')+'با برنامه‌ریزی بهتر،<br>به اهدافت نزدیکتر شو...</div><div class="rnd"><button id="th" title="تغییر تم">'+I('moon')+'</button><button data-go="plan" title="آمار">'+I('chart')+'</button></div>';
   }
   function projectsPage(){
     const qv=(S.pq||'').trim().toLowerCase(),filter=S.pst||'all',sort=S.projectSort||'newest';
@@ -218,6 +226,7 @@
   }
 
   window.home=homePage;
+  window.allTasksPage=allTasksPage;
   window.today=todayPage;
   window.upcoming=upcomingPage;
   window.side=sideBar;
@@ -359,7 +368,8 @@
   const baseRender=window.render;
   window.render=function(){
     baseRender();
-    if(S.view==='settings')q('#main').innerHTML=settingsPage();
+    if(S.view==='all')q('#main').innerHTML=allTasksPage();
+    else if(S.view==='settings')q('#main').innerHTML=settingsPage();
     else if(S.view==='tags')q('#main').innerHTML=tagsPage();
     else if(S.view==='upcoming')q('#main').innerHTML=upcomingPage();
     persistLegacy();
@@ -381,6 +391,7 @@
     if(b.dataset.pedit){window.newProj(b.dataset.pedit);return}
     if(b.dataset.pchild){window.newProj(null,S.pid);return}
     if(b.dataset.ptfilter){S.ptf=b.dataset.ptfilter;render();return}
+    if(b.dataset.allfilter){S.allFilter=b.dataset.allfilter;render();return}
     if(b.dataset.parchive){const p=S.projects.find(x=>idEq(x.id,b.dataset.parchive));if(p){p.archived=!p.archived;p.st=p.archived?'pause':'act';render();toast(p.archived?'پروژه بایگانی شد':'پروژه بازگردانی شد')}return}
     if(b.dataset.pdelete){const p=S.projects.find(x=>idEq(x.id,b.dataset.pdelete));if(p&&confirm('پروژه «'+p.n+'» حذف شود؟ کارهای آن به بدون پروژه منتقل می‌شوند.')){S.tasks.forEach(t=>{if(t.p===p.id)t.p=''});S.projects.forEach(x=>{if(x.par===p.id)x.par=p.par||''});S.projects=S.projects.filter(x=>x.id!==p.id);render()}return}
     if(b.dataset.mnew){
