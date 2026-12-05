@@ -34,7 +34,7 @@
       const oldProjects = S.projects.map(p => ({
         id:String(p.id),name:p.n||p.name||'پروژه',description:p.d||p.description||'',
         color:p.c||p.color||'#4386c6',startDate:p.startISO||'',dueDate:p.dueISO||'',par:p.par||'',
-        createdAt:p.createdAt||Date.now(),archived:!!p.archived,ravandStatus:p.st||'act',
+        createdAt:p.createdAt||Date.now(),archived:!!p.archived,ravandStatus:p.st||'act',star:!!p.star,
         milestones:Array.isArray(p.milestones)?p.milestones:[]
       }));
       localStorage.setItem('karha-v1',JSON.stringify({tasks:oldTasks,projects:oldProjects,view:oldView(S.view)}));
@@ -293,7 +293,7 @@
   };
 
   window.newProj=function(editId,parentDefault){
-    const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[]};
+    const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[],star:false};
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null,startOffset=p.startISO?offsetFromISO(p.startISO):null;
     const startOpts='<option value="">بدون تاریخ شروع</option>'+(startOffset!=null&&(startOffset< -30||startOffset>335)?'<option value="'+startOffset+'" selected>'+esc(dateLabel(startOffset))+'</option>':'')+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(startOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
