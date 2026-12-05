@@ -2,7 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="ravand-version" content="15">\n<meta name="ravand-version-name" content="1.2">\n<meta name="theme-color" content="#167b6d">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="ravand-version" content="15">
+<meta name="ravand-version-name" content="1.2">
+<meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" href="./icons/ravand.svg">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
@@ -169,7 +172,8 @@ body.scl .top{padding-inline-start:200px}
 .task-actions button{border:1px solid var(--bd);border-radius:9px;padding:5px 8px;color:var(--mu)}
 .task-actions button:hover{background:var(--card2);color:var(--ac)}
 @media(max-width:760px){.settings-grid{grid-template-columns:1fr}.settings-grid .sec{padding:14px}}
-</style>\n
+</style>
+
 <script>
 /* Roll back a failed Android OTA boot to the last known working HTML. */
 (function(){
@@ -383,7 +387,8 @@ document.onkeydown=e=>{if(e.key=="Escape")close()};
 const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].includes(h)))S.view=h;
 render();
 </script>
-<script>\n/* Ravand integration layer: preserves the supplied visual system while restoring legacy workflows. */
+<script>
+/* Ravand integration layer: preserves the supplied visual system while restoring legacy workflows. */
 (function () {
   'use strict';
   const q = s => document.querySelector(s);
@@ -762,7 +767,9 @@ render();
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
   try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
-})();\n</script>\n
+})();
+</script>
+
 <script>
 /* Android OTA update notifier. The new document validates its boot before clearing the pending marker. */
 (function(){
