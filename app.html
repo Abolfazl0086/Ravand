@@ -899,7 +899,7 @@ $('#title').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
 document.addEventListener('keydown',e=>{if(e.target.id==='projectName'&&e.key==='Enter'){e.preventDefault();saveProjectForm()}});
 render();
 /* Android OTA health handshake: reaching the first successful render confirms the update booted. */
-try{if(!window.__ravandErr)localStorage.removeItem('ravand-ota-boot')}catch(e){}
+try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
 </script>
 <script>
 /* Ravand OTA updater: نسخهٔ جدید را از GitHub Pages می‌گیرد و برای اجرای بعدی ذخیره می‌کند */
