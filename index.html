@@ -405,6 +405,40 @@ h1{font-size:26px;letter-spacing:-.5px}
 }
 
 .brandMark.menu-close{border:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none}
+
+/* Settings page */
+.settings-grid{display:grid;gap:12px;max-width:680px;margin-top:8px}
+.settings-card{display:flex;align-items:flex-start;gap:14px;padding:17px;border:1px solid var(--ln);border-radius:16px;background:var(--panel);box-shadow:var(--shadow-soft)}
+.settings-card-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--acs);color:var(--ac)}
+.settings-card-icon .ico{width:20px;height:20px}
+.settings-card-body{flex:1;min-width:0}
+.settings-card h2{font-size:16px;margin:0 0 3px;color:var(--tx)}
+.settings-card p{font-size:13px;color:var(--mu);margin:0 0 12px;line-height:1.9}
+.settings-action{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;font-weight:600}
+.settings-action:hover{border-color:var(--ac);background:var(--acs);color:var(--ac)}
+.settings-danger{border-color:color-mix(in srgb,var(--bad) 35%,var(--ln))}
+.settings-danger .settings-card-icon{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.danger-action{border-color:color-mix(in srgb,var(--bad) 45%,var(--ln));background:color-mix(in srgb,var(--bad) 8%,var(--panel));color:var(--bad)}
+.danger-action:hover{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad)}
+.reset-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.56);backdrop-filter:blur(3px)}
+.reset-dialog{width:min(100%,440px);padding:22px;border:1px solid var(--ln);border-radius:18px;background:var(--panel);box-shadow:0 20px 70px rgba(0,0,0,.28);text-align:center}
+.reset-warning{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 10px;border-radius:15px;background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.reset-warning .ico{width:23px;height:23px}
+.reset-dialog h2{font-size:18px;margin:0 0 8px}
+.reset-dialog p{font-size:13px;line-height:2;color:var(--mu);margin:0 0 18px}
+.reset-dialog-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.reset-dialog-actions .settings-action{flex:1}
+@media(max-width:600px){
+ .settings-grid{gap:10px}
+ .settings-card{padding:13px;gap:11px;border-radius:14px}
+ .settings-card-icon{width:37px;height:37px;border-radius:11px}
+ .settings-card h2{font-size:15px}
+ .settings-card p{font-size:12px}
+ .settings-action{min-height:40px}
+ .reset-dialog{padding:19px 16px}
+ .reset-dialog-actions{flex-direction:column-reverse}
+}
+
 </style>
 </head>
 <body>
@@ -434,13 +468,6 @@ h1{font-size:26px;letter-spacing:-.5px}
   </div>
   <button class="reopen-composer" id="reopenAdd" type="button" hidden>＋ افزودن کار جدید</button>
   <div id="list"></div>
-  <div class="tools" aria-label="ابزارهای برنامه">
-    <button id="backup" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg> پشتیبان‌گیری</button>
-    <button id="restoreBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> بازیابی نسخه پشتیبان</button>
-    <input id="restoreFile" type="file" accept="application/json,.json" hidden>
-    <button id="theme" type="button">تغییر تم روشن/تاریک</button>
-    <p class="hint">نسخه پشتیبان شامل کارها، پروژه‌ها و فایل‌های پیوست است و روی دستگاه شما ساخته می‌شود.</p>
-  </div>
 </div></main>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -470,7 +497,8 @@ const ICONS={
  code:'<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12"/>',
  close:'<path d="m18 6-12 12M6 6l12 12"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>',
- eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' ,
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/>'
 };
 function svgI(name){return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]||ICONS.file}</svg>`}
 
@@ -492,7 +520,7 @@ if(!Array.isArray(S.tasks))S.tasks=[];
 if(!Array.isArray(S.projects))S.projects=[];
 S.tasks=S.tasks.filter(x=>x&&typeof x==='object'&&typeof x.t==='string').map(x=>({...x,p:[1,2,3,4].includes(+x.p)?+x.p:4,proj:typeof x.proj==='string'?x.proj:'inbox',done:!!x.done,files:Array.isArray(x.files)?x.files:[]}));
 S.projects=S.projects.filter(p=>p&&typeof p==='object'&&typeof p.id==='string'&&typeof p.name==='string');
-{const old=['work','personal','study'];S.projects=S.projects.filter(p=>!old.includes(p.id));S.projects.forEach(p=>{if(p.par&&!S.projects.some(q=>q.id===p.par))p.par=''});S.tasks.forEach(x=>{if(old.includes(x.proj)||!S.projects.some(p=>p.id===x.proj)&&x.proj!=='inbox')x.proj='inbox'});if(!['inbox','today','upcoming','calendar'].includes(S.view)&&!S.projects.some(p=>p.id===S.view))S.view='inbox'}
+{const old=['work','personal','study'];S.projects=S.projects.filter(p=>!old.includes(p.id));S.projects.forEach(p=>{if(p.par&&!S.projects.some(q=>q.id===p.par))p.par=''});S.tasks.forEach(x=>{if(old.includes(x.proj)||!S.projects.some(p=>p.id===x.proj)&&x.proj!=='inbox')x.proj='inbox'});if(!['inbox','today','upcoming','calendar','settings'].includes(S.view)&&!S.projects.some(p=>p.id===S.view))S.view='inbox'}
 const save=()=>{try{localStorage.setItem('karha-v1',JSON.stringify({tasks:S.tasks,projects:S.projects,view:S.view}))}catch(e){}};
 
 // Portable, self-contained backup (tasks, projects, and IndexedDB attachments).
@@ -514,6 +542,23 @@ async function importBackup(file){
   }catch(err){console.error(err);toast('فایل پشتیبان معتبر نیست یا بازیابی آن انجام نشد')}
 }
 
+async function resetAppData(){
+  try{
+    if(REC){try{REC.rec.onstop=null;REC.rec.stream.getTracks().forEach(t=>t.stop());REC.rec.stop()}catch(e){}REC=null}
+    P.files=[];
+    await ready;
+    if(DB)await idbReq('readwrite',store=>store.clear());
+    MEM.clear();
+    for(const item of CACHE.values())if(item&&item.url)URL.revokeObjectURL(item.url);
+    CACHE.clear();VIEW.clear();AT.clear();N.clear();E=null;SUB='';
+    S={tasks:[],projects:[],view:'inbox'};
+    F={date:'',anchor:today()};CAL={mode:'month',anchor:today(),addOpen:false};
+    composerOpen=false;
+    try{localStorage.removeItem('karha-theme');localStorage.removeItem('karha-seeded')}catch(e){}
+    document.documentElement.removeAttribute('data-theme');
+    closeMenu();save();render();toast('برنامه با موفقیت به حالت اولیه بازگشت');
+  }catch(err){console.error(err);toast('بازنشانی کامل انجام نشد؛ دوباره تلاش کنید')}
+}
 
 let CAL={mode:'month',anchor:today(),addOpen:false};
 let F={date:'',anchor:today()};
@@ -524,13 +569,13 @@ const pName=id=>id==='inbox'?'بدون پروژه':(S.projects.find(p=>p.id===id
 function side(){
   const t=iso(today()),open=S.tasks.filter(x=>!x.done);
   const cnt={inbox:open.filter(x=>x.proj==='inbox').length,today:open.filter(x=>x.date&&x.date<=t).length,upcoming:open.filter(x=>x.date>t).length};
-  const nav=(v,label,n,c)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}">${c?`<i class="dot" style="background:${c}"></i>`:`<span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':'folder')}</span>`}<span class="nav-label">${label}</span><span class="n">${n?fa(n):''}</span></button>`;
-  $('#side').innerHTML=`<div class="brand"><button class="brandMark menu-close" id="closeMenuBtn" type="button" aria-label="بستن فهرست" title="بستن فهرست">${svgI("check")}</button><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+
+  const nav=(v,label,n,c)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}">${c?`<i class="dot" style="background:${c}"></i>`:`<span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':v==='settings'?'settings':'folder')}</span>`}<span class="nav-label">${label}</span><span class="n">${n?fa(n):''}</span></button>`;
+  $('#side').innerHTML=`<div class="brand"><button class="brandMark menu-close" id="closeMenuBtn" type="button" aria-label="بستن فهرست" title="بستن فهرست">${svgI("check")}</button><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+nav('settings','تنظیمات')+
    `<h4>پروژه‌ها</h4>`+(treeRows(open,nav)||'<div class="sub" style="padding:0 10px;margin:0">هنوز پروژه‌ای ندارید</div>')+
    `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>
    <div class="side-footer"><button class="install-app" id="pwaInstall" type="button">نصب Ravand روی دسکتاپ</button><div class="side-version">نسخه <strong>1.1</strong></div></div>`;
   $('#proj').innerHTML=moveOpts('inbox');
-  const cur=['inbox','today','upcoming'].includes(S.view)?'inbox':S.view;$('#proj').value=cur;
+  const cur=['inbox','today','upcoming','calendar','settings'].includes(S.view)?'inbox':S.view;$('#proj').value=cur;
 }
 function ptree(){const out=[],walk=(par,d,path)=>S.projects.filter(p=>(p.par||'')===par).forEach(p=>{const pa=[...path,p.name];out.push({id:p.id,name:p.name,color:p.color,depth:d,path:pa});walk(p.id,d+1,pa)});walk('',0,[]);return out}
 function subtree(id){const r=[id];S.projects.filter(p=>p.par===id).forEach(p=>r.push(...subtree(p.id)));return r}
@@ -575,6 +620,16 @@ function list(){
     html=days.map(d=>`<div class="grp">${dayLabel(d)}</div>`+u.filter(x=>x.date===d).map(taskHtml).join('')).join('')||'<div class="empty">کار آینده‌ای ثبت نشده است.</div>';
   }else if(v==='calendar'){
     title='تقویم';sub='نمای روزانه، هفتگی و ماهانهٔ کارها';html=calendarHtml();
+  }else if(v==='settings'){
+    title='تنظیمات';sub='مدیریت ظاهر برنامه، نسخه‌های پشتیبان و اطلاعات ذخیره‌شده';
+    const dark=getComputedStyle(document.documentElement).colorScheme==='dark';
+    html=`<div class="settings-grid">
+      <section class="settings-card"><div class="settings-card-icon">${svgI('settings')}</div><div class="settings-card-body"><h2>حالت نمایش</h2><p>ظاهر برنامه را بین حالت روشن و تیره تغییر دهید. انتخاب شما ذخیره می‌شود.</p><button class="settings-action" id="theme" type="button">${dark?'فعال‌سازی حالت روشن':'فعال‌سازی حالت تیره'}</button></div></section>
+      <section class="settings-card"><div class="settings-card-icon">${svgI('download')}</div><div class="settings-card-body"><h2>پشتیبان‌گیری</h2><p>یک فایل پشتیبان از کارها، پروژه‌ها و تمام فایل‌های پیوست خود بسازید.</p><button class="settings-action" id="backup" type="button">ساخت نسخه پشتیبان</button></div></section>
+      <section class="settings-card"><div class="settings-card-icon">${svgI('file')}</div><div class="settings-card-body"><h2>بازیابی نسخه پشتیبان</h2><p>اطلاعات برنامه را از یک فایل پشتیبان قبلی بازیابی کنید. اطلاعات فعلی جایگزین می‌شوند.</p><button class="settings-action" id="restoreBtn" type="button">انتخاب فایل پشتیبان</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div></section>
+      <section class="settings-card settings-danger"><div class="settings-card-icon">${svgI('close')}</div><div class="settings-card-body"><h2>بازنشانی کامل برنامه</h2><p>تمام کارها، پروژه‌ها، فایل‌های پیوست و تنظیمات ظاهری این دستگاه برای همیشه پاک می‌شوند.</p><button class="settings-action danger-action" id="resetApp" type="button">بازنشانی کامل برنامه</button></div></section>
+    </div>
+    <div class="reset-overlay" id="resetModal" hidden><div class="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="resetDialogTitle"><div class="reset-warning">${svgI('close')}</div><h2 id="resetDialogTitle">از بازنشانی مطمئن هستید؟</h2><p>این عملیات تمام کارها، پروژه‌ها و فایل‌های پیوست ذخیره‌شده در این دستگاه را حذف می‌کند و قابل بازگشت نیست. اگر به اطلاعاتتان نیاز دارید، ابتدا از بخش پشتیبان‌گیری یک نسخه تهیه کنید.</p><div class="reset-dialog-actions"><button class="settings-action" id="resetCancel" type="button">انصراف</button><button class="settings-action danger-action" id="resetConfirm" type="button">بله، همه اطلاعات پاک شود</button></div></div></div>`;
   }else{
     const ids=subtree(v),pt=ptree(),me=pt.find(p=>p.id===v)||{depth:0,path:[pName(v)]},l=S.tasks.filter(x=>x.proj===v).sort(sortT);
     title=me.path.join(' › ');
@@ -611,7 +666,7 @@ else if(CAL.mode==='week'){const start=calWeekStart(CAL.anchor);body=`<div class
 else{const tasks=calTasks(CAL.anchor);body=`<div class="calagenda"><section class="calagenda-day active"><h3>${fmt(CAL.anchor,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>${tasks.length?tasks.map(calTask).join(''):'<div class="empty" style="padding:18px">برای این روز کاری ثبت نشده است.</div>'}<div class="cal-add-row"><button type="button" class="cal-add-trigger" data-cal-add aria-label="افزودن کار برای این روز" title="افزودن کار برای این روز">+</button></div></section></div>`}
 return calHeader()+body}
 function dateBtn(){$('#dateBtn').innerHTML=svgI('calendar')+' '+(F.date?dayLabel(F.date):'تاریخ')}
-function render(){side();list();dateBtn();const add=document.querySelector('.add');const reopen=$('#reopenAdd');const calendarClosed=S.view==='calendar'&&!CAL.addOpen;if(add)add.hidden=!composerOpen||calendarClosed;if(reopen)reopen.hidden=composerOpen||calendarClosed;save()}
+function render(){side();list();dateBtn();const add=document.querySelector('.add');const reopen=$('#reopenAdd');const calendarClosed=S.view==='calendar'&&!CAL.addOpen,settingsView=S.view==='settings';if(add)add.hidden=!composerOpen||calendarClosed||settingsView;if(reopen)reopen.hidden=composerOpen||calendarClosed||settingsView;save()}
 
 const REP={daily:'هر روز',weekly:'هر هفته',monthly:'هر ماه',yearly:'هر سال'};
 function nextRep(s,rep){
@@ -742,7 +797,7 @@ $('#side').addEventListener('touchend',e=>{
   const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(dx>70&&Math.abs(dy)<85)closeMenu();
 },{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const modal=$('#resetModal');if(modal)modal.hidden=true;closeMenu()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(!e.target.closest('.add'))$('#pop').hidden=true;return}
@@ -790,7 +845,11 @@ document.addEventListener('click',e=>{
   else if(b.id==='npb'){const n=$('#np').value.trim();if(n){const cs=['#2f6fd0','#d98200','#8e5bd0','#1f7a6d','#c0392b'];const id=uniqueStringId('p');S.projects.push({id,name:n,color:cs[S.projects.length%cs.length]});S.view=id;render()}}
   else if(b.id==='backup'){exportBackup()}
   else if(b.id==='restoreBtn'){$('#restoreFile').click()}
-  else if(b.id==='theme'){const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark';try{localStorage.setItem('karha-theme',r.dataset.theme)}catch(e){}}
+  else if(b.id==='resetApp'){const modal=$('#resetModal');if(modal){modal.hidden=false;$('#resetCancel').focus()}return}
+  else if(b.id==='resetCancel'){const modal=$('#resetModal');if(modal)modal.hidden=true;return}
+  else if(b.id==='resetModal'){b.hidden=true;return}
+  else if(b.id==='resetConfirm'){const modal=$('#resetModal');if(modal)modal.hidden=true;resetAppData();return}
+  else if(b.id==='theme'){const r=document.documentElement,d=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=d?'light':'dark';try{localStorage.setItem('karha-theme',r.dataset.theme)}catch(e){}if(S.view==='settings')render()}
 });
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.mv;if(id){const x=S.tasks.find(x=>x.id==id);x.proj=e.target.value;render()}});
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.calDone;if(id){const x=S.tasks.find(x=>String(x.id)===id);if(x)x.done=e.target.checked;render()}});
