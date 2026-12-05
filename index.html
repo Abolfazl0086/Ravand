@@ -473,9 +473,10 @@ render();
   const pendingUploads=[];
   const expandedNotes=new Set(),expandedFiles=new Set();
 
+  const fileSizeLabel=n=>!n?'پیوست':n<1024?fa(n)+' بایت':n<1048576?(n/1024).toFixed(1)+' کیلوبایت':(n/1048576).toFixed(1)+' مگابایت';
   function taskFilesHtml(t){
     if(!expandedFiles.has(String(t.id)))return '';
-    return '<div class="att" data-drop="'+esc(t.id)+'">'+(t.files||[]).map(f=>'<div class="fh fr"><span class="fn">'+esc(f.name)+'</span><span class="fs">'+esc(f.sizeLabel||'پیوست')+'</span><span class="fa"><button class="ib2" data-file-open="'+esc(f.id)+'">بازکردن</button><button class="ib2" data-file-remove="'+esc(t.id)+'|'+esc(f.id)+'">حذف</button></span></div>').join('')+'<label class="ib2">افزودن فایل<input type="file" multiple data-file-add="'+esc(t.id)+'" hidden></label></div>';
+    return '<div class="att" data-drop="'+esc(t.id)+'">'+(t.files||[]).map(f=>'<div class="fh fr"><span class="fn">'+esc(f.name)+'</span><span class="fs">'+esc(f.sizeLabel||fileSizeLabel(f.size))+'</span><span class="fa"><button class="ib2" data-file-open="'+esc(f.id)+'">بازکردن</button><button class="ib2" data-file-remove="'+esc(t.id)+'|'+esc(f.id)+'">حذف</button></span></div>').join('')+'<label class="ib2">افزودن فایل<input type="file" multiple data-file-add="'+esc(t.id)+'" hidden></label></div>';
   }
   function taskCard(t){
     const p=project(t.p),isDone=!!t.done;
