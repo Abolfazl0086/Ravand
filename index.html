@@ -314,6 +314,34 @@ h1{font-size:26px;letter-spacing:-.5px}
 .side-version{font-size:12px;color:var(--mu);text-align:center;direction:rtl}
 .side-version strong{font-variant-numeric:tabular-nums;color:var(--tx);font-weight:700}
 @media(max-width:760px){.side-footer{margin-top:18px}.install-app{min-height:42px}}
+
+/* New task composer — inspired by the approved reference */
+.task-composer{position:relative;margin:8px 0 18px;padding:22px 24px 20px;border:1px solid var(--ln);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,var(--ac)),var(--panel));box-shadow:0 16px 38px rgba(0,0,0,.10)}
+.composer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 15px;margin-bottom:18px;border-bottom:1px solid var(--ln)}
+.composer-head h2{margin:0;font-size:25px;font-weight:700;line-height:1.5}
+.composer-head h2:after{content:"";display:inline-block;width:7px;height:34px;margin-inline-start:13px;vertical-align:middle;border-radius:8px;background:var(--ac)}
+.composer-close{width:48px;height:48px;border:1px solid var(--ln);border-radius:50%;background:var(--side);color:var(--mu);font-size:30px;line-height:1}
+.composer-close:hover{background:var(--acs);color:var(--ac)}
+.composer-title{width:100%;min-height:54px;margin-bottom:13px;padding:9px 14px!important;border:1px solid var(--ln)!important;border-radius:13px!important;background:var(--bg)!important}
+.composer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.composer-field{min-width:0;min-height:62px;display:flex;align-items:center;gap:12px;padding:8px 13px;border:1px solid var(--ln);border-radius:16px;background:color-mix(in srgb,var(--panel) 90%,var(--bg));color:var(--ac)}
+.composer-field>.ico{width:27px;height:27px;stroke-width:2}
+.field-control{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end}
+.field-control select,.field-control .pill{width:100%;min-width:0;min-height:42px;padding:5px 7px;border:0;background:transparent;color:var(--tx);font-size:16px;text-align:right}
+.field-control select{appearance:none;direction:rtl}
+.field-control .pill{border:0;text-align:right}
+.field-chevron{font-size:26px;line-height:1;color:var(--mu);padding-inline:3px}
+.composer-note{display:block;width:100%;min-height:112px;margin:0 0 13px!important;padding:14px 16px!important;border:1px solid var(--ln)!important;border-radius:16px!important;background:var(--bg)!important;resize:vertical;font-size:16px}
+.composer-attachment{width:100%;min-height:68px;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 13px;padding:12px 16px;border:1px solid var(--ln);border-radius:16px;background:var(--side);font-size:16px;color:var(--mu);text-align:right}
+.composer-attachment .ico{width:26px;height:26px}
+.composer-files{margin:0 0 13px!important}
+.legacy-control{display:none!important}
+.composer-submit{width:100%;min-height:68px;margin:0!important;border:0;border-radius:18px;background:linear-gradient(100deg,#22cda9,#16bfa1);color:#08231e!important;font-size:22px;font-weight:700;box-shadow:0 8px 20px rgba(22,191,161,.18)}
+.composer-submit .ico{width:26px;height:26px}
+.reopen-composer{width:100%;min-height:54px;margin:8px 0 18px;border:1px solid var(--ln);border-radius:14px;background:var(--panel);color:var(--ac);font:700 16px Vazirmatn,Tahoma,sans-serif}
+@media(max-width:760px){.task-composer{padding:16px 14px;border-radius:19px}.composer-head{padding-bottom:12px;margin-bottom:13px}.composer-head h2{font-size:22px}.composer-close{width:42px;height:42px}.composer-fields{gap:9px}.composer-field{min-height:56px;padding:6px 9px;gap:7px;border-radius:13px}.composer-field>.ico{width:21px;height:21px}.field-control select,.field-control .pill{font-size:14px}.field-chevron{font-size:22px}.composer-note{min-height:100px;font-size:15px}.composer-attachment{min-height:58px}.composer-submit{min-height:60px;font-size:19px}}
+@media(max-width:390px){.composer-fields{grid-template-columns:minmax(0,1fr)}.composer-field{min-height:53px}}
+
 </style>
 </head>
 <body>
@@ -322,20 +350,26 @@ h1{font-size:26px;letter-spacing:-.5px}
 <aside id="side"></aside>
 <main><div class="wrap">
   <h1 id="ttl"></h1><p class="sub" id="sub"></p>
-  <div class="add">
-    <input class="t" id="title" placeholder="کار جدید را بنویسید و Enter بزنید" autocomplete="off">
-    <div class="row">
-      <button class="pill" id="dateBtn" type="button"></button>
-      <select id="prio" aria-label="اولویت"><option value="1">اولویت ۱</option><option value="2">اولویت ۲</option><option value="3">اولویت ۳</option><option value="4" selected>بدون اولویت</option></select>
-      <select id="rep" aria-label="تکرار"><option value="">بدون تکرار</option><option value="daily">هر روز</option><option value="weekly">هر هفته</option><option value="monthly">هر ماه شمسی</option><option value="yearly">هر سال شمسی</option></select>
-      <select id="proj" aria-label="پروژه"></select>
-      <button class="pill" id="noteBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg> جزئیات</button><button class="pill" id="attBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="m8 12.5 6.7-6.7a3 3 0 0 1 4.2 4.2l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.1-8.1"/></svg> پیوست‌ها</button>
-      <button class="go" id="addBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> افزودن کار</button>
+  <div class="add task-composer" id="taskComposer">
+    <div class="composer-head">
+      <h2>کار جدید</h2>
+      <button class="composer-close" id="newClose" type="button" aria-label="بستن">×</button>
     </div>
+    <input class="t composer-title" id="title" placeholder="عنوان کار را وارد کنید..." autocomplete="off" maxlength="200">
+    <div class="composer-fields">
+      <label class="composer-field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01"/></svg><span class="field-control"><button class="pill" id="dateBtn" type="button">تاریخ</button></span><span class="field-chevron">⌄</span></label>
+      <label class="composer-field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h11l-2 5 2 5H6"/></svg><span class="field-control"><select id="prio" aria-label="اولویت"><option value="1">اولویت ۱</option><option value="2">اولویت ۲</option><option value="3">اولویت ۳</option><option value="4" selected>بدون اولویت</option></select></span><span class="field-chevron">⌄</span></label>
+      <label class="composer-field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg><span class="field-control"><select id="rep" aria-label="تکرار"><option value="">بدون تکرار</option><option value="daily">هر روز</option><option value="weekly">هر هفته</option><option value="monthly">هر ماه شمسی</option><option value="yearly">هر سال شمسی</option></select></span><span class="field-chevron">⌄</span></label>
+      <label class="composer-field"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v14H3z"/><path d="M3 6l3-3h5l2 3"/></svg><span class="field-control"><select id="proj" aria-label="پروژه"></select></span><span class="field-chevron">⌄</span></label>
+    </div>
+    <textarea id="newNote" class="note composer-note" rows="3" placeholder="جزئیات کار را بنویسید..."></textarea>
+    <button class="pill composer-attachment" id="attBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="m8 12.5 6.7-6.7a3 3 0 0 1 4.2 4.2l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.1-8.1"/></svg> پیوست‌ها</button>
+    <button class="pill legacy-control" id="noteBtn" type="button">جزئیات</button>
+    <div id="newAtt" class="att composer-files" data-ndrop hidden><div class="row"><button class="pill" id="newAddF" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="m8 12.5 6.7-6.7a3 3 0 0 1 4.2 4.2l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.1-8.1"/></svg> افزودن فایل</button><button class="pill" id="newRec" type="button"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4m-4 0h8"/></svg> ضبط صدا</button><span class="rt" id="rtn"></span><input type="file" id="newFi" multiple hidden></div><div id="newList"></div><div class="hint">فایل را اینجا بیندازید یا با دکمه اضافه کنید (عکس، ویس، PDF، Word، PowerPoint، Excel، متن، کد). حداکثر ۲۵ مگابایت برای هر فایل.</div></div>
     <div class="pop" id="pop" hidden></div>
-    <textarea id="newNote" class="note" rows="3" hidden placeholder="جزئیات این کار را همین‌جا بنویسید..." style="margin-top:8px"></textarea>
-    <div id="newAtt" class="att" data-ndrop hidden style="margin-top:8px"><div class="row"><button class="pill" id="newAddF" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="m8 12.5 6.7-6.7a3 3 0 0 1 4.2 4.2l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.1-8.1"/></svg> افزودن فایل</button><button class="pill" id="newRec" type="button"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4m-4 0h8"/></svg> ضبط صدا</button><span class="rt" id="rtn"></span><input type="file" id="newFi" multiple hidden></div><div id="newList"></div><div class="hint">فایل را اینجا بیندازید یا با دکمه اضافه کنید (عکس، ویس، PDF، Word، PowerPoint، Excel، متن، کد). حداکثر ۲۵ مگابایت برای هر فایل.</div></div>
+    <button class="go composer-submit" id="addBtn" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> افزودن کار</button>
   </div>
+  <button class="reopen-composer" id="reopenAdd" type="button" hidden>＋ افزودن کار جدید</button>
   <div id="list"></div>
   <div class="tools" aria-label="ابزارهای برنامه">
     <button id="backup" type="button"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg> پشتیبان‌گیری</button>
@@ -645,6 +679,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(!e.target.closest('.add'))$('#pop').hidden=true;return}
   if(b.id==='menuBtn'){return}
+  if(b.id==='newClose'){const c=$('#taskComposer');if(c)c.hidden=true;$('#reopenAdd').hidden=false;return}
+  if(b.id==='reopenAdd'){const c=$('#taskComposer');if(c)c.hidden=false;$('#reopenAdd').hidden=true;$('#title').focus();return}
   if(b.dataset.v){S.view=b.dataset.v;render();closeMenu()}
   else if(b.dataset.calMode){CAL.mode=b.dataset.calMode;CAL.addOpen=false;render()}
   else if(b.dataset.calNav){const n=+b.dataset.calNav;if(CAL.mode==='month'){const first=pmonthStart(CAL.anchor);CAL.anchor=pmonthStart(addD(first,n*32))}else CAL.anchor=addD(CAL.anchor,CAL.mode==='week'?n*7:n);render()}
