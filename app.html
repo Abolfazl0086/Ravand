@@ -463,22 +463,43 @@ render();
   S.tasks=(S.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({...t,p:typeof t.p==='string'?t.p:'',pr:t.pr||'low',rep:t.rep||'none',files:Array.isArray(t.files)?t.files:[],done:!!t.done}));
   S.projects=(S.projects||[]).filter(p=>p&&p.id).map(p=>({...p,n:p.n||p.name||'پروژه',d:p.d||p.description||'',c:p.c||p.color||'#4386c6',par:p.par||'',categories:Array.isArray(p.categories)?p.categories:[],milestones:Array.isArray(p.milestones)?p.milestones:[]}));
   function normalizeProjectModel(){
-    const byId=new Map(S.projects.map(p=>[String(p.id),p])),roots=S.projects.filter(p=>!p.par||!byId.has(String(p.par))),rootOf=new Map();
-    const findRoot=p=>{let cur=p,seen=new Set();while(cur.par&&byId.has(String(cur.par))&&!seen.has(String(cur.id))){seen.add(String(cur.id));cur=byId.get(String(cur.par))}return cur};
-    S.projects.forEach(p=>rootOf.set(String(p.id),findRoot(p)));
+    const byId=new Map(S.projects.map(p=>[String(p.id),p])),rootOf=new Map(),rootsMap=new Map();
+    const findRoot=p=>{
+      let cur=p,path=[],seen=new Map();
+      while(cur.par&&byId.has(String(cur.par))){
+        const key=String(cur.id);
+        if(seen.has(key)){const cycle=path.slice(seen.get(key)).sort();return byId.get(cycle[0])||p}
+        seen.set(key,path.length);path.push(key);cur=byId.get(String(cur.par));
+      }
+      return cur;
+    };
+    S.projects.forEach(p=>{const root=findRoot(p);rootOf.set(String(p.id),root);rootsMap.set(String(root.id),root)});
     const categoryFor=new Map();
     S.projects.forEach(p=>{
       const root=rootOf.get(String(p.id));
-      if(root&&root!==p){root.categories=root.categories||[];let cat=root.categories.find(c=>String(c.legacyProjectId||'')===String(p.id));
-        if(!cat){cat={id:'cat-'+String(p.id),n:p.n||'دسته‌بندی',d:p.d||'',c:p.c||'#3b9bff',legacyProjectId:String(p.id)};root.categories.push(cat)}
-        categoryFor.set(String(p.id),cat.id);
+      if(root&&String(root.id)!==String(p.id)){
+        root.categories=root.categories||[];
+        let base=root.categories.find(c=>String(c.legacyProjectId||'')===String(p.id));
+        if(!base){base={id:'cat-'+String(p.id),n:p.n||'دسته‌بندی',d:p.d||'',c:p.c||'#3b9bff',legacyProjectId:String(p.id)};root.categories.push(base)}
+        categoryFor.set(String(p.id),base.id);
+        (p.categories||[]).forEach(c=>{
+          const migratedId='cat-'+String(p.id)+'-'+String(c.id);
+          if(!root.categories.some(x=>String(x.id)===migratedId))root.categories.push({...c,id:migratedId,n:(p.n||'پروژه فرعی')+' / '+(c.n||c.name||'دسته‌بندی'),legacyProjectId:String(p.id)+'::'+String(c.id)});
+          categoryFor.set(String(p.id)+'::'+String(c.id),migratedId);
+        });
         if(Array.isArray(p.milestones)&&p.milestones.length){root.milestones=root.milestones||[];p.milestones.forEach(m=>root.milestones.push({...m,id:'m-'+String(p.id)+'-'+String(m.id||Date.now()),title:(p.n||'پروژه فرعی')+' — '+(m.title||'مرحله')}))}
       }
     });
-    S.tasks=(S.tasks||[]).map(t=>{const root=rootOf.get(String(t.p||''));if(root&&String(root.id)!==String(t.p)){return {...t,p:String(root.id),cat:t.cat||categoryFor.get(String(t.p))||''}}return {...t,p:t.p&&byId.has(String(t.p))?String(t.p):'',cat:t.cat||''}});
-    S.projects=roots.map(p=>({...p,par:'',categories:(p.categories||[]).map(c=>({...c,id:String(c.id||('cat-'+Date.now())),n:c.n||c.name||'دسته‌بندی',c:c.c||'#3b9bff'}))}));
-    S.projects.forEach(p=>{if(!p.categories.length)p.categories=[{id:'cat-design',n:'طراحی رابط',c:'#f5b23c'},{id:'cat-dev',n:'توسعه',c:'#3b9bff'},{id:'cat-test',n:'آزمایش',c:'#35d46b'},{id:'cat-release',n:'انتشار',c:'#9b7bff'}];
-      const valid=new Set(p.categories.map(c=>String(c.id)));S.tasks.forEach(t=>{if(String(t.p)===String(p.id)&&t.cat&&!valid.has(String(t.cat)))t.cat=''});
+    S.tasks=(S.tasks||[]).map(t=>{
+      const key=String(t.p||''),root=rootOf.get(key);
+      if(root&&String(root.id)!==key)return {...t,p:String(root.id),cat:categoryFor.get(key+'::'+String(t.cat||''))||categoryFor.get(key)||''};
+      return {...t,p:t.p&&byId.has(String(t.p))?String(t.p):'',cat:t.cat||''};
+    });
+    S.projects=Array.from(rootsMap.values()).map(p=>({...p,par:'',categories:(p.categories||[]).map(c=>({...c,id:String(c.id||('cat-'+Date.now())),n:c.n||c.name||'دسته‌بندی',c:c.c||'#3b9bff'}))}));
+    S.projects.forEach(p=>{
+      if(!p.categories.length)p.categories=[{id:'cat-design',n:'طراحی رابط',c:'#f5b23c'},{id:'cat-dev',n:'توسعه',c:'#3b9bff'},{id:'cat-test',n:'آزمایش',c:'#35d46b'},{id:'cat-release',n:'انتشار',c:'#9b7bff'}];
+      const valid=new Set(p.categories.map(c=>String(c.id)));
+      S.tasks.forEach(t=>{if(String(t.p)===String(p.id)&&t.cat&&!valid.has(String(t.cat)))t.cat=''});
     });
   }
   normalizeProjectModel();
