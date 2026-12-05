@@ -544,7 +544,7 @@ async function importBackup(file){
 
 async function resetAppData(){
   try{
-    if(REC){try{REC.rec.onstop=null;REC.rec.stream.getTracks().forEach(t=>t.stop());REC.rec.stop()}catch(e){}REC=null}
+    if(REC){try{if(REC.tm)clearInterval(REC.tm);REC.rec.onstop=null;REC.rec.stream.getTracks().forEach(t=>t.stop());REC.rec.stop()}catch(e){}REC=null}
     P.files=[];
     await ready;
     if(DB)await idbReq('readwrite',store=>store.clear());
