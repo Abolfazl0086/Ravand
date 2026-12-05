@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/ravand-192.png">
 <link rel="apple-touch-icon" href="./icons/ravand-192.png">
-<meta name="ravand-version" content="9">
+<meta name="ravand-version" content="10">
 <meta name="ravand-version-name" content="1.1">
 <meta name="theme-color" content="#167b6d">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -627,6 +627,7 @@ function list(){
       <section class="settings-card"><div class="settings-card-icon">${svgI('settings')}</div><div class="settings-card-body"><h2>حالت نمایش</h2><p>ظاهر برنامه را بین حالت روشن و تیره تغییر دهید. انتخاب شما ذخیره می‌شود.</p><button class="settings-action" id="theme" type="button">${dark?'فعال‌سازی حالت روشن':'فعال‌سازی حالت تیره'}</button></div></section>
       <section class="settings-card"><div class="settings-card-icon">${svgI('download')}</div><div class="settings-card-body"><h2>پشتیبان‌گیری</h2><p>یک فایل پشتیبان از کارها، پروژه‌ها و تمام فایل‌های پیوست خود بسازید.</p><button class="settings-action" id="backup" type="button">ساخت نسخه پشتیبان</button></div></section>
       <section class="settings-card"><div class="settings-card-icon">${svgI('file')}</div><div class="settings-card-body"><h2>بازیابی نسخه پشتیبان</h2><p>اطلاعات برنامه را از یک فایل پشتیبان قبلی بازیابی کنید. اطلاعات فعلی جایگزین می‌شوند.</p><button class="settings-action" id="restoreBtn" type="button">انتخاب فایل پشتیبان</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div></section>
+      <section class="settings-card"><div class="settings-card-icon">${svgI('download')}</div><div class="settings-card-body"><h2>بررسی و بروزرسانی برنامه</h2><p>نسخهٔ جدید را به‌صورت دستی دریافت و روی همین دستگاه اعمال کنید. اطلاعات و کارهای ذخیره‌شده حفظ می‌شوند.</p><button class="settings-action" id="manualUpdate" type="button">بررسی و بروزرسانی</button></div></section>
       <section class="settings-card settings-danger"><div class="settings-card-icon">${svgI('close')}</div><div class="settings-card-body"><h2>بازنشانی کامل برنامه</h2><p>تمام کارها، پروژه‌ها، فایل‌های پیوست و تنظیمات ظاهری این دستگاه برای همیشه پاک می‌شوند.</p><button class="settings-action danger-action" id="resetApp" type="button">بازنشانی کامل برنامه</button></div></section>
     </div>
     <div class="reset-overlay" id="resetModal" hidden><div class="reset-dialog" role="dialog" aria-modal="true" aria-labelledby="resetDialogTitle"><div class="reset-warning">${svgI('close')}</div><h2 id="resetDialogTitle">از بازنشانی مطمئن هستید؟</h2><p>این عملیات تمام کارها، پروژه‌ها و فایل‌های پیوست ذخیره‌شده در این دستگاه را حذف می‌کند و قابل بازگشت نیست. اگر به اطلاعاتتان نیاز دارید، ابتدا از بخش پشتیبان‌گیری یک نسخه تهیه کنید.</p><div class="reset-dialog-actions"><button class="settings-action" id="resetCancel" type="button">انصراف</button><button class="settings-action danger-action" id="resetConfirm" type="button">بله، همه اطلاعات پاک شود</button></div></div></div>`;
@@ -693,6 +694,41 @@ async function putBlob(id,b){await ready;if(DB)await idbReq('readwrite',s=>s.put
 async function getBlob(id){await ready;if(DB){const r=await idbReq('readonly',s=>s.get(id));return r&&r.blob}return MEM.get(id)}
 async function delBlob(id){await ready;try{if(DB)await idbReq('readwrite',s=>s.delete(id));MEM.delete(id)}catch(e){}}
 function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},4000)}
+async function manualUpdate(button){
+  if(button.disabled)return;
+  const oldText=button.textContent;
+  button.disabled=true;button.textContent='در حال بررسی...';
+  const base='https://abolfazl0086.github.io/Ravand/';
+  const current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
+  const readVersion=html=>{const m=html.match(/name="ravand-version"\s+content="(\d+)"/);return m?Number(m[1]):0};
+  const valid=html=>typeof html==='string'&&html.length>5000&&html.includes('</html>')&&readVersion(html)>0;
+  const apply=html=>{
+    const version=readVersion(html);
+    localStorage.setItem('ravand-ota-html',html);
+    localStorage.setItem('ravand-ota-v',String(version));
+    document.open();document.write(html);document.close();
+  };
+  try{
+    const response=await fetch(base+'app.html?manual='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw new Error('network');
+    const html=await response.text();
+    if(!valid(html))throw new Error('invalid');
+    const remote=readVersion(html);
+    if(remote>current){apply(html);return}
+    let cached='';
+    try{cached=localStorage.getItem('ravand-ota-html')||''}catch(e){}
+    if(valid(cached)&&readVersion(cached)>current){apply(cached);return}
+    if(remote===current)toast('برنامه به‌روز است؛ نسخهٔ '+remote+' نصب شده است');
+    else toast('نسخهٔ فعلی از نسخهٔ منتشرشده جدیدتر است');
+  }catch(error){
+    let cached='';
+    try{cached=localStorage.getItem('ravand-ota-html')||''}catch(e){}
+    if(valid(cached)&&readVersion(cached)>current){apply(cached);return}
+    toast('بررسی بروزرسانی انجام نشد؛ اتصال اینترنت را بررسی کنید');
+  }finally{
+    if(document.contains(button)){button.disabled=false;button.textContent=oldText}
+  }
+}
 const EXT=f=>(f.name.split('.').pop()||'').toLowerCase();
 function kind(f){const e=EXT(f),t=f.type||'';if(t.startsWith('image/'))return'image';if(t.startsWith('audio/')||['mp3','wav','ogg','m4a','aac','opus','flac'].includes(e))return'audio';if(t.startsWith('text/')||CODE.has(e))return'text';return''}
 function icon(f){const e=EXT(f),k=kind(f);if(k==='image')return svgI('image');if(k==='audio')return svgI('audio');if(CODE.has(e)&&!['txt','md','log'].includes(e))return svgI('code');return svgI('file')}
@@ -845,6 +881,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='npb'){const n=$('#np').value.trim();if(n){const cs=['#2f6fd0','#d98200','#8e5bd0','#1f7a6d','#c0392b'];const id=uniqueStringId('p');S.projects.push({id,name:n,color:cs[S.projects.length%cs.length]});S.view=id;render()}}
   else if(b.id==='backup'){exportBackup()}
   else if(b.id==='restoreBtn'){$('#restoreFile').click()}
+  else if(b.id==='manualUpdate'){manualUpdate(b);return}
   else if(b.id==='resetApp'){const modal=$('#resetModal');if(modal){modal.hidden=false;$('#resetCancel').focus()}return}
   else if(b.id==='resetCancel'){const modal=$('#resetModal');if(modal)modal.hidden=true;return}
   else if(b.id==='resetModal'){b.hidden=true;return}
