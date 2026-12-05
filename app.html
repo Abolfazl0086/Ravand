@@ -846,21 +846,30 @@ render();
 </script>
 <script>
 (function(){
-  var base='https://abolfazl0086.github.io/Ravand/';
+  var base='https://abolfazl0086.github.io/Ravand/',candidateHtml='',candidateVersion=0;
+  function readVersion(html){var m=html.match(/name="ravand-version"\\s+content="(\\d+)"/);return m?Number(m[1]):0}
+  function valid(html){return typeof html==='string'&&html.length>5000&&html.indexOf('</html>')!==-1&&readVersion(html)>0}
   function notice(){
-    if(document.getElementById('ravandOtaNotice'))return;
-    var box=document.createElement('div');box.id='ravandOtaNotice';box.dir='rtl';
+    var box=document.getElementById('ravandOtaNotice');
+    if(box)return;
+    box=document.createElement('div');box.id='ravandOtaNotice';box.dir='rtl';
     box.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:12px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);box-shadow:var(--sh);display:flex;gap:10px;align-items:center;justify-content:space-between;font:600 14px Vazirmatn,Tahoma,sans-serif';
-    var label=document.createElement('span');label.textContent='نسخهٔ جدید Ravand آماده است';label.style.flex='1';
-    var apply=document.createElement('button');apply.className='btn';apply.textContent='اعمال';apply.onclick=function(){location.reload()};
+    var label=document.createElement('span');label.textContent='نسخهٔ '+candidateVersion+' از Ravand آماده است';label.style.flex='1';
+    var apply=document.createElement('button');apply.className='btn';apply.textContent='اعمال';apply.onclick=function(){
+      if(!valid(candidateHtml))return;
+      try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML);localStorage.setItem('ravand-ota-html',candidateHtml);localStorage.setItem('ravand-ota-v',String(candidateVersion));localStorage.setItem('ravand-ota-boot','1')}catch(e){}
+      document.open();document.write(candidateHtml);document.close();
+    };
     var later=document.createElement('button');later.className='sel';later.textContent='بعداً';later.onclick=function(){box.remove()};
     box.append(label,apply,later);document.body.appendChild(box);
   }
   try{
     var current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0),rejected=Number(localStorage.getItem('ravand-ota-bad')||0);
+    var cached=localStorage.getItem('ravand-ota-html')||'';
+    if(valid(cached)){var cv=readVersion(cached);if(cv>current&&cv>rejected){candidateHtml=cached;candidateVersion=cv;notice()}}
     fetch(base+'app.html?check='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(html){
-      var m=html.match(/name="ravand-version"\s+content="(\d+)"/),remote=m?Number(m[1]):0;
-      if(remote>current&&remote>rejected&&html.length>5000&&html.indexOf('</html>')!==-1){localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));notice()}
+      var remote=readVersion(html);
+      if(valid(html)&&remote>current&&remote>rejected&&remote>candidateVersion){candidateHtml=html;candidateVersion=remote;localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));notice();var box=document.getElementById('ravandOtaNotice');if(box&&box.firstChild)box.firstChild.textContent='نسخهٔ '+remote+' از Ravand آماده است'}
     }).catch(function(){});
   }catch(e){}
 })();
