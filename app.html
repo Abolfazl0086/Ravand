@@ -482,7 +482,7 @@ render();
 
   function taskFilesHtml(t){
     if(!expandedFiles.has(String(t.id)))return '';
-    return '<div class="att">'+(t.files||[]).map(f=>'<div class="fh fr"><span class="fn">'+esc(f.name)+'</span><span class="fs">'+esc(f.sizeLabel||'پیوست')+'</span><span class="fa"><button class="ib2" data-file-open="'+esc(f.id)+'">بازکردن</button><button class="ib2" data-file-remove="'+esc(t.id)+'|'+esc(f.id)+'">حذف</button></span></div>').join('')+'<label class="ib2">افزودن فایل<input type="file" multiple data-file-add="'+esc(t.id)+'" hidden></label></div>';
+    return '<div class="att" data-drop="'+esc(t.id)+'">'+(t.files||[]).map(f=>'<div class="fh fr"><span class="fn">'+esc(f.name)+'</span><span class="fs">'+esc(f.sizeLabel||'پیوست')+'</span><span class="fa"><button class="ib2" data-file-open="'+esc(f.id)+'">بازکردن</button><button class="ib2" data-file-remove="'+esc(t.id)+'|'+esc(f.id)+'">حذف</button></span></div>').join('')+'<label class="ib2">افزودن فایل<input type="file" multiple data-file-add="'+esc(t.id)+'" hidden></label></div>';
   }
   function taskCard(t){
     const p=project(t.p),isDone=!!t.done;
@@ -772,7 +772,7 @@ render();
     if(t.id==='pDue'||t.id==='md_d')return;
     if(t.dataset.fileAdd){
       const task=S.tasks.find(x=>idEq(x.id,t.dataset.fileAdd));if(!task)return;
-      Array.from(t.files||[]).forEach(async f=>{const fid='f'+Date.now()+Math.random().toString(16).slice(2);await putFile(fid,f);task.files=task.files||[];task.files.push({id:fid,name:f.name,type:f.type,size:f.size});save();render()});
+      Array.from(t.files||[]).forEach(async f=>{if(f.size>26214400){toast('فایل '+f.name+' بزرگ‌تر از ۲۵ مگابایت است');return}const fid='f'+Date.now()+Math.random().toString(16).slice(2);await putFile(fid,f);task.files=task.files||[];task.files.push({id:fid,name:f.name,type:f.type,size:f.size});save();render()});
     }
   });
   document.addEventListener('input',e=>{
@@ -781,8 +781,27 @@ render();
   });
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.fileOpen){const blob=await getFile(b.dataset.fileOpen);if(!blob){toast('فایل پیدا نشد');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='';a.target='_blank';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+    if(b.dataset.fileOpen){
+      const fid=b.dataset.fileOpen,blob=await getFile(fid);if(!blob){toast('فایل پیدا نشد');return}
+      const owner=S.tasks.find(t=>(t.files||[]).some(f=>f.id===fid)),meta=owner&&(owner.files||[]).find(f=>f.id===fid),name=meta&&meta.name||'پیوست',type=(meta&&meta.type)||blob.type||'',ext=name.split('.').pop().toLowerCase(),url=URL.createObjectURL(blob);
+      let body='';
+      if(type.startsWith('image/'))body='<img src="'+url+'" alt="'+esc(name)+'" style="display:block;max-width:100%;max-height:65vh;margin:auto;border-radius:12px">';
+      else if(type.startsWith('audio/'))body='<audio controls src="'+url+'" style="width:100%"></audio>';
+      else if(type.startsWith('video/'))body='<video controls src="'+url+'" style="width:100%;max-height:65vh"></video>';
+      else if(type==='application/pdf'||ext==='pdf')body='<iframe src="'+url+'" title="'+esc(name)+'" style="width:100%;height:65vh;border:0;border-radius:10px"></iframe>';
+      else if(type.startsWith('text/')||['txt','md','json','js','ts','py','java','cpp','h','hpp','css','html','xml','csv','log'].includes(ext)){const text=await blob.text();body='<pre style="direction:auto;white-space:pre-wrap;max-height:60vh;overflow:auto;background:var(--card2);padding:12px;border-radius:10px">'+esc(text.slice(0,150000))+'</pre>'}
+      else body='<p>پیش‌نمایش این نوع فایل درون برنامه در دسترس نیست.</p>';
+      modal('<h2>'+esc(name)+'<button id="x">'+I('x')+'</button></h2>'+body+'<div class="row"><a class="btn" href="'+url+'" download="'+esc(name)+'">دانلود فایل</a></div>');
+      const closeButton=q('#x');if(closeButton)closeButton.onclick=()=>{URL.revokeObjectURL(url);close()};
+      return;
+    }
     if(b.dataset.fileRemove){const parts=b.dataset.fileRemove.split('|'),task=S.tasks.find(x=>idEq(x.id,parts[0]));if(task){task.files=(task.files||[]).filter(f=>f.id!==parts[1]);await delFile(parts[1]);render()}}
+  });
+  document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-drop]'))e.preventDefault()});
+  document.addEventListener('drop',e=>{
+    const zone=e.target.closest&&e.target.closest('[data-drop]');if(!zone)return;e.preventDefault();
+    const task=S.tasks.find(t=>idEq(t.id,zone.dataset.drop));if(!task)return;
+    Array.from(e.dataTransfer.files||[]).forEach(async file=>{if(file.size>26214400){toast('فایل '+file.name+' بزرگ‌تر از ۲۵ مگابایت است');return}const fid='f'+Date.now()+Math.random().toString(16).slice(2);await putFile(fid,file);task.files=task.files||[];task.files.push({id:fid,name:file.name,type:file.type,size:file.size});save();render()});
   });
   const oldTheme=localStorage.getItem('karha-theme');
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
