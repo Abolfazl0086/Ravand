@@ -1,6 +1,6 @@
 # Ravand
 
-Ravand 1.2 — major design integration
+Ravand 1.3 — major design integration
 
 ## Application files
 
@@ -17,9 +17,9 @@ The new application reads and migrates the previous `karha-v1` task/project data
 
 ## Release metadata
 
-- Application version: 1.2
-- OTA / web shell version: 15
-- PWA cache: `ravand-shell-v17`
+- Application version: 1.3
+- OTA / web shell version: 16
+- PWA cache: `ravand-shell-v18`
 
 ## Android packaging note
 
