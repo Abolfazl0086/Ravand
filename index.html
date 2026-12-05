@@ -404,6 +404,7 @@ h1{font-size:26px;letter-spacing:-.5px}
  .field-control select,.field-control .pill{font-size:11px!important}
 }
 
+.brandMark.menu-close{border:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none}
 </style>
 </head>
 <body>
@@ -745,7 +746,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(!e.target.closest('.add'))$('#pop').hidden=true;return}
-  if(b.id==='menuBtn'){return}\n  if(b.id==='closeMenuBtn'){closeMenu();return}
+  if(b.id==='menuBtn'){return}
+  if(b.id==='closeMenuBtn'){closeMenu();return}
   if(b.id==='newClose'){composerOpen=false;const c=$('#taskComposer');if(c)c.hidden=true;$('#reopenAdd').hidden=false;return}
   if(b.id==='reopenAdd'){composerOpen=true;const c=$('#taskComposer');if(c)c.hidden=false;$('#reopenAdd').hidden=true;$('#title').focus();return}
   if(b.dataset.v){S.view=b.dataset.v;render();closeMenu()}
