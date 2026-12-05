@@ -360,8 +360,7 @@
       if(!remote||html.length<5000||!html.includes('</html>'))throw new Error('invalid');
       const rejected=Number(localStorage.getItem('ravand-ota-bad')||0);
       if(remote>current&&remote>rejected){
-        try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML)}catch(e){}
-        localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));localStorage.setItem('ravand-ota-boot','1');
+        try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML);localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));localStorage.setItem('ravand-ota-boot','1')}catch(e){throw e}
         document.open();document.write(html);document.close();return;
       }
       toast(remote===current?'برنامه به‌روز است':'نسخهٔ فعلی از نسخهٔ منتشرشده جدیدتر است');
