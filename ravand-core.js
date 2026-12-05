@@ -13,6 +13,7 @@
   const projectIds = id => {const ids=new Set([String(id)]);let changed=true;while(changed){changed=false;S.projects.forEach(p=>{if(p.par&&ids.has(String(p.par))&&!ids.has(String(p.id))){ids.add(String(p.id));changed=true}})}return ids};
   const projectTasks = id => {const ids=projectIds(id);return S.tasks.filter(t=>ids.has(String(t.p)))};
   const projectDone = id => {const list=projectTasks(id);return list.length>0&&list.every(t=>t.done)};
+  const projectDepth = id => {let depth=0,cur=project(id),seen=new Set();while(cur.par&&!seen.has(String(cur.id))){seen.add(String(cur.id));cur=project(cur.par);depth++;if(!cur.id)break}return depth};
   const priorityText = p => ({high:'بالا',mid:'متوسط',low:'پایین',none:'عادی'}[p]||'عادی');
   const priorityColor = p => ({high:'#ff4d5e',mid:'#f5b23c',low:'#35d46b',none:'#899692'}[p]||'#899692');
   const oldPriority = p => p==='high'?1:p==='mid'?2:p==='low'?3:4;
@@ -162,7 +163,7 @@
   }
   function projectsPage(){
     const qv=(S.pq||'').trim().toLowerCase(),filter=S.pst||'all',sort=S.projectSort||'newest';
-    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&!projectDone(p.id))||(filter==='completed'&&!p.archived&&projectDone(p.id))||(filter==='archived'&&p.archived))).sort((a,b)=>sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):sort==='progress'?((projectTasks(b.id).filter(t=>t.done).length/Math.max(1,projectTasks(b.id).length))-(projectTasks(a.id).filter(t=>t.done).length/Math.max(1,projectTasks(a.id).length))):sort==='deadline'?(a.dueISO||'9999').localeCompare(b.dueISO||'9999'):(b.createdAt||0)-(a.createdAt||0));
+    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&!projectDone(p.id))||(filter==='completed'&&!p.archived&&projectDone(p.id))||(filter==='archived'&&p.archived))).sort((a,b)=>projectDepth(a.id)-projectDepth(b.id)||(sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):sort==='progress'?((projectTasks(b.id).filter(t=>t.done).length/Math.max(1,projectTasks(b.id).length))-(projectTasks(a.id).filter(t=>t.done).length/Math.max(1,projectTasks(a.id).length))):sort==='deadline'?(a.dueISO||'9999').localeCompare(b.dueISO||'9999'):(b.createdAt||0)-(a.createdAt||0));
     const counts={all:S.projects.length,active:S.projects.filter(p=>!p.archived&&p.st!=='done').length,completed:S.projects.filter(p=>projectDone(p.id)).length,archived:S.projects.filter(p=>p.archived).length};
     const taskTotal=S.tasks.length,taskDone=S.tasks.filter(t=>t.done).length;
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در پروژه‌ها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
