@@ -771,7 +771,7 @@ render();
     if(b.dataset.pchild){window.newProj(null,S.pid);return}
     if(b.dataset.ptfilter){S.ptf=b.dataset.ptfilter;render();return}
     if(b.dataset.allfilter){S.allFilter=b.dataset.allfilter;render();return}
-    if(b.dataset.parchive){const p=S.projects.find(x=>idEq(x.id,b.dataset.parchive));if(p){p.archived=!p.archived;p.st=p.archived?'pause':'act';render();toast(p.archived?'پروژه بایگانی شد':'پروژه بازگردانی شد')}return}
+    if(b.dataset.parchive){const p=S.projects.find(x=>idEq(x.id,b.dataset.parchive));if(p){p.archived=!p.archived;render();toast(p.archived?'پروژه بایگانی شد':'پروژه بازگردانی شد')}return}
     if(b.dataset.pdelete){const p=S.projects.find(x=>idEq(x.id,b.dataset.pdelete));if(p&&confirm('پروژه «'+p.n+'» حذف شود؟ کارهای آن به بدون پروژه منتقل می‌شوند.')){S.tasks.forEach(t=>{if(t.p===p.id)t.p=''});S.projects.forEach(x=>{if(x.par===p.id)x.par=p.par||''});S.projects=S.projects.filter(x=>x.id!==p.id);render()}return}
     if(b.dataset.mnew){
       const p=project(S.pid),offset=0;
