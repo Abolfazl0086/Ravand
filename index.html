@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/ravand-192.png">
 <link rel="apple-touch-icon" href="./icons/ravand-192.png">
-<meta name="ravand-version" content="7">
+<meta name="ravand-version" content="8">
 <meta name="ravand-version-name" content="1.1">
 <meta name="theme-color" content="#167b6d">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -404,6 +404,7 @@ h1{font-size:26px;letter-spacing:-.5px}
  .field-control select,.field-control .pill{font-size:11px!important}
 }
 
+.brandMark.menu-close{border:0;padding:0;cursor:pointer;appearance:none;-webkit-appearance:none}
 </style>
 </head>
 <body>
@@ -524,7 +525,7 @@ function side(){
   const t=iso(today()),open=S.tasks.filter(x=>!x.done);
   const cnt={inbox:open.filter(x=>x.proj==='inbox').length,today:open.filter(x=>x.date&&x.date<=t).length,upcoming:open.filter(x=>x.date>t).length};
   const nav=(v,label,n,c)=>`<button class="nav ${S.view===v?'on':''}" data-v="${v}">${c?`<i class="dot" style="background:${c}"></i>`:`<span class="nav-ico">${svgI(v==='inbox'?'inbox':v==='today'?'today':v==='upcoming'?'upcoming':v==='calendar'?'calendar':'folder')}</span>`}<span class="nav-label">${label}</span><span class="n">${n?fa(n):''}</span></button>`;
-  $('#side').innerHTML=`<div class="brand"><span class="brandMark">${svgI("check")}</span><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+
+  $('#side').innerHTML=`<div class="brand"><button class="brandMark menu-close" id="closeMenuBtn" type="button" aria-label="بستن فهرست" title="بستن فهرست">${svgI("check")}</button><span>RAVAND</span></div>`+nav('inbox','درگاه اصلی',open.length)+nav('today','امروز',cnt.today)+nav('upcoming','پیش‌رو',cnt.upcoming)+nav('calendar','تقویم',open.filter(x=>x.date).length)+
    `<h4>پروژه‌ها</h4>`+(treeRows(open,nav)||'<div class="sub" style="padding:0 10px;margin:0">هنوز پروژه‌ای ندارید</div>')+
    `<div class="newp"><input id="np" placeholder="نام پروژه جدید" maxlength="30"><button class="pill" id="npb" type="button">+</button></div>
    <div class="side-footer"><button class="install-app" id="pwaInstall" type="button">نصب Ravand روی دسکتاپ</button><div class="side-version">نسخه <strong>1.1</strong></div></div>`;
@@ -731,11 +732,22 @@ function closeMenu(){document.body.classList.remove('menu-open');const m=$('#men
 function toggleMenu(){const open=!document.body.classList.contains('menu-open');document.body.classList.toggle('menu-open',open);$('#menuBtn').setAttribute('aria-expanded',String(open))}
 $('#menuBtn').addEventListener('click',toggleMenu);
 $('#menuShade').addEventListener('click',closeMenu);
+$('#side').addEventListener('touchstart',e=>{
+  if(!document.body.classList.contains('menu-open')||!e.touches||e.touches.length!==1)return;
+  const t=e.touches[0];window.__ravandMenuTouch={x:t.clientX,y:t.clientY};
+},{passive:true});
+$('#side').addEventListener('touchend',e=>{
+  const start=window.__ravandMenuTouch;window.__ravandMenuTouch=null;
+  if(!start||!e.changedTouches||!e.changedTouches.length)return;
+  const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+  if(dx>70&&Math.abs(dy)<85)closeMenu();
+},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(!e.target.closest('.add'))$('#pop').hidden=true;return}
   if(b.id==='menuBtn'){return}
+  if(b.id==='closeMenuBtn'){closeMenu();return}
   if(b.id==='newClose'){composerOpen=false;const c=$('#taskComposer');if(c)c.hidden=true;$('#reopenAdd').hidden=false;return}
   if(b.id==='reopenAdd'){composerOpen=true;const c=$('#taskComposer');if(c)c.hidden=false;$('#reopenAdd').hidden=true;$('#title').focus();return}
   if(b.dataset.v){S.view=b.dataset.v;render();closeMenu()}
