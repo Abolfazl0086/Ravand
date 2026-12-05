@@ -402,7 +402,7 @@
     }
     if(b.dataset.mdone){const p=project(S.pid),m=(p.milestones||[]).find(x=>idEq(x.id,b.dataset.mdone));if(m)m.done=!m.done;render();return}
     if(b.dataset.mdelete){const p=project(S.pid);p.milestones=(p.milestones||[]).filter(x=>!idEq(x.id,b.dataset.mdelete));render();return}
-    if(b.dataset.notify){notifications();return}
+    if(b.dataset.notify||(b.classList&&b.classList.contains('bell'))){notifications();return}
     if(b.dataset.themeToggle){S.theme=S.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save();render();return}
     if(b.id==='backup'){await exportBackup();return}
     if(b.id==='restoreBtn'){q('#restoreFile').click();return}
