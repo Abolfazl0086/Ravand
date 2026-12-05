@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ravand – مدیریت کارها</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✅</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071311;--side:#0B1917;--card:#0d1d1b;--card2:#10211F;--bd:#1d3732;--tx:#F0F7F5;--mu:#9BAEAA;--ac:#31E6C0;--ac2:#18D9B3;--vi:#9b7bff;--bl:#3b9bff;--or:#f5b23c;--rd:#ff4d5e;--gr:#35d46b;--sh:0 8px 30px #0006;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#eef6f4;--side:#fff;--card:#fff;--card2:#f2faf8;--bd:#d3e7e2;--tx:#0d2a28;--mu:#587570;--sh:0 6px 20px #0a3a3014}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--tx);display:flex;overflow:hidden;font-size:14px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;outline:0;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{width:250px;position:relative;z-index:1;background:color-mix(in srgb,var(--side) 82%,transparent);backdrop-filter:blur(16px);border-left:1px solid var(--bd);display:flex;flex-direction:column;padding:20px 14px;gap:4px;flex:none;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;padding:0 8px 22px;direction:ltr;justify-content:flex-end;flex-direction:row-reverse}
+.logo svg{width:38px;height:38px;color:var(--ac);stroke-width:3}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--tx);font-size:15px;transition:.2s;width:100%;text-align:right}
+.nav svg{color:var(--mu);width:22px;height:22px}
+.nav:hover{background:var(--card2)}
+.nav.on{background:linear-gradient(90deg,#0d9c80,#087F68);color:#fff;font-weight:500;box-shadow:0 4px 18px #087F6860,inset 0 1px 0 #ffffff22}
+.nav.on svg{color:#fff}
+hr{border:0;border-top:1px solid var(--bd);margin:10px 8px}
+.tip{margin-top:auto;background:linear-gradient(160deg,#14b48c33,var(--card));border:1px solid var(--bd);border-radius:18px;padding:18px;text-align:center;font-size:12.5px;color:var(--mu);line-height:1.9}
+.tip svg{width:36px;height:36px;color:var(--ac);display:block;margin:0 auto 6px}
+.rnd{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.rnd button{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;color:var(--mu)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:auto;padding:16px 22px 28px;gap:16px;position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:14px}
+.search{flex:0 1 480px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:30px;padding:0 16px;height:46px;color:var(--mu)}
+.search input{border:0;background:none;padding:0;height:100%}
+.sp{flex:1}
+.bell{position:relative;color:var(--mu);padding:8px}
+.bell i{position:absolute;top:6px;left:8px;width:9px;height:9px;border-radius:50%;background:var(--rd)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#05241d;display:grid;place-items:center;font-weight:700}
+.ban{position:relative;border-radius:24px;border:1px solid var(--bd);padding:26px 30px;min-height:140px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;background:radial-gradient(70% 140% at 85% 130%,#18D9B340,transparent),linear-gradient(120deg,#0a5446,#0B1917 62%,#10211F);box-shadow:var(--sh);color:#e8f5f1}
+.ban:before{content:"";position:absolute;inset:auto -5% -60% -5%;height:130%;background:radial-gradient(60% 100% at 55% 100%,#2de2b455,transparent);border-radius:50%}
+.ban>*{position:relative}
+.ban h1{font-size:28px;font-weight:800}
+.ban p{color:#a9cfc7;margin-top:8px}
+.bt{display:flex;align-items:center;gap:16px}
+.bico{width:54px;height:54px;border-radius:16px;background:#2de2b422;display:grid;place-items:center;color:var(--ac)}
+.bico svg{width:30px;height:30px}
+.art{width:150px;height:110px;filter:drop-shadow(0 10px 20px #0008)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.st{border:1px solid var(--bd);border-radius:20px;padding:18px 20px;background:var(--card);display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+.st:after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(0deg,var(--c,#2de2b4)22,transparent)}
+.st>*{position:relative;z-index:1}
+.st .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.st b{font-size:26px;display:block;line-height:1.2}
+.st span{color:var(--mu);font-size:13px}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px 18px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sh h2{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center}
+.sh h2 svg{color:var(--ac)}
+.link{color:var(--ac);font-size:13px;display:flex;align-items:center;gap:4px}
+.cols{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--card2);margin-bottom:8px;border-inline-start:4px solid var(--c,var(--ac));transition:.2s}
+.row:hover{transform:translateX(-2px)}
+.row .tt{flex:1;font-weight:500}
+.row.done .tt{text-decoration:line-through;color:var(--mu)}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid var(--mu);display:grid;place-items:center;color:#05241d;flex:none}
+.done .cb{background:var(--ac);border-color:var(--ac)}
+.cb svg{width:14px;height:14px;stroke-width:3;opacity:0}.done .cb svg{opacity:1}
+.tag{padding:3px 12px;border-radius:20px;font-size:12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);white-space:nowrap}
+.meta{color:var(--mu);font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:90px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:30px;background:var(--card2);border:1px solid var(--bd)}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.note{display:flex;gap:12px;align-items:center;background:var(--card2);padding:14px;border-radius:14px;border-inline-start:4px solid var(--or);margin-bottom:8px}
+.note small{color:var(--mu);margin-inline-start:auto}
+.btn{background:linear-gradient(135deg,#3eecc0,#1fcf9f);color:#052a22;font-weight:700;border-radius:30px;padding:10px 20px;display:inline-flex;gap:8px;align-items:center;box-shadow:0 6px 18px #2de2b440}
+.btn.big{width:100%;justify-content:center;padding:14px;font-size:16px;border-radius:24px}
+.sel{width:auto;border-radius:30px;padding:8px 14px;font-size:13px}
+.ring{width:96px;height:96px;position:relative;flex:none}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.pg{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:14px 20px}
+.bar{height:8px;border-radius:8px;background:var(--bd);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--c,var(--ac));transition:width .5s}
+.tl{position:relative;padding-inline-end:22px}
+.tl:before{content:"";position:absolute;inset-inline-end:5px;top:8px;bottom:8px;width:2px;background:var(--bd)}
+.tli{position:relative;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;margin-bottom:6px}
+.tli:after{content:"";position:absolute;inset-inline-end:-22px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:3px solid var(--card)}
+.tli.on{background:#14b48c22}
+.tli small{display:block;color:var(--mu)}
+.dn{display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:16px;padding:8px 14px}
+.dn button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}
+.dn div{text-align:center;min-width:150px;font-weight:700}.dn small{display:block;color:var(--mu);font-weight:400}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .search{flex:1;height:44px}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:3px}
+.seg button{padding:8px 11px;border-radius:11px;color:var(--mu)}.seg .on{background:#14b48c33;color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid.list{grid-template-columns:1fr}
+.pc{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px 18px;border-inline-end:5px solid var(--c);display:flex;flex-direction:column;gap:12px;transition:.2s}
+.pc:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.pch{display:flex;gap:12px;align-items:center}
+.pch .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.pch h3{font-size:16px}.pch p{color:var(--mu);font-size:12px;margin-top:2px}
+.pch>div{flex:1}
+.pm{display:flex;justify-content:space-between;color:var(--mu);font-size:12.5px;gap:8px}
+.pm span{display:flex;gap:6px;align-items:center}
+.pa{display:flex;gap:10px}
+.pa button{flex:1;padding:8px;border-radius:12px;background:var(--card2);border:1px solid var(--bd);display:flex;gap:6px;justify-content:center;align-items:center;font-size:13px}
+.pa button:hover{border-color:var(--ac)}
+.empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mu);gap:10px;align-content:center;min-height:50vh}
+.empty svg{width:64px;height:64px;color:var(--ac);opacity:.6;margin:auto}
+.empty h2{color:var(--tx)}
+.ov{position:fixed;inset:0;background:#000a;backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
+.ov.on{display:grid}
+.md{width:min(560px,100%);background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px #000a;max-height:96vh;overflow:auto}
+.md h2{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:12px}
+.md h2:before{content:"";width:4px;height:26px;border-radius:4px;background:var(--ac)}
+.md h2 button{margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--bd);border-radius:20px;padding:0 14px;color:var(--ac)}
+.fl select,.fl input{border:0;background:none;padding:12px 4px;color:var(--tx)}
+.fl select option{background:var(--card);color:var(--tx)}
+textarea{min-height:90px;resize:none;border-radius:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ac);color:#05241d;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.menu{display:none}
+.bgw{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.bgw svg{width:100%;height:100%;display:block}
+.wv{animation:dr 50s ease-in-out infinite alternate}@keyframes dr{to{transform:translate(-40px,20px)}}
+@media(prefers-reduced-motion:reduce){.wv{animation:none}}
+:root[data-theme=light] .bgw{opacity:.12}
+.sec,.pc,.pg,.st,.col{background:linear-gradient(180deg,#10211Fee,#0B1917ee);box-shadow:inset 0 1px 0 #ffffff0f,0 12px 30px #0005}
+:root[data-theme=light] :is(.sec,.pc,.pg,.st,.col){background:var(--card);box-shadow:var(--sh)}
+.pc,.chip[data-op]{cursor:pointer}.pc:hover{border-color:#31E6C055}
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}.kb.list{grid-template-columns:1fr}
+.col{border:1px solid var(--bd);border-radius:20px;padding:12px;min-height:160px;transition:.2s}
+.col.ov2{border-color:var(--ac);box-shadow:0 0 0 3px #31E6C022}
+.kc{background:var(--card2);border-radius:14px;padding:12px;margin-bottom:8px;border-inline-end:4px solid var(--c);cursor:grab;transition:.2s}.kc:hover{transform:translateY(-2px)}.kc.done .tt{text-decoration:line-through;color:var(--mu)}
+@media(max-width:1100px){.kb{grid-template-columns:1fr 1fr}}@media(max-width:760px){.kb{grid-template-columns:1fr}}
+aside{transition:width .45s cubic-bezier(.4,0,.2,1),padding .45s,opacity .3s}aside.cl{width:0;padding-left:0;padding-right:0;border-width:0;overflow:hidden;opacity:0}aside>*{min-width:220px;white-space:nowrap}aside .tip{white-space:normal}
+.hbw{position:fixed;top:14px;right:16px;z-index:60;display:flex;align-items:center;gap:12px}.hbn{font-size:24px;font-weight:700;direction:ltr}
+.hb{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--bd);display:grid;place-content:center;gap:5px;transition:transform .5s cubic-bezier(.4,0,.2,1),background .3s,border-color .3s}.hb i{display:block;width:20px;height:2px;border-radius:2px;background:var(--ac);transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s,width .3s}
+.hb.on{transform:rotate(180deg);background:#087F6833;border-color:var(--ac2)}.hb.on i:nth-child(1){transform:translateY(7px) rotate(45deg)}.hb.on i:nth-child(2){opacity:0;width:0}.hb.on i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+body.scl .top{padding-inline-start:200px}
+@media(prefers-reduced-motion:reduce){.hb,.hb i,aside{transition:none}}
+.search{position:relative}.sr{position:absolute;top:52px;inset-inline:0;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:6px;z-index:30;box-shadow:var(--sh)}.sr button{display:flex;gap:10px;width:100%;padding:9px 12px;border-radius:10px;text-align:right}.sr button:hover{background:var(--card2)}.sr small{color:var(--ac);min-width:64px}.sr p{padding:10px;color:var(--mu)}
+.nbk{max-width:860px;width:100%;margin:0 auto;padding:30px 44px}.nti{font-size:30px;font-weight:800;background:none;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:10px 0}.ntb{background:none;border:0;border-radius:0;min-height:58vh;font-size:17px;line-height:2.2;padding:20px 0;resize:none}
+.tw{display:grid;grid-template-columns:46px repeat(7,minmax(92px,1fr));overflow-x:auto}.hc{padding-top:38px}.hc div{height:44px;font-size:11px;color:var(--mu);text-align:center}.dh{height:38px;text-align:center;font-size:13px;display:grid;align-content:center;border-bottom:1px solid var(--bd)}.dh small{color:var(--mu);font-size:10.5px}.dh.td{color:var(--ac);font-weight:700}
+.dg{position:relative;overflow:hidden;border-inline-start:1px solid var(--bd);background:repeating-linear-gradient(to bottom,transparent 0 43px,var(--bd) 43px 44px);cursor:cell}.tb{position:absolute;inset-inline:3px;border-radius:8px;padding:3px 7px;font-size:11.5px;overflow:hidden;background:color-mix(in srgb,var(--c) 30%,#0B1917);border-inline-start:3px solid var(--c);cursor:pointer}.tb b{display:block;font-weight:500}.tb small{color:var(--mu)}body.scl .menu{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card);border:1px solid var(--bd)}
+.clo{margin-right:auto;width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:grid;place-items:center;color:var(--mu)}
+.av{overflow:hidden;padding:0}.av.sa{outline:3px solid var(--ac);outline-offset:2px}
+.ra{display:flex;gap:2px}.ra button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mu)}.ra button:hover{background:var(--card);color:var(--ac)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wd{text-align:center;color:var(--mu);font-size:12px;padding:4px}
+.cc{min-height:92px;background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:8px;cursor:pointer;overflow:hidden}.cc:hover{border-color:#31E6C066}.cc.td{border-color:var(--ac2)}.cc.sl{box-shadow:0 0 0 2px var(--ac)}.wk .cc{min-height:280px}
+.ct{display:block;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:4px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk .ct{white-space:normal}.dn2{opacity:.5;text-decoration:line-through}.cc small{color:var(--mu);font-size:11px}
+@media(max-width:760px){.cc{min-height:56px;padding:4px}.ct{display:none}.wk .ct{display:block}}
+@media(max-width:1100px){.cols,.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){aside{position:fixed;inset:0 0 0 auto;z-index:40;transform:translateX(100%);transition:.3s}aside.open{transform:none}.menu{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--card)}.grid{grid-template-columns:1fr}.ban{flex-direction:column-reverse;align-items:flex-start}.art{display:none}.row{flex-wrap:wrap}main{padding:12px}.search{flex:1}}
+</style>
+</head>
+<body>
+<div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
+<aside id="side" class="open"></aside>
+<div class="hbw"><button class="hb on" id="hb" aria-label="منو"><i></i><i></i><i></i></button><span class="hbn">Ravand</span></div>
+<main id="main"></main>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",cal:"M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",star:"M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.2l1.4-7L2 9.4l7-.8z",ok:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",folder:"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",tag:"M3 12V4h8l10 10-8 8zM7.5 7.5h.01",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.2-1.3L14 3h-4l-.4 2.5a7 7 0 0 0-2.2 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.2 1.3L10 21h4l.4-2.5a7 7 0 0 0 2.2-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z",moon:"M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z",chart:"M6 20V10M12 20V4M18 20v-6",check:"M5 12l5 5 9-10",x:"M6 6l12 12M18 6L6 18",plus:"M12 5v14M5 12h14",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 21h4",chL:"M15 6l-6 6 6 6",chR:"M9 6l6 6-6 6",list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",grid:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",leaf:"M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16zM4 21c3-6 6-9 10-11",dots:"M12 5h.01M12 12h.01M12 19h.01",edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",flag:"M5 21V4h12l-2 4 2 4H5",rep:"M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5",doc:"M6 3h9l4 4v14H6zM9 12h7M9 16h7",clip:"M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",code:"M8 7l-5 5 5 5M16 7l5 5-5 5",book:"M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19V5",cap:"M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5",plane:"M10 14L3 11l18-8-8 18-3-7z",dumb:"M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12",pause:"M8 5v14M16 5v14",play:"M7 4l13 8-13 8z",bulb:"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z",pal:"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4 9 9 0 0 0-9-10z",sort:"M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4",warn:"M12 8v5M12 17h.01",chD:"M6 9l6 6 6-6",trophy:"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8",flask:"M9 3h6M10 3v6L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2l-6-10V3",rocket:"M5 15c-1 1-2 4-2 6 2 0 5-1 6-2M14 4c3-2 6-2 7-1 1 1 1 4-1 7l-6 6-5-5zM9 12L5 11l2-3h4M12 15l1 4 3-2v-4"};
+const I=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="${s}"`:""}><path d="${P[n]||P.dots}"/></svg>`;
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const $=s=>document.querySelector(s);
+const COL={dev:"#9b7bff",study:"#3b9bff",personal:"#f5b23c",ravand:"#2de2b4"};
+const PRI={high:["بالا","#ff4d5e"],mid:["متوسط","#f5b23c"],low:["پایین","#35d46b"]};
+let S;
+const seed={theme:"auto",view:"home",day:0,pf:"all",
+projects:[
+{id:"dev",n:"توسعه Ravand",d:"بهبود رابط کاربری و اضافه کردن قابلیت‌های جدید",c:"#2de2b4",ic:"code",tot:8,dn:2,due:"۱۰ دی ۱۴۰۴",st:"act"},
+{id:"uni",n:"دانشگاه",d:"مطالعه دروس و انجام تکالیف دانشگاه",c:"#9b7bff",ic:"cap",tot:5,dn:2,due:"۳۰ آبان ۱۴۰۴",st:"act"},
+{id:"per",n:"پروژه شخصی",d:"برنامه‌ریزی برای اهداف شخصی و توسعه مهارت‌ها",c:"#35d46b",ic:"user",tot:7,dn:3,due:"۲۷ آذر ۱۴۰۴",st:"act"},
+{id:"spo",n:"پروژه ورزشی",d:"ورزش منظم و سبک زندگی سالم",c:"#35d46b",ic:"dumb",tot:6,dn:2,due:"۲۰ آذر ۱۴۰۴",st:"act"},
+{id:"lrn",n:"یادگیری برنامه‌نویسی",d:"یادگیری عمیق‌تر جاوا و الگوریتم‌ها",c:"#3b9bff",ic:"book",tot:4,dn:2,due:"۵ دی ۱۴۰۴",st:"done"},
+{id:"trv",n:"پروژه سفر",d:"برنامه‌ریزی سفر بعدی به شیراز",c:"#f5b23c",ic:"plane",tot:5,dn:1,due:"۱۵ آذر ۱۴۰۴",st:"pause"}],
+tasks:[
+{id:1,t:"طراحی رابط کاربری بخش داشبورد",p:"dev",pr:"high",day:0,tm:"تا ۱۱:۰۰",done:0},
+{id:2,t:"مطالعه فصل ۵ ساختمان داده",p:"uni",pr:"mid",day:0,tm:"تا ۱۴:۰۰",done:0},
+{id:3,t:"ورزش روزانه",p:"per",pr:"low",day:0,tm:"تا ۱۶:۰۰",done:0},
+{id:4,t:"تست نهایی همگام‌سازی اطلاعات",p:"dev",pr:"mid",day:0,tm:"تمام شد",done:1},
+{id:5,t:"طراحی رابط کاربری نسخه دسکتاپ",p:"per",pr:"mid",day:0,tm:"تا پایان امروز",done:0},
+{id:6,t:"بررسی ایده‌های جدید برای اپ",p:"dev",pr:"low",day:null,done:0},
+{id:7,t:"به‌روزرسانی اطلاعات پروفایل",p:"per",pr:"low",day:null,done:0},
+{id:8,t:"برنامه‌ریزی مطالعه برای هفته آینده",p:"uni",pr:"low",day:null,done:0}],
+notes:[{t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",tm:"امروز، ۱۴:۳۰"}],pq:"",pst:"all",grid:1,kb:{dev:SEEDKB()},kv:1,pid:"dev",sb:innerWidth>760?1:0,cm:"month",cd:0,pr:{n:"آقا ابوالفضل",a:0},nts:[{id:1,t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",b:"هر شب کارهای فردا را بنویس.",tm:"امروز، ۱۴:۳۰",c:"#f5b23c"},{id:2,t:"ایده‌های جدید اپ",b:"یادآوری و همگام‌سازی ابری.",tm:"دیروز",c:"#31E6C0"}]};
+try{S={...seed,...JSON.parse(localStorage.getItem("rv1")||"{}")}}catch(e){S={...seed}}
+const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;S.tasks.forEach(t=>{if(t.id<=3&&t.st===undefined){t.st=["09:00","14:00","16:00"][t.id-1];t.en=["11:00","15:30","17:00"][t.id-1];t.tm=fa(t.st)+" – "+fa(t.en)}});
+const save=()=>{try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
+const proj=id=>S.projects.find(p=>p.id===id)||(id===""?{n:"بدون پروژه",c:"#9BAEAA",id:""}:S.projects[0]);
+const dateOf=o=>{const d=new Date();d.setDate(d.getDate()+o);return d};
+const F=(o,x)=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",x).format(dateOf(o));
+const FG=(o)=>new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"}).format(dateOf(o));
+const dayName=o=>o==0?"امروز":o==1?"فردا":F(o,{weekday:"long"});
+const NAV=[["home","همه کارها","home"],["today","امروز","cal"],["plan","برنامه‌ریزی","clock"],["imp","مهم","star"],["calendar","تقویم","cal"],["late","عقب‌افتاده","flag"],["done","تکمیل شده","ok"],["notes","نکات و یادداشت‌ها","doc"],0,["projects","پروژه‌ها","folder"],["tags","برچسب‌ها","tag"],["settings","تنظیمات","gear"]];
+const TITLES={plan:"برنامه‌ریزی",imp:"مهم",done:"تکمیل شده",tags:"برچسب‌ها",settings:"تنظیمات"};
+function side(){return `<div style="height:58px;flex:none"></div>`+NAV.map(n=>n?`<button class="nav ${S.view==n[0]||(n[0]=="projects"&&S.view=="proj")||(n[0]=="notes"&&S.view=="note")?"on":""}" data-go="${n[0]}">${I(n[2])}${n[1]}</button>`:"<hr>").join("")+`<div class="tip">${I("leaf")}با برنامه‌ریزی بهتر،<br>به اهدافت نزدیکتر شو...</div><div class="rnd"><button id="th" title="تغییر تم">${I("moon")}</button><button data-go="plan" title="آمار">${I("chart")}</button></div>`}
+const topbar=ph=>`<div class="top"><label class="search">${I("search")}<input id="gs" placeholder="${ph}"></label><span class="sp"></span><button class="bell">${I("bell")}<i></i></button><button class="av" data-go="profile" title="پروفایل">${AV(S.pr.a,42)}</button></div>`;
+const tk=t=>{const p=proj(t.p),pr=PRI[t.pr];return `<div class="row ${t.done?"done":""}" style="--c:${p.c}"><span class="cb" data-t="${t.id}">${I("check")}</span><span class="tt">${t.t}</span><span class="tag" style="--c:${p.c}">${p.n}</span>${t.tm||t.day!=null?`<span class="meta">${I(t.done?"check":"clock")}${t.tm||dayName(t.day)}</span>`:""}${act(t)}</div>`};
+const tk2=t=>{const p=proj(t.p),pr=PRI[t.pr];return `<div class="row ${t.done?"done":""}" style="--c:${p.c}"><span class="cb" data-t="${t.id}">${I("check")}</span><span class="tt">${t.t}</span><span class="tag" style="--c:${p.c}">${p.n}</span><span class="tag" style="--c:${pr[1]}">${pr[0]}</span><span class="meta">${I(t.done?"check":"clock")}${t.tm||dayName(t.day)}</span>${act(t)}</div>`};
+const cnt=(a)=>a.filter(x=>x.done).length;
+const stat=(c,ic,n,l)=>`<div class="st" style="--c:${c}"><span class="ic">${I(ic)}</span><div><b>${fa(n)}</b><span>${l}</span></div></div>`;
+function home(){const T=S.tasks,td=occ(0).sort(byT);
+return `${topbar("جستجو در کارها...")}
+<div class="ban"><div><h1>سلام ${S.pr.n}!</h1><p>${I("leaf","vertical-align:middle;color:#35d46b")} امیدوارم روز خوبی داشته باشی</p></div>
+<svg class="art" viewBox="0 0 150 110" style="stroke:none"><g transform="rotate(-8 60 55)"><rect x="25" y="12" width="78" height="92" rx="10" fill="#bff3e4"/><rect x="25" y="12" width="78" height="14" rx="7" fill="#1fcf9f"/><g fill="#14b48c"><rect x="36" y="36" width="10" height="10" rx="3"/><rect x="36" y="56" width="10" height="10" rx="3"/><rect x="36" y="76" width="10" height="10" rx="3"/></g><g fill="#7fd9c0"><rect x="52" y="39" width="40" height="5" rx="2"/><rect x="52" y="59" width="40" height="5" rx="2"/><rect x="52" y="79" width="30" height="5" rx="2"/></g></g><circle cx="108" cy="78" r="26" fill="#1fcf9f" stroke="#0a6e5a" stroke-width="3"/><circle cx="108" cy="78" r="19" fill="#eafff8"/><path d="M108 66v12l8 5" stroke="#0a6e5a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+<div class="stats">${stat("#2de2b4","list",T.length,"همه کارها")}${stat("#3b9bff","cal",td.length,"امروز")}${stat("#f5b23c","star",T.filter(t=>t.pr=="high").length,"مهم")}${stat("#35d46b","ok",cnt(T),"تکمیل شده")}</div>
+<div class="sec"><div class="sh"><h2>${I("cal")}کارهای امروز</h2><span class="sp"></span><button class="link" data-go="today">مشاهده همه ${I("chL","width:14px")}</button></div>${td.slice(0,4).map(tk).join("")||"<p style='color:var(--mu)'>کاری برای امروز نیست 🎉</p>"}</div>
+<div class="two"><div class="sec"><div class="sh"><h2>${I("doc")}نکات و یادداشت‌ها</h2><span class="sp"></span><button class="link" data-go="notes">مشاهده همه ${I("chL","width:14px")}</button></div>${S.nts.slice(0,2).map(n=>`<div class="note" data-nv="${n.id}" style="cursor:pointer">${I("bulb","color:var(--or)")}<span>${n.t}</span><small>${n.tm}</small></div>`).join("")}</div>
+<div class="sec"><div class="sh"><h2>${I("folder")}پروژه‌ها</h2><span class="sp"></span><button class="link" data-go="projects">مشاهده همه ${I("chL","width:14px")}</button></div><div class="chips">${HP().map(p=>`<span class="chip" data-op="${p.id}" style="--c:${p.c}"><i></i>${p.n}</span>`).join("")}</div></div></div>`}
+function today(){const d=S.day,A=occ(d),L=A.filter(t=>S.pf=="all"||t.pr==S.pf).sort(byT),dn=cnt(A),pc=A.length?Math.round(dn/A.length*100):0,C=2*Math.PI*40;
+return `${topbar("جستجوی سریع...")}
+<div class="ban"><div class="bt"><span class="bico">${I("cal")}</span><div><h1>${d==0?"امروز":dayName(d)}</h1><p>${I("leaf","vertical-align:middle;color:#35d46b")} روز خوبی برای پیشرفت کردن!</p></div></div>
+<div class="dn"><button data-d="-1">${I("chR")}</button><div>${F(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}<small>${FG(d)}</small></div><button data-d="1">${I("chL")}</button></div></div>
+<div class="stats"><div class="pg"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="8"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2de2b4" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/></svg><b>${fa(pc)}٪</b></div><div style="flex:1"><div style="margin-bottom:10px">پیشرفت امروز</div><div class="bar"><i style="width:${pc}%"></i></div></div></div>${stat("#35d46b","ok",dn,"تکمیل شده")}${stat("#2de2b4","clock",A.length,"کل کارهای روز")}${stat("#f5b23c","trophy",A.filter(t=>t.pr=="high").length,"کار مهم امروز")}</div>
+<div class="cols"><div class="sec"><div class="sh"><h2>${I("ok")}کارهای روز</h2><select class="sel" id="pf" style="width:auto">${[["all","اولویت: همه"],["high","اولویت: بالا"],["mid","اولویت: متوسط"],["low","اولویت: پایین"]].map(o=>`<option value="${o[0]}" ${S.pf==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><span class="sp"></span><button class="btn" data-new>${I("plus")}کار جدید</button></div>${L.map(tk2).join("")||"<p style='color:var(--mu);padding:20px;text-align:center'>کاری برای این روز ثبت نشده</p>"}</div>
+<div class="sec"><div class="sh"><h2>${I("cal")}برنامه روز</h2></div><div class="tl">${TLH(A)}${""&&[["book","۰۹:۰۰ – ۱۰:۳۰","مطالعه الگوریتم‌ها"],["code","۱۱:۰۰ – ۱۳:۰۰","طراحی رابط کاربری",1],["dumb","۱۶:۰۰ – ۱۷:۰۰","ورزش و استراحت"],["folder","۲۰:۰۰ – ۲۱:۰۰","بررسی پروژه‌ها"]].map(x=>`<div class="tli ${x[3]?"on":""}">${I(x[0],"color:var(--mu)")}<div><small>${x[1]}</small>${x[2]}</div></div>`).join("")}</div></div></div>
+<div class="sec"><div class="sh"><h2>${I("list")}کارهای بدون زمان</h2></div><div class="chips">${S.tasks.filter(t=>t.day==null).map(t=>`<span class="chip" style="--c:${proj(t.p).c}"><i></i>${t.t}</span>`).join("")||"—"}</div></div>`}
+function projects(){const q=S.pq,P=S.projects.map(p=>{const n=S.tasks.filter(t=>t.np===p.id);return{...p,tot:p.tot+n.length,dn:p.dn+cnt(n)}}).filter(p=>(!q||(p.n+p.d).includes(q))&&(S.pst=="all"||p.st==S.pst)),all=S.projects;
+return `${topbar("جستجوی پروژه‌ها...")}
+<div class="ban"><div class="bt"><span class="bico">${I("folder")}</span><div><h1>پروژه‌ها</h1><p>مدیریت و پیگیری پروژه‌ها</p></div></div></div>
+<div class="stats">${stat("#2de2b4","folder",all.length,"کل پروژه‌ها")}${stat("#35d46b","play",all.filter(p=>p.st=="act").length,"فعال")}${stat("#3b9bff","ok",all.filter(p=>p.st=="done").length,"تکمیل‌شده")}${stat("#f5b23c","pause",all.filter(p=>p.st=="pause").length,"متوقف")}</div>
+<div class="toolbar"><button class="btn" data-np>${I("plus")}پروژه جدید</button><label class="search">${I("search")}<input id="pq" value="${q}" placeholder="جستجوی پروژه‌ها..."></label><select class="sel" id="ps">${[["all","وضعیت: همه"],["act","فعال"],["done","تکمیل‌شده"],["pause","متوقف"]].map(o=>`<option value="${o[0]}" ${S.pst==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><div class="seg"><button data-g="1" class="${S.grid?"on":""}">${I("grid")}</button><button data-g="0" class="${S.grid?"":"on"}">${I("list")}</button></div></div>
+<div class="grid ${S.grid?"":"list"}">${P.map(p=>{const pc=Math.round(p.dn/p.tot*100);return `<div class="pc" data-op="${p.id}" style="--c:${p.c}"><div class="pch"><span class="ic">${I(p.ic)}</span><div><h3>${p.n}</h3><p>${p.d}</p></div><button>${I("dots")}</button></div><div class="pm"><span>${I("ok")}${fa(p.dn)} / ${fa(p.tot)} وظیفه</span><span>${I("cal")}${p.due}</span></div><div style="display:flex;gap:10px;align-items:center"><b style="font-size:12px;min-width:34px">${fa(pc)}٪</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="pa"><button>${I("edit")}ویرایش</button><button>مشاهده ${I("chL","width:14px")}</button></div></div>`}).join("")||"<p style='color:var(--mu)'>پروژه‌ای یافت نشد</p>"}</div>
+<p style="color:var(--mu);font-size:13px">نمایش ${fa(P.length)} مورد از ${fa(all.length)} پروژه</p>`}
+function DEFSEC(){return [["s1","طراحی رابط","pal","#f5b23c"],["s2","توسعه","code","#3b9bff"],["s3","آزمایش","flask","#35d46b"],["s4","انتشار","rocket","#9b7bff"]].map(s=>({id:s[0],n:s[1],ic:s[2],c:s[3],t:[]}))}
+function SEEDKB(){const K=DEFSEC(),T=[[["طراحی صفحه تنظیمات جدید","۱۴۰۴/۰۹/۲۱","high"],["بهبود ظاهر داشبورد","۱۴۰۴/۰۹/۲۰"],["طراحی آیکون‌های جدید","۱۴۰۴/۰۹/۱۹"]],[["پیاده‌سازی همگام‌سازی ابری","۱۴۰۴/۰۹/۲۰"],["بهینه‌سازی عملکرد برنامه","۱۴۰۴/۰۹/۱۸"],["رفع باگ‌های گزارش شده","۱۴۰۴/۰۹/۱۷"]],[["تست سازگاری با اندروید ۱۵","۱۴۰۴/۰۹/۲۲"],["بررسی خطاهای رابط کاربری","۱۴۰۴/۰۹/۲۰"],["تست امنیتی اولیه","۱۴۰۴/۰۹/۱۸"]],[["آماده‌سازی نسخه نهایی","۱۴۰۴/۰۹/۲۴"],["انتشار در فروشگاه‌ها","۱۴۰۴/۰۹/۲۳"],["نوشتن یادداشت انتشار","۱۴۰۴/۰۹/۲۱"]]];T.forEach((a,i)=>a.forEach((x,j)=>K[i].t.push({id:i*10+j+1,t:x[0],d:x[1],pr:x[2],done:0})));return K}
+const kb=id=>(S.kb=S.kb||{},S.kb[id]||(S.kb[id]=DEFSEC()));
+function pdet(){const p=proj(S.pid),K=kb(p.id),all=K.flatMap(s=>s.t),dn=cnt(all),pc=all.length?Math.round(dn/all.length*100):0,C=2*Math.PI*40,stl={act:"فعال",done:"تکمیل‌شده",pause:"متوقف"}[p.st];
+return `${topbar("جستجو در کارهای پروژه...")}
+<div class="ban" style="--c:${p.c}"><div class="bt"><span class="bico" style="width:96px;height:96px;border-radius:28px;background:color-mix(in srgb,${p.c} 22%,transparent);color:${p.c}">${I(p.ic,"width:50px;height:50px")}</span><div><div style="font-size:12.5px;color:#a9cfc7;margin-bottom:8px"><a class="link" style="display:inline-flex;cursor:pointer" data-go="projects">پروژه‌ها</a> › ${p.n}</div><h1>${p.n} <button data-star>${I("star","color:var(--or);fill:"+(p.star?"var(--or)":"none"))}</button></h1><p>${p.d}</p><span class="chip" style="--c:${p.c};margin-top:10px;padding:5px 14px;display:inline-flex"><i></i>${stl}</span></div></div>
+<div class="bt"><div class="st" style="--c:#31E6C0;padding:12px 18px"><div><span>مهلت تحویل</span><b style="font-size:16px">${p.due}</b></div></div><div class="st" style="--c:#31E6C0;padding:12px 18px"><div><span>کارهای انجام‌شده</span><b style="font-size:16px">${fa(dn)} / ${fa(all.length)}</b></div></div><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff1a" stroke-width="8"/><circle cx="50" cy="50" r="40" fill="none" stroke="#31E6C0" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/></svg><b>${fa(pc)}٪</b></div></div></div>
+<div class="toolbar"><div class="seg"><button data-kv="1" class="${S.kv?"on":""}">${I("grid")}</button><button data-kv="0" class="${S.kv?"":"on"}">${I("list")}</button></div><span class="sp"></span><button class="sel" style="border:1px solid var(--bd);display:flex;gap:8px;align-items:center;background:var(--card)" data-mg>${I("gear")}مدیریت بخش‌ها</button><button class="btn" data-addsec>${I("plus")}افزودن بخش</button></div>
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${K.map(s=>{const d=cnt(s.t),q=s.t.length?Math.round(d/s.t.length*100):0;return `<div class="st" style="--c:${s.c}"><span class="ic">${I(s.ic)}</span><div style="flex:1"><b style="font-size:17px">${s.n}</b><span>${fa(s.t.length)} کار • ${fa(q)}٪</span><div class="bar" style="margin-top:8px"><i style="width:${q}%"></i></div></div></div>`}).join("")}</div>
+<div class="kb ${S.kv?"":"list"}">${K.map(s=>`<div class="col" data-col="${s.id}" style="--c:${s.c}"><div class="sh"><h2 style="font-size:16px">${I(s.ic,"color:"+s.c)}${s.n}</h2><span class="sp"></span><button class="link" data-ak="${s.id}">${I("plus")}افزودن کار</button></div>${s.t.map(t=>`<div class="kc ${t.done?"done":""}" draggable="true" data-k="${t.id}" style="--c:${s.c}"><div style="display:flex;gap:10px;align-items:flex-start"><span class="cb" data-kt="${t.id}">${I("check")}</span><span class="tt" style="flex:1;font-weight:500">${t.t}</span>${t.pr=="high"?I("warn","color:var(--rd)"):""}<span class="ra"><button data-ke="${t.id}">${I("edit")}</button><button data-kd="${t.id}">${I("x")}</button></span></div><div class="meta" style="margin-top:10px;justify-content:space-between"><span class="tag" style="--c:${s.c}">${s.n}</span><span>${I("cal","width:14px")}${t.d}</span></div></div>`).join("")||"<p style='color:var(--mu);font-size:13px;text-align:center;padding:14px'>کاری نیست</p>"}</div>`).join("")}</div>
+<div class="sec" style="text-align:center;color:var(--mu);font-size:13px">کارها را بکشید و در بخش دیگر رها کنید تا جابه‌جا شوند</div>`}
+const today0=()=>F(0,{year:"numeric",month:"2-digit",day:"2-digit"});
+function addK(sid){modal(`<h2>کار جدید<button id="x">${I("x")}</button></h2><input id="kt" placeholder="عنوان کار..."><label class="fl">${I("flag")}<select id="kp"><option value="">اولویت: عادی</option><option value="high">اولویت: بالا</option></select></label><button class="btn big" id="ak">${I("plus")}افزودن کار</button>`);$("#ak").onclick=()=>{const t=$("#kt").value.trim();if(!t)return;kb(S.pid).find(s=>s.id==sid).t.push({id:Date.now(),t,d:today0(),pr:$("#kp").value,done:0});close();render();toast("کار اضافه شد ✓")}}
+function addS(){modal(`<h2>افزودن بخش<button id="x">${I("x")}</button></h2><input id="sn" placeholder="نام بخش"><label class="fl">${I("pal")}<select id="sc"><option value="#f5b23c">نارنجی</option><option value="#3b9bff">آبی</option><option value="#35d46b">سبز</option><option value="#9b7bff">بنفش</option></select></label><button class="btn big" id="as">${I("plus")}افزودن بخش</button>`);$("#as").onclick=()=>{const n=$("#sn").value.trim();if(!n)return;kb(S.pid).push({id:"s"+Date.now(),n,ic:"list",c:$("#sc").value,t:[]});close();render()}}
+function manage(){const K=kb(S.pid);modal(`<h2>مدیریت بخش‌ها<button id="x">${I("x")}</button></h2>`+K.map(s=>`<div class="row" style="--c:${s.c}"><span class="tt">${s.n}</span><button data-ds="${s.id}">${I("x")}</button></div>`).join(""));document.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{S.kb[S.pid]=K.filter(s=>s.id!=b.dataset.ds);render();manage()})}
+function moveK(tid,sid){const K=kb(S.pid);let t;K.forEach(s=>{const i=s.t.findIndex(x=>x.id==tid);if(i>-1)t=s.t.splice(i,1)[0]});if(t)K.find(s=>s.id==sid).t.push(t);render()}
+const act=t=>`<span class="ra"><button data-te="${t.id}">${I("edit")}</button><button data-td="${t.id}">${I("x")}</button></span>`;
+const hd=(ic,t,s)=>`<div class="ban"><div class="bt"><span class="bico">${I(ic)}</span><div><h1>${t}</h1><p>${s}</p></div></div></div>`;
+const AB=["#31E6C0","#9b7bff","#f5b23c","#3b9bff","#ff7a90","#35d46b","#ff9f5a","#7be0ff"],AS=["#f2c9a0","#d9a066","#8d5a3b","#f7d7bd","#c68642","#ffdbb4","#a9704a","#e8b88a"],AH=["#2b1d14","#111","#6b3b1f","#c9852b","#3b2a6b","#1a1a1a","#8a2b2b","#555"];
+const HR=[`<path d="M17 29c-1-13 8-18 16-18s15 5 14 18c-3-7-9-9-15-9s-12 2-15 9z"/>`,`<path d="M18 26c2-10 8-13 14-13s12 3 14 13c-5-3-10-4-14-4s-9 1-14 4z"/><circle cx="32" cy="10" r="5"/>`,`<path d="M16 32c-2-14 6-21 16-21s18 7 16 21l-2 12c-2-12-4-18-14-18s-12 6-14 18z"/>`,`<circle cx="22" cy="18" r="7"/><circle cx="32" cy="14" r="8"/><circle cx="42" cy="18" r="7"/>`];
+const AV=(i,s=40)=>`<svg viewBox="0 0 64 64" style="width:${s}px;height:${s}px;stroke:none"><circle cx="32" cy="32" r="32" fill="${AB[i]}"/><path d="M10 64c2-14 12-18 22-18s20 4 22 18z" fill="#0B1917" fill-opacity=".6"/><circle cx="32" cy="30" r="14" fill="${AS[i]}"/><g fill="${AH[i]}">${HR[i%4]}</g><circle cx="26" cy="31" r="1.8" fill="#111"/><circle cx="38" cy="31" r="1.8" fill="#111"/><path d="M27 37q5 5 10 0" stroke="#7a3b2b" stroke-width="2" fill="none" stroke-linecap="round"/>${i>3?`<g fill="none" stroke="#111" stroke-width="1.5"><circle cx="26" cy="31" r="4.5"/><circle cx="38" cy="31" r="4.5"/><path d="M30.5 31h3"/></g>`:""}</svg>`;
+const MN=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const dk=s=>{const a=s.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).split(" ");return +a[2]*10000+MN.indexOf(a[1])*100+ +a[0]};
+const HP=()=>S.projects.filter(p=>p.st!="done").sort((a,b)=>dk(a.due)-dk(b.due)).slice(0,4);
+function tform(id,def,pr){const t=id?S.tasks.find(x=>x.id==id):{t:"",p:S.projects[0].id,pr:pr||"mid",day:def};
+const dopt=[...Array(38)].map((_,i)=>i-7).map(o=>`<option value="${o}" ${t.day===o?"selected":""}>${F(o,{weekday:"short",day:"numeric",month:"long"})}${o==0?" (امروز)":""}</option>`).join("")+`<option value="" ${t.day==null?"selected":""}>بدون تاریخ</option>`;
+modal(`<h2>${id?"ویرایش کار":"کار جدید"}<button id="x">${I("x")}</button></h2><input id="mt" value="${t.t.replace(/"/g,"&quot;")}" placeholder="عنوان کار..."><div class="f2"><label class="fl">${I("cal")}<select id="md_d">${dopt}</select></label><label class="fl">${I("flag")}<select id="md_p">${[["high","بالا"],["mid","متوسط"],["low","پایین"]].map(o=>`<option value="${o[0]}" ${t.pr==o[0]?"selected":""}>اولویت: ${o[1]}</option>`).join("")}</select></label><label class="fl" style="grid-column:span 2">${I("folder")}<select id="md_j">${S.projects.map(p=>`<option value="${p.id}" ${t.p==p.id?"selected":""}>${p.n}</option>`).join("")}</select></label></div><button class="btn big" id="ad">${I(id?"check":"plus")}${id?"ذخیره":"افزودن کار"}</button>`);
+$("#ad").onclick=()=>{const v=$("#mt").value.trim();if(!v){$("#mt").focus();return}const d=$("#md_d").value,o={t:v,p:$("#md_j").value,pr:$("#md_p").value,day:d===""?null:+d};if(id){Object.assign(t,o,{tm:t.done?t.tm:undefined});if(t.np)t.np=o.p}else S.tasks.unshift({id:Date.now(),done:0,np:o.p,...o});close();render();toast("ذخیره شد ✓")}}
+function kedit(id){const t=kb(S.pid).flatMap(s=>s.t).find(x=>x.id==id);modal(`<h2>ویرایش کار<button id="x">${I("x")}</button></h2><input id="kt" value="${t.t.replace(/"/g,"&quot;")}"><label class="fl">${I("flag")}<select id="kp"><option value="">اولویت: عادی</option><option value="high" ${t.pr=="high"?"selected":""}>اولویت: بالا</option></select></label><button class="btn big" id="ak">${I("check")}ذخیره</button>`);$("#ak").onclick=()=>{const v=$("#kt").value.trim();if(!v)return;t.t=v;t.pr=$("#kp").value;close();render()}}
+function nform(id){const n=id?S.nts.find(x=>x.id==id):{t:"",b:"",c:"#31E6C0"};modal(`<h2>${id?"ویرایش یادداشت":"یادداشت جدید"}<button id="x">${I("x")}</button></h2><input id="nt" value="${n.t.replace(/"/g,"&quot;")}" placeholder="عنوان"><textarea id="nb" placeholder="متن یادداشت">${n.b||""}</textarea><label class="fl">${I("pal")}<select id="nc">${[["#31E6C0","سبز"],["#f5b23c","نارنجی"],["#9b7bff","بنفش"],["#3b9bff","آبی"]].map(o=>`<option value="${o[0]}" ${n.c==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label><button class="btn big" id="ns">${I("check")}ذخیره</button>`);$("#ns").onclick=()=>{const t=$("#nt").value.trim();if(!t)return;if(id)Object.assign(n,{t,b:$("#nb").value,c:$("#nc").value});else S.nts.unshift({id:Date.now(),t,b:$("#nb").value,c:$("#nc").value,tm:F(0,{day:"numeric",month:"long"})});close();render()}}
+function notesPg(){return `${topbar("جستجو در یادداشت‌ها...")}${hd("doc","نکات و یادداشت‌ها","ایده‌ها و یادآوری‌هایت را اینجا نگه دار")}<div class="toolbar"><span class="sp"></span><button class="btn" data-nn>${I("plus")}یادداشت جدید</button></div><div class="grid">${S.nts.map(n=>`<div class="pc" data-nv="${n.id}" style="--c:${n.c};cursor:pointer"><div class="pch"><span class="ic">${I("bulb")}</span><div><h3>${n.t}</h3><p>${n.tm}</p></div><span class="ra"><button data-ne="${n.id}">${I("edit")}</button><button data-nd="${n.id}">${I("x")}</button></span></div><p style="color:var(--mu);line-height:1.9">${n.b||""}</p></div>`).join("")||"<p style='color:var(--mu)'>یادداشتی نیست</p>"}</div>`}
+function listPg(k){const L=S.tasks.filter(t=>k=="imp"?t.pr=="high"&&!t.done:t.done);return `${topbar("جستجو...")}${k=="imp"?hd("star","کارهای مهم","کارهای با اولویت بالا"):hd("ok","تکمیل شده","کارهایی که انجام داده‌ای 🎉")}<div class="sec"><div class="sh"><h2>${I(k=="imp"?"star":"ok")}${fa(L.length)} کار</h2><span class="sp"></span>${k=="imp"?`<button class="btn" data-new>${I("plus")}کار جدید</button>`:""}</div>${L.map(tk2).join("")||`<p style="color:var(--mu);text-align:center;padding:24px">${k=="imp"?"کار مهمی نیست":"هنوز کاری تکمیل نشده"}</p>`}</div>`}
+function profPg(){return `${topbar("جستجو...")}${hd("user","پروفایل","نام و تصویر پروفایلت را ویرایش کن")}<div class="sec" style="display:grid;gap:18px;max-width:640px"><div style="display:flex;align-items:center;gap:18px"><div class="av" style="width:96px;height:96px">${AV(S.pr.a,96)}</div><input id="pn2" value="${S.pr.n}" placeholder="نام"></div><div><div style="color:var(--mu);margin-bottom:10px">یک تصویر انتخاب کن</div><div class="chips">${AB.map((_,i)=>`<button class="av ${i==S.pr.a?"sa":""}" data-av="${i}" style="width:64px;height:64px">${AV(i,64)}</button>`).join("")}</div></div><button class="btn big" id="ps2">${I("check")}ذخیره</button></div>`}
+const jp=o=>{const x={};new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(dateOf(o)).forEach(p=>x[p.type]=+p.value);return x};
+const wcol=o=>(dateOf(o).getDay()+1)%7;let CM={f:0,len:30};
+function calPg(){const c=S.cd,md=S.cm,WD=["ش","ی","د","س","چ","پ","ج"],tsOf=o=>occ(o).sort(byT);let body,ttl,f=c-jp(c).day+1,len=1;while(jp(f+len).month==jp(f).month)len++;CM={f,len};
+const cell=(o,full)=>{const ts=tsOf(o),n=full?99:2;return `<div class="cc ${o==0?"td":""} ${o==c?"sl":""}" data-cs="${o}"><b>${fa(jp(o).day)}</b>${ts.slice(0,n).map(t=>`<span class="ct ${t.done?"dn2":""}" style="--c:${proj(t.p).c}">${t.t}</span>`).join("")}${ts.length>n?`<small>+${fa(ts.length-n)}</small>`:""}</div>`};
+const hdr=WD.map(w=>`<div class="wd">${w}</div>`).join("");
+if(md=="month"){ttl=F(c,{month:"long",year:"numeric"});body=`<div class="cg">${hdr}${"<i></i>".repeat(wcol(f))}${Array.from({length:len},(_,i)=>cell(f+i)).join("")}</div>`}
+else if(md=="week"){const s=c-wcol(c);ttl=F(s,{day:"numeric",month:"long"})+" – "+F(s+6,{day:"numeric",month:"long",year:"numeric"});body=`<div class="cg wk">${hdr}${Array.from({length:7},(_,i)=>cell(s+i,1)).join("")}</div>`}
+else{ttl=F(c,{weekday:"long",day:"numeric",month:"long",year:"numeric"});body=(tsOf(c).map(tk2).join("")||"<p style='color:var(--mu);text-align:center;padding:24px'>کاری برای این روز نیست</p>")+`<button class="btn" data-ca>${I("plus")}کار جدید</button>`}
+return `${topbar("جستجوی سریع...")}${hd("cal","تقویم","تقویم شمسی؛ ماه، هفته و روز")}<div class="toolbar"><div class="seg">${[["month","ماه"],["week","هفته"],["day","روز"]].map(o=>`<button data-cm="${o[0]}" class="${md==o[0]?"on":""}">${o[1]}</button>`).join("")}</div><div class="dn"><button data-cn="-1">${I("chR")}</button><div>${ttl}</div><button data-cn="1">${I("chL")}</button></div><button class="sel" style="border:1px solid var(--bd);background:var(--card)" data-ct>امروز</button><span class="sp"></span><button class="btn" data-ca>${I("plus")}کار جدید</button></div><div class="sec">${body}</div>${md=="day"?"":`<div class="sec"><div class="sh"><h2>${I("cal")}${F(c,{weekday:"long",day:"numeric",month:"long"})}</h2><span class="sp"></span><button class="btn" data-ca>${I("plus")}کار جدید</button></div>${tsOf(c).map(tk2).join("")||"<p style='color:var(--mu);text-align:center;padding:14px'>کاری برای این روز نیست — دوباره روی همین روز کلیک کن تا وارد حالت روز شوی</p>"}</div>`}`}
+const occ=o=>S.tasks.flatMap(t=>{const r=t.rep;if(!r||r=="none")return t.day===o?[t]:[];if(t.day==null||o<t.day)return[];const ok=r=="day"||(r=="week"&&(o-t.day)%7==0)||(r=="month"&&jp(o).day==jp(t.day).day);return ok?[{...t,vo:o,done:!!(t.dm||{})[S.d0+o]}]:[]});
+const byT=(a,b)=>(a.st?1:2)-(b.st?1:2)||(a.st||"").localeCompare(b.st||"");
+const TLH=A=>{const L=A.filter(t=>t.st).sort(byT),n=new Date(),now=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");return L.map(t=>`<div class="tli ${S.day==0&&t.st<=now&&(t.en||"24:00")>now?"on":""}">${I(t.done?"check":"clock","color:var(--mu)")}<div><small>${t.tm}</small>${t.t}</div></div>`).join("")||"<p style='color:var(--mu);padding:10px;line-height:1.9'>کاری با ساعت ثبت نشده. هنگام افزودن کار، «تعیین ساعت» را بزن.</p>"};
+function setSb(v){S.sb=v?1:0;$("#side").className=S.sb?"open":"cl";document.body.classList.toggle("scl",!S.sb);$("#hb").classList.toggle("on",!!S.sb);save()}
+$("#hb").onclick=()=>setSb(!S.sb);
+function tform(id,def,pr,st,en){const t=id?S.tasks.find(x=>x.id==id):{t:"",p:S.projects[0].id,pr:pr||"mid",day:def,rep:"none",st:st||"",en:en||""};
+const dopt=[...Array(98)].map((_,i)=>i-7).map(o=>`<option value="${o}" ${t.day===o?"selected":""}>${F(o,{weekday:"short",day:"numeric",month:"long"})}${o==0?" (امروز)":""}</option>`).join("")+`<option value="" ${t.day==null?"selected":""}>بدون تاریخ</option>`;
+modal(`<h2>${id?"ویرایش کار":"کار جدید"}<button id="x">${I("x")}</button></h2><input id="mt" value="${t.t.replace(/"/g,"&quot;")}" placeholder="عنوان کار..."><div class="f2"><label class="fl">${I("cal")}<select id="md_d">${dopt}</select></label><label class="fl">${I("flag")}<select id="md_p">${[["high","بالا"],["mid","متوسط"],["low","پایین"]].map(o=>`<option value="${o[0]}" ${t.pr==o[0]?"selected":""}>اولویت: ${o[1]}</option>`).join("")}</select></label><label class="fl">${I("folder")}<select id="md_j"><option value="" ${t.p===""?"selected":""}>بدون پروژه</option>${S.projects.map(p=>`<option value="${p.id}" ${t.p==p.id?"selected":""}>${p.n}</option>`).join("")}</select></label><label class="fl">${I("rep")}<select id="md_r">${[["none","بدون تکرار"],["day","هر روز"],["week","هر هفته (همین روز هفته)"],["month","هر ماه (همین روز ماه)"]].map(o=>`<option value="${o[0]}" ${(t.rep||"none")==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label><label class="fl" style="grid-column:span 2">${I("clock")}<select id="md_t"><option value="0">بدون ساعت</option><option value="1" ${t.st?"selected":""}>تعیین ساعت شروع و پایان</option></select></label><div id="tmrow" class="f2" style="grid-column:span 2;display:${t.st?"grid":"none"}"><label class="fl">شروع<input type="time" id="md_s" value="${t.st||""}"></label><label class="fl">پایان<input type="time" id="md_e" value="${t.en||""}"></label></div></div><button class="btn big" id="ad">${I(id?"check":"plus")}${id?"ذخیره":"افزودن کار"}</button>`);
+$("#md_t").onchange=e=>$("#tmrow").style.display=e.target.value=="1"?"grid":"none";
+$("#ad").onclick=()=>{const v=$("#mt").value.trim();if(!v){$("#mt").focus();return}const d=$("#md_d").value,r=$("#md_r").value,on=$("#md_t").value=="1",s=on?$("#md_s").value:"",e=on?$("#md_e").value:"";if(on&&!s){toast("ساعت شروع را وارد کن");return}if(e&&e<=s){toast("ساعت پایان باید بعد از شروع باشد");return}const o={t:v,p:$("#md_j").value,pr:$("#md_p").value,day:d===""?(r!="none"?0:null):+d,rep:r,st:s,en:e,tm:s?fa(s)+(e?" – "+fa(e):""):undefined};if(id){Object.assign(t,o);if(t.np!==undefined)t.np=o.p}else S.tasks.unshift({id:Date.now(),done:0,np:o.p,...o});close();render();toast("ذخیره شد ✓")}}
+function listPg(k){const L=k=="late"?S.tasks.filter(t=>(!t.rep||t.rep=="none")&&!t.done&&t.day!=null&&t.day<0).sort((a,b)=>a.day-b.day):S.tasks.filter(t=>k=="imp"?t.pr=="high"&&!t.done:t.done),H={imp:["star","کارهای مهم","کارهای با اولویت بالا"],done:["ok","تکمیل شده","کارهایی که انجام داده‌ای 🎉"],late:["flag","کارهای عقب‌افتاده","کارهایی که مهلتشان گذشته است"]}[k];return `${topbar("جستجو...")}${hd(H[0],H[1],H[2])}<div class="sec"><div class="sh"><h2>${I(H[0])}${fa(L.length)} کار</h2><span class="sp"></span>${k=="late"&&L.length?`<button class="btn" data-mv>انتقال همه به امروز</button>`:k=="imp"?`<button class="btn" data-new>${I("plus")}کار جدید</button>`:""}</div>${L.map(tk2).join("")||`<p style="color:var(--mu);text-align:center;padding:24px">موردی نیست ✨</p>`}</div>`}
+function notePg(){const n=S.nts.find(x=>x.id==S.nid);if(!n){S.view="notes";return notesPg()}return `${topbar("جستجو...")}<div class="sec nbk" style="border-top:3px solid ${n.c}"><div class="sh"><button class="link" data-go="notes">${I("chR","width:14px")}همه یادداشت‌ها</button><span class="sp"></span><span style="color:var(--mu);font-size:12.5px">${n.tm} • ذخیره خودکار</span><span class="ra"><button data-nd="${n.id}">${I("x")}</button></span></div><input class="nti" id="nti" value="${n.t.replace(/"/g,"&quot;")}" placeholder="عنوان"><textarea class="ntb" id="ntb" placeholder="بنویس...">${n.b||""}</textarea></div>`}
+let TM={s:1500,run:0,mode:0,iv:0};const mm=s=>fa(String(Math.floor(s/60)).padStart(2,"0"))+":"+fa(String(s%60).padStart(2,"0"));
+function tmr(){TM.run=!TM.run;clearInterval(TM.iv);if(TM.run)TM.iv=setInterval(()=>{TM.s--;if(TM.s<=0){if(!TM.mode){S.fm=S.fm||{};S.fm[S.d0]=(S.fm[S.d0]||0)+25;toast("۲۵ دقیقه تمرکز ثبت شد 🎯")}TM.mode=TM.mode?0:1;TM.s=TM.mode?300:1500;save();if(S.view=="plan")render()}const e=$("#tmv");if(e)e.textContent=mm(TM.s)},1000);render()}
+function exForm(){modal(`<h2>امتحان جدید<button id="x">${I("x")}</button></h2><input id="en" placeholder="نام درس / امتحان"><label class="fl">${I("cal")}<select id="ed">${[...Array(121).keys()].map(o=>`<option value="${o}">${F(o,{weekday:"short",day:"numeric",month:"long"})}</option>`).join("")}</select></label><button class="btn big" id="ea">${I("plus")}افزودن</button>`);$("#ea").onclick=()=>{const n=$("#en").value.trim();if(!n)return;(S.ex=S.ex||[]).push({id:Date.now(),n,o:S.d0+ +$("#ed").value});close();render()}}
+function planPg(){const b=-wcol(0)+(S.pw||0)*7,HS=7,HE=23,H=44,days=[0,1,2,3,4,5,6].map(i=>b+i),WD=["ش","ی","د","س","چ","پ","ج"],dur=t=>{const a=t.st.split(":"),e=t.en.split(":");return(+e[0]*60+ +e[1])-(+a[0]*60+ +a[1])},hrs=o=>occ(o).filter(t=>t.st&&t.en).reduce((s,t)=>s+dur(t),0)/60,r1=x=>fa(Math.round(x*10)/10),wk=days.reduce((s,o)=>s+hrs(o),0),fm=(S.fm||{})[S.d0]||0,ex=(S.ex||[]).slice().sort((a,c)=>a.o-c.o);
+const blk=t=>{const a=t.st.split(":"),top=((+a[0]-HS)*60+ +a[1])*H/60,h=Math.max(24,(t.en?dur(t):60)*H/60);return `<div class="tb ${t.done?"dn2":""}" data-te="${t.id}" style="top:${top}px;height:${h}px;--c:${proj(t.p).c}"><b>${t.t}</b><small>${t.tm}</small></div>`};
+return `${topbar("جستجو...")}${hd("clock","برنامه‌ریزی","برنامه هفته، تمرکز و امتحان‌هایت یک‌جا")}
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))"><div class="st" style="--c:#31E6C0;flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between"><span>تایمر تمرکز</span><span>${TM.mode?"استراحت":"تمرکز"}</span></div><b id="tmv" style="font-size:40px;text-align:center">${mm(TM.s)}</b><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="tg">${TM.run?"توقف":"شروع"}</button><button class="sel" style="border:1px solid var(--bd)" id="tr">از نو</button></div><span>امروز: ${fa(fm)} دقیقه تمرکز</span></div>
+<div class="st" style="--c:#3b9bff;flex-direction:column;align-items:stretch;gap:6px"><span>ساعت برنامه‌ریزی‌شده</span><b>${r1(hrs(0))} ساعت امروز</b><b style="font-size:18px">${r1(wk)} ساعت این هفته</b><span style="line-height:1.8">برای ساعت‌دار شدن کارها، هنگام افزودن «تعیین ساعت» را بزن یا روی جدول کلیک کن.</span></div>
+<div class="st" style="--c:#f5b23c;flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between"><span>شمارش معکوس امتحان‌ها</span><button class="link" data-ex>${I("plus")}افزودن</button></div>${ex.map(e=>`<div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-size:14px">${e.n}</b><span class="tag" style="--c:#f5b23c">${e.o-S.d0>=0?fa(e.o-S.d0)+" روز":"گذشته"}</span><span class="ra"><button data-xd="${e.id}">${I("x")}</button></span></div>`).join("")||"<span>امتحانی ثبت نشده</span>"}</div></div>
+<div class="sec"><div class="sh"><h2>${I("cal")}جدول هفتگی</h2><div class="dn"><button data-pw="-1">${I("chR")}</button><div>${F(days[0],{day:"numeric",month:"long"})} – ${F(days[6],{day:"numeric",month:"long"})}</div><button data-pw="1">${I("chL")}</button></div></div><div class="tw"><div class="hc">${[...Array(HE-HS)].map((_,i)=>`<div>${fa(String(HS+i).padStart(2,"0"))}:۰۰</div>`).join("")}</div>${days.map((o,i)=>`<div><div class="dh ${o==0?"td":""}">${WD[i]} ${fa(jp(o).day)}<small>${r1(hrs(o))} ساعت</small></div><div class="dg" data-dg="${o}" style="height:${(HE-HS)*H}px">${occ(o).filter(t=>t.st).map(blk).join("")}</div></div>`).join("")}</div></div>`}
+function blank(){return `${topbar("جستجو...")}<div class="empty">${I("leaf")}<h2>${TITLES[S.view]}</h2><p>این بخش به‌زودی طراحی می‌شود</p></div>`}
+function render(){const th=S.theme;document.documentElement.dataset.theme=th=="auto"?"":th;document.body.classList.toggle("scl",!S.sb);$("#side").innerHTML=side();$("#side").className=S.sb?"open":"cl";$("#hb").classList.toggle("on",!!S.sb);$("#main").innerHTML=S.view=="home"?home():S.view=="today"?today():S.view=="projects"?projects():S.view=="proj"?pdet():S.view=="imp"?listPg("imp"):S.view=="done"?listPg("done"):S.view=="calendar"?calPg():S.view=="notes"?notesPg():S.view=="profile"?profPg():S.view=="late"?listPg("late"):S.view=="plan"?planPg():S.view=="note"?notePg():blank();bind();save()}
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+function modal(h){$("#md").innerHTML=h;$("#ov").classList.add("on");$("#x")&&($("#x").onclick=close)}
+const close=()=>$("#ov").classList.remove("on");
+function newTask(){modal(`<h2>کار جدید<button id="x">${I("x")}</button></h2><input id="mt" placeholder="عنوان کار...">
+<div class="f2"><label class="fl">${I("cal")}<select id="md_d"><option value="0">امروز</option><option value="1">فردا</option><option value="2">پس‌فردا</option><option value="">بدون تاریخ</option></select></label><label class="fl">${I("flag")}<select id="md_p"><option value="mid">اولویت: متوسط</option><option value="high">بالا</option><option value="low">پایین</option></select></label>
+<label class="fl">${I("folder")}<select id="md_j">${S.projects.map(p=>`<option value="${p.id}">${p.n}</option>`).join("")}</select></label><label class="fl">${I("rep")}<select><option>بدون تکرار</option><option>روزانه</option><option>هفتگی</option><option>ماهانه</option></select></label></div>
+<textarea placeholder="جزئیات"></textarea><label class="fl" style="color:var(--mu)">${I("clip")}<input type="file" multiple style="padding:12px 4px"></label><button class="btn big" id="ad">${I("plus")}افزودن کار</button>`);
+$("#ad").onclick=()=>{const t=$("#mt").value.trim();if(!t){$("#mt").focus();return}const d=$("#md_d").value;S.tasks.unshift({id:Date.now(),t,p:$("#md_j").value,np:$("#md_j").value,pr:$("#md_p").value,day:d===""?null:+d,done:0});close();render();toast("کار اضافه شد ✓")}}
+function newProj(){modal(`<h2>پروژه جدید<button id="x">${I("x")}</button></h2><input id="pn" placeholder="نام پروژه"><input id="pd" placeholder="توضیحات"><label class="fl">${I("pal")}<select id="pc"><option value="#2de2b4">سبز</option><option value="#9b7bff">بنفش</option><option value="#3b9bff">آبی</option><option value="#f5b23c">نارنجی</option></select></label><button class="btn big" id="ap">${I("plus")}افزودن پروژه</button>`);
+$("#ap").onclick=()=>{const n=$("#pn").value.trim();if(!n)return;S.projects.push({id:"p"+Date.now(),n,d:$("#pd").value||"—",c:$("#pc").value,ic:"folder",tot:1,dn:0,due:F(30,{day:"numeric",month:"long",year:"numeric"}),st:"act"});close();render();toast("پروژه اضافه شد ✓")}}
+function bind(){
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.view=b.dataset.go;location.hash=S.view;if(innerWidth<760)S.sb=0;render()});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=S.tasks.find(x=>x.id==b.dataset.t);if(t.rep&&t.rep!="none"){const o=S.view=="today"?S.day:S.view=="calendar"?S.cd:0,k=S.d0+o;t.dm=t.dm||{};t.dm[k]?delete t.dm[k]:t.dm[k]=1;render();return}t.done=t.done?0:1;if(!t.st&&t.tm&&t.done)t.tm="تمام شد";render()});
+document.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>tform(null,S.view=="today"?S.day:0,S.view=="imp"?"high":"mid"));
+document.querySelectorAll("[data-np]").forEach(b=>b.onclick=newProj);
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day+=+b.dataset.d;render()});
+document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.grid=+b.dataset.g;render()});
+$("#th").onclick=()=>{S.theme=S.theme=="light"?"dark":"light";render()};
+document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{S.pid=b.dataset.op;S.view="proj";render();$("#main").scrollTop=0});
+document.querySelectorAll("[data-ak]").forEach(b=>b.onclick=()=>addK(b.dataset.ak));
+document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=()=>{kb(S.pid).forEach(s=>s.t.forEach(t=>{if(t.id==b.dataset.kt)t.done=t.done?0:1}));render()});
+document.querySelectorAll("[data-k]").forEach(e=>e.ondragstart=ev=>ev.dataTransfer.setData("t",e.dataset.k));
+document.querySelectorAll("[data-col]").forEach(c=>{c.ondragover=ev=>{ev.preventDefault();c.classList.add("ov2")};c.ondragleave=()=>c.classList.remove("ov2");c.ondrop=ev=>{ev.preventDefault();moveK(ev.dataTransfer.getData("t"),c.dataset.col)}});
+document.querySelectorAll("[data-kv]").forEach(b=>b.onclick=()=>{S.kv=+b.dataset.kv;render()});
+const a1=$("[data-addsec]");if(a1)a1.onclick=addS;const a2=$("[data-mg]");if(a2)a2.onclick=manage;const a3=$("[data-star]");if(a3)a3.onclick=()=>{proj(S.pid).star=!proj(S.pid).star;render()};
+document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{S.pw=(S.pw||0)+ +b.dataset.pw;render()});
+const tg=$("#tg");if(tg)tg.onclick=tmr;const tr=$("#tr");if(tr)tr.onclick=()=>{clearInterval(TM.iv);TM={s:1500,run:0,mode:0,iv:0};render()};
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=exForm);
+document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filter(e=>e.id!=b.dataset.xd);render()});
+document.querySelectorAll("[data-dg]").forEach(g=>g.onclick=e=>{if(e.target.closest(".tb"))return;const h=7+Math.floor((e.clientY-g.getBoundingClientRect().top)/44),p=n=>String(n).padStart(2,"0")+":00";tform(null,+g.dataset.dg,"mid",p(h),p(Math.min(h+1,23)))});
+document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{S.tasks.forEach(t=>{if((!t.rep||t.rep=="none")&&!t.done&&t.day!=null&&t.day<0)t.day=0});render()});
+document.querySelectorAll("[data-nv]").forEach(b=>b.onclick=e=>{if(e.target.closest(".ra"))return;S.nid=b.dataset.nv;S.view="note";render()});
+const nti=$("#nti");if(nti){const n=S.nts.find(x=>x.id==S.nid);nti.oninput=()=>{n.t=nti.value;save()};$("#ntb").oninput=e=>{n.b=e.target.value;save()}}
+const gs=$("#gs");if(gs){const lb=gs.closest(".search");gs.oninput=()=>{lb.querySelector(".sr")?.remove();const q=gs.value.trim();if(!q)return;const R=[...S.tasks.filter(t=>t.t.includes(q)).map(t=>["کار",t.t,()=>tform(t.id)]),...Object.entries(S.kb||{}).flatMap(([pid,K])=>K.flatMap(s=>s.t.filter(t=>t.t.includes(q)).map(t=>["کار پروژه",t.t,()=>{S.pid=pid;S.view="proj";render()}]))),...S.nts.filter(n=>(n.t+(n.b||"")).includes(q)).map(n=>["یادداشت",n.t,()=>{S.nid=n.id;S.view="note";render()}]),...S.projects.filter(p=>p.n.includes(q)).map(p=>["پروژه",p.n,()=>{S.pid=p.id;S.view="proj";render()}])].slice(0,8);lb.insertAdjacentHTML("beforeend",`<div class="sr">${R.length?R.map((r,i)=>`<button data-r="${i}"><small>${r[0]}</small>${r[1]}</button>`).join(""):"<p>نتیجه‌ای پیدا نشد</p>"}</div>`);lb.querySelectorAll("[data-r]").forEach(b=>b.onmousedown=()=>R[b.dataset.r][2]())};gs.onblur=()=>setTimeout(()=>lb.querySelector(".sr")?.remove(),200)}
+const sc=$("#sbc");if(sc)sc.onclick=()=>{S.sb=0;render()};
+document.querySelectorAll("[data-te]").forEach(b=>b.onclick=()=>tform(b.dataset.te));
+document.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{S.tasks=S.tasks.filter(t=>t.id!=b.dataset.td);render();toast("حذف شد")});
+document.querySelectorAll("[data-ke]").forEach(b=>b.onclick=()=>kedit(b.dataset.ke));
+document.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{kb(S.pid).forEach(s=>s.t=s.t.filter(t=>t.id!=b.dataset.kd));render();toast("حذف شد")});
+document.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{const o=+b.dataset.cs;if(S.cs===o&&S.cm!="day"){S.cm="day";S.cs=null}else{S.cs=o;S.cd=o}render()});
+document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{S.cm=b.dataset.cm;render()});
+document.querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{const d=+b.dataset.cn;S.cd=S.cm=="month"?(d<0?CM.f-1:CM.f+CM.len):S.cd+d*(S.cm=="week"?7:1);render()});
+document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{S.cd=0;render()});
+document.querySelectorAll("[data-ca]").forEach(b=>b.onclick=()=>tform(null,S.cd));
+document.querySelectorAll("[data-nn]").forEach(b=>b.onclick=()=>nform());
+document.querySelectorAll("[data-ne]").forEach(b=>b.onclick=()=>nform(b.dataset.ne));
+document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>{S.nts=S.nts.filter(n=>n.id!=b.dataset.nd);if(S.view=="note")S.view="notes";render();toast("حذف شد")});
+document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{S.pr.n=$("#pn2").value.trim()||S.pr.n;S.pr.a=+b.dataset.av;render()});
+const ps2=$("#ps2");if(ps2)ps2.onclick=()=>{S.pr.n=$("#pn2").value.trim()||S.pr.n;render();toast("ذخیره شد ✓")};
+const pf=$("#pf");if(pf)pf.onchange=e=>{S.pf=e.target.value;render()};
+const ps=$("#ps");if(ps)ps.onchange=e=>{S.pst=e.target.value;render()};
+const pq=$("#pq");if(pq)pq.oninput=e=>{S.pq=e.target.value;const p=e.target.selectionStart;render();const n=$("#pq");n.focus();n.setSelectionRange(p,p)};
+}
+$("#ov").onclick=e=>{if(e.target.id=="ov")close()};
+document.onkeydown=e=>{if(e.key=="Escape")close()};
+const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].includes(h)))S.view=h;
+render();
+</script>
+</body>
+</html>
