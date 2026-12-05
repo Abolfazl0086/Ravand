@@ -52,8 +52,8 @@
           files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}
         }));
         S.projects=(old.projects||[]).filter(p=>p&&p.id).map(p=>{
-          let due='';try{if(p.dueDate){const d=new Date(p.dueDate+'T12:00:00');due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(d)}}catch(e){}
-          return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:p.startDate||'',startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.archived?'pause':'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:false};
+          let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}
+          return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.archived?'pause':'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:false};
         });
         S.nts=[];S.kb={};S.ex=[];S.fm={};
         if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'home',upcoming:'today'}[old.view]||(['today','calendar','projects','settings'].includes(old.view)?old.view:'home'));
@@ -266,7 +266,7 @@
     };
   };
 
-  window.newProj=function(editId){
+  window.newProj=function(editId,parentDefault){
     const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[]};
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null,startOffset=p.startISO?offsetFromISO(p.startISO):null;
@@ -307,7 +307,7 @@
       if(data.version===2&&data.state&&Array.isArray(data.state.tasks)&&Array.isArray(data.state.projects)){
         S={...S,...data.state};
       }else if(data.version===1&&data.data&&Array.isArray(data.data.tasks)&&Array.isArray(data.data.projects)){
-        const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',due,dueISO:p.dueDate||'',par:p.par||'',st:p.archived?'pause':'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[]}}); 
+        const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',start,startISO:p.startDate||'',due,dueISO:p.dueDate||'',par:p.par||'',st:p.archived?'pause':'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[]}}); 
         const tasks=data.data.tasks.filter(t=>t&&typeof t.t==='string').map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}}));
         S={...S,tasks,projects,view:({inbox:'home',upcoming:'today'}[data.data.view]||data.data.view||'home')};
         if(projects.some(p=>p.id===String(data.data.view))){S.pid=String(data.data.view);S.view='proj'}
