@@ -52,6 +52,7 @@
           let due='';try{if(p.dueDate){const d=new Date(p.dueDate+'T12:00:00');due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(d)}}catch(e){}
           return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,due:due,dueISO:p.dueDate||'',st:p.archived?'pause':'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:false};
         });
+        S.nts=[];S.kb={};S.ex=[];S.fm={};
         S.view=({inbox:'home',upcoming:'today'}[old.view]||old.view||'home');
       } else {
         S.tasks=[];S.projects=[];S.nts=[];S.kb={};
@@ -137,8 +138,8 @@
       '<div class="cols"><div class="sec"><div class="sh"><h2>'+I('ok')+'کارهای روز</h2><span class="sp"></span><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+listTasks(A)+'</div><div class="sec"><div class="sh"><h2>'+I('clock')+'برنامه روز</h2></div>'+(A.filter(t=>t.st).sort((a,b)=>(a.st||'').localeCompare(b.st||'')).map(t=>'<div class="tli"><small>'+esc(t.tm||t.st)+'</small>'+esc(t.t)+'</div>').join('')||'<p class="empty">برای این روز ساعتی ثبت نشده است.</p>')+'</div></div>';
   }
   function projectsPage(){
-    const qv=(S.pq||'').trim().toLowerCase(),filter=S.pst||'all';
-    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&p.st!=='done')||(filter==='completed'&&p.st==='done')||(filter==='archived'&&p.archived)));
+    const qv=(S.pq||'').trim().toLowerCase(),filter=S.pst||'all',sort=S.projectSort||'newest';
+    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&p.st!=='done')||(filter==='completed'&&p.st==='done')||(filter==='archived'&&p.archived))).sort((a,b)=>sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):sort==='progress'?((S.tasks.filter(t=>t.p===b.id&&t.done).length/Math.max(1,S.tasks.filter(t=>t.p===b.id).length))-(S.tasks.filter(t=>t.p===a.id&&t.done).length/Math.max(1,S.tasks.filter(t=>t.p===a.id).length))):sort==='deadline'?(a.dueISO||'9999').localeCompare(b.dueISO||'9999'):(b.createdAt||0)-(a.createdAt||0));
     const counts={all:S.projects.length,active:S.projects.filter(p=>!p.archived&&p.st!=='done').length,completed:S.projects.filter(p=>p.st==='done').length,archived:S.projects.filter(p=>p.archived).length};
     const taskTotal=S.tasks.length,taskDone=S.tasks.filter(t=>t.done).length;
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در پروژه‌ها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
@@ -212,7 +213,7 @@
   window.tagsPg=tagsPage;
 
   window.tform=function(id,def,pr,st,en){
-    const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.projects[0]?S.projects[0].id:'',pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
+    const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.view==='proj'&&S.pid?S.pid:(S.projects[0]?S.projects[0].id:''),pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
     if(!t)return;
     const options=(start,end,current)=>Array.from({length:end-start+1},(_,i)=>start+i).map(n=>'<option value="'+n+'" '+(current===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
     const projOptions='<option value="" '+(!t.p?'selected':'')+'>بدون پروژه</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'" '+(t.p===p.id?'selected':'')+'>'+esc(p.n)+'</option>').join('');
@@ -253,7 +254,8 @@
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null;
     const dueOpts='<option value="">بدون مهلت</option>'+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(dueOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
-    const parents='<option value="">بدون پروژه والد</option>'+S.projects.filter(x=>x.id!==p.id).map(x=>'<option value="'+esc(x.id)+'" '+(p.par===x.id?'selected':'')+'>'+esc(x.n)+'</option>').join('');
+    const blocked=new Set([p.id]);let changed=true;while(changed){changed=false;S.projects.forEach(x=>{if(blocked.has(x.par)&&!blocked.has(x.id)){blocked.add(x.id);changed=true}})}
+    const parents='<option value="">بدون پروژه والد</option>'+S.projects.filter(x=>!blocked.has(x.id)).map(x=>'<option value="'+esc(x.id)+'" '+(p.par===x.id?'selected':'')+'>'+esc(x.n)+'</option>').join('');
     modal('<h2>'+(editId?'ویرایش پروژه':'پروژه جدید')+'<button id="x">'+I('x')+'</button></h2><input id="pn" value="'+esc(p.n)+'" placeholder="نام پروژه"><textarea id="pd" placeholder="توضیحات پروژه">'+esc(p.d||'')+'</textarea><div class="f2"><label class="fl">'+I('folder')+'<select id="pp">'+parents+'</select></label><label class="fl">'+I('cal')+'<select id="pDue">'+dueOpts+'</select></label><label class="fl">رنگ<select id="pc"><option value="#2de2b4">سبز</option><option value="#9b7bff">بنفش</option><option value="#3b9bff">آبی</option><option value="#f5b23c">نارنجی</option><option value="#35d46b">سبز روشن</option></select></label></div><button class="btn big" id="ap">ذخیره پروژه</button>');
     q('#pc').value=p.c||'#2de2b4';
     q('#ap').onclick=()=>{
@@ -335,7 +337,7 @@
     if(b.dataset.att){const id=String(b.dataset.att);expandedFiles.has(id)?expandedFiles.delete(id):expandedFiles.add(id);render();return}
     if(b.dataset.pedit){window.newProj(b.dataset.pedit);return}
     if(b.dataset.parchive){const p=S.projects.find(x=>idEq(x.id,b.dataset.parchive));if(p){p.archived=!p.archived;p.st=p.archived?'pause':'act';render();toast(p.archived?'پروژه بایگانی شد':'پروژه بازگردانی شد')}return}
-    if(b.dataset.pdelete){const p=S.projects.find(x=>idEq(x.id,b.dataset.pdelete));if(p&&confirm('پروژه «'+p.n+'» حذف شود؟ کارهای آن به بدون پروژه منتقل می‌شوند.')){S.tasks.forEach(t=>{if(t.p===p.id)t.p=''});S.projects=S.projects.filter(x=>x.id!==p.id);render()}return}
+    if(b.dataset.pdelete){const p=S.projects.find(x=>idEq(x.id,b.dataset.pdelete));if(p&&confirm('پروژه «'+p.n+'» حذف شود؟ کارهای آن به بدون پروژه منتقل می‌شوند.')){S.tasks.forEach(t=>{if(t.p===p.id)t.p=''});S.projects.forEach(x=>{if(x.par===p.id)x.par=p.par||''});S.projects=S.projects.filter(x=>x.id!==p.id);render()}return}
     if(b.dataset.mnew){
       const p=project(S.pid),offset=0;
       modal('<h2>مرحله جدید<button id="x">'+I('x')+'</button></h2><input id="mn" placeholder="عنوان مرحله"><select id="mdate">'+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'">'+esc(dateLabel(n))+'</option>').join('')+'</select><button class="btn big" id="msave">افزودن مرحله</button>');
@@ -357,7 +359,7 @@
   document.addEventListener('change',e=>{
     const t=e.target;
     if(t.id==='restoreFile'){importBackup(t.files&&t.files[0]);t.value='';return}
-    if(t.id==='ps'){S.pst=t.value;render();return}
+    if(t.id==='ps'){S.pst=t.value;render();return}if(t.id==='projectSort'){S.projectSort=t.value;render();return}
     if(t.id==='pDue'||t.id==='md_d')return;
     if(t.dataset.fileAdd){
       const task=S.tasks.find(x=>idEq(x.id,t.dataset.fileAdd));if(!task)return;
