@@ -857,7 +857,7 @@ render();
     var label=document.createElement('span');label.textContent='نسخهٔ '+candidateVersion+' از Ravand آماده است';label.style.flex='1';
     var apply=document.createElement('button');apply.className='btn';apply.textContent='اعمال';apply.onclick=function(){
       if(!valid(candidateHtml))return;
-      try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML);localStorage.setItem('ravand-ota-html',candidateHtml);localStorage.setItem('ravand-ota-v',String(candidateVersion));localStorage.setItem('ravand-ota-boot','1')}catch(e){}
+      try{localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML);localStorage.setItem('ravand-ota-html',candidateHtml);localStorage.setItem('ravand-ota-v',String(candidateVersion));localStorage.setItem('ravand-ota-boot','1')}catch(e){return}
       document.open();document.write(candidateHtml);document.close();
     };
     var later=document.createElement('button');later.className='sel';later.textContent='بعداً';later.onclick=function(){box.remove()};
