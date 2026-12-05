@@ -145,7 +145,7 @@
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در پروژه‌ها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
       pageHead('folder','پروژه‌ها','مدیریت پروژه‌ها، مراحل و کارهای مرتبط')+
       '<div class="stats">'+stat('#2de2b4','folder',counts.all,'کل پروژه‌ها')+stat('#35d46b','play',counts.active,'فعال')+stat('#3b9bff','ok',taskDone,'کار تکمیل‌شده')+stat('#f5b23c','list',taskTotal,'کل کارها')+'</div>'+
-      '<div class="toolbar"><button class="btn" data-np>'+I('plus')+'پروژه جدید</button><input id="pq" value="'+esc(S.pq||'')+'" placeholder="جستجوی پروژه..."><select class="sel" id="ps">'+[['all','همه'],['active','فعال'],['completed','تکمیل‌شده'],['archived','بایگانی']].map(o=>'<option value="'+o[0]+'" '+(filter===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
+      '<div class="toolbar"><button class="btn" data-np>'+I('plus')+'پروژه جدید</button><input id="pq" value="'+esc(S.pq||'')+'" placeholder="جستجوی پروژه..."><select class="sel" id="ps">'+[['all','همه'],['active','فعال'],['completed','تکمیل‌شده'],['archived','بایگانی']].map(o=>'<option value="'+o[0]+'" '+(filter===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select><select class="sel" id="projectSort">'+[['newest','جدیدترین'],['oldest','قدیمی‌ترین'],['progress','بیشترین پیشرفت'],['deadline','نزدیک‌ترین مهلت']].map(o=>'<option value="'+o[0]+'" '+(sort===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+
       '<div class="grid">'+all.map(p=>{
         const tasks=S.tasks.filter(t=>t.p===p.id),done=tasks.filter(t=>t.done).length,progress=tasks.length?Math.round(done/tasks.length*100):0;
         const children=S.projects.filter(x=>x.par===p.id).length;
@@ -213,6 +213,7 @@
   window.tagsPg=tagsPage;
 
   window.tform=function(id,def,pr,st,en){
+    pendingUploads.length=0;
     const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.view==='proj'&&S.pid?S.pid:(S.projects[0]?S.projects[0].id:''),pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
     if(!t)return;
     const options=(start,end,current)=>Array.from({length:end-start+1},(_,i)=>start+i).map(n=>'<option value="'+n+'" '+(current===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
@@ -226,11 +227,24 @@
       '<label class="fl">'+I('clock')+'<select id="md_t"><option value="0">بدون ساعت</option><option value="1" '+(t.st?'selected':'')+'>تعیین ساعت</option></select></label>'+
       '<div id="tmrow" class="f2" style="grid-column:span 2;display:'+(t.st?'grid':'none')+'"><label class="fl">شروع<input id="md_s" type="time" value="'+esc(t.st||'')+'"></label><label class="fl">پایان<input id="md_e" type="time" value="'+esc(t.en||'')+'"></label></div></div>'+
       '<textarea id="md_n" placeholder="جزئیات، لینک‌ها و یادداشت کار...">'+esc(t.n||'')+'</textarea>'+
-      '<label class="fl">'+I('clip')+'<span>پیوست فایل</span><input id="md_files" type="file" multiple hidden></label><div id="md_file_names" class="hint"></div>'+
+      '<label class="fl">'+I('clip')+'<span>پیوست فایل</span><input id="md_files" type="file" multiple hidden></label><div id="md_file_names" class="hint"></div><button type="button" class="sel" id="md_record">ضبط صدا</button><span id="md_record_status" class="hint"></span>'+
       '<button class="btn big" id="ad">'+I('check')+(id?'ذخیره تغییرات':'افزودن کار')+'</button>';
     modal(form);
     const f=q('#md_files'),names=q('#md_file_names');
     if(f)f.onchange=()=>{names.textContent=Array.from(f.files).map(x=>x.name).join('، ')};
+    let recorder=null,mediaStream=null,chunks=[];
+    const recordButton=q('#md_record'),recordStatus=q('#md_record_status');
+    if(recordButton)recordButton.onclick=async()=>{
+      if(recorder&&recorder.state==='recording'){recorder.stop();return}
+      try{
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error('unsupported');
+        mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];recorder=new MediaRecorder(mediaStream);
+        recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+        recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});pendingUploads.push(new File([blob],'Ravand-recording-'+Date.now()+'.webm',{type:blob.type}));recordStatus.textContent='صدای ضبط‌شده آمادهٔ ذخیره است';recordButton.textContent='ضبط مجدد';mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null};
+        recorder.start();recordButton.textContent='پایان ضبط';recordStatus.textContent='در حال ضبط...';
+      }catch(err){toast('دسترسی به میکروفون ممکن نیست؛ مجوز ضبط صدا را بررسی کن')}
+    };
+    const closeButton=q('#x');if(closeButton)closeButton.onclick=()=>{if(recorder&&recorder.state==='recording')recorder.stop();close()};
     q('#md_t').onchange=e=>q('#tmrow').style.display=e.target.value==='1'?'grid':'none';
     q('#ad').onclick=async()=>{
       const title=q('#mt').value.trim();if(!title){q('#mt').focus();return}
@@ -239,7 +253,7 @@
       if(end&&end<=start){toast('ساعت پایان باید بعد از شروع باشد');return}
       const data={t:title,p:q('#md_j').value,pr:q('#md_p').value,day:date===''?(repeat!=='none'?0:null):Number(date),rep:repeat,st:start,en:end,tm:start?fa(start)+(end?' – '+fa(end):''):'',n:q('#md_n').value.trim()};
       if(id)Object.assign(t,data);else{data.id=Date.now()+Math.floor(Math.random()*1000);data.done=false;data.files=[];S.tasks.unshift(data)}
-      const target=id?t:S.tasks[0],files=Array.from(f.files||[]);
+      const target=id?t:S.tasks[0],files=Array.from(f.files||[]).concat(pendingUploads.splice(0));
       for(const file of files){
         if(file.size>26214400){toast('فایل '+file.name+' بزرگ‌تر از ۲۵ مگابایت است');continue}
         const fid='f'+Date.now()+Math.random().toString(16).slice(2);
@@ -290,7 +304,7 @@
   async function resetAppData(){
     if(!confirm('همهٔ کارها، پروژه‌ها، یادداشت‌ها و فایل‌های پیوست پاک شوند؟'))return;
     try{await dbReady;if(fileDB)await dbAction('readwrite',s=>s.clear())}catch(e){}
-    S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};S.view='home';S.pid='';S.day=0;S.cd=0;S.pr={n:'',a:0};
+    S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};S.theme='dark';S.view='home';S.pid='';S.day=0;S.cd=0;S.pr={n:'',a:0};
     try{localStorage.removeItem('rv1');localStorage.removeItem('karha-v1');localStorage.removeItem('karha-theme')}catch(e){}
     save();persistLegacy();render();toast('برنامه بازنشانی شد');
   }
