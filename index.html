@@ -700,7 +700,7 @@ async function manualUpdate(button){
   button.disabled=true;button.textContent='در حال بررسی...';
   const base='https://abolfazl0086.github.io/Ravand/';
   const current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
-  const readVersion=html=>{const m=html.match(/name="ravand-version"\\s+content="(\\d+)"/);return m?Number(m[1]):0};
+  const readVersion=html=>{const m=html.match(/name="ravand-version"\s+content="(\d+)"/);return m?Number(m[1]):0};
   const valid=html=>typeof html==='string'&&html.length>5000&&html.includes('</html>')&&readVersion(html)>0;
   const apply=html=>{
     const version=readVersion(html);
