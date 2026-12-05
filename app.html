@@ -396,8 +396,8 @@ render();
   const projectIds = id => {const ids=new Set([String(id)]);let changed=true;while(changed){changed=false;S.projects.forEach(p=>{if(p.par&&ids.has(String(p.par))&&!ids.has(String(p.id))){ids.add(String(p.id));changed=true}})}return ids};
   const projectTasks = id => {const ids=projectIds(id);return S.tasks.filter(t=>ids.has(String(t.p)))};
   const projectDone = id => {const list=projectTasks(id);return list.length>0&&list.every(t=>t.done)};
-  const priorityText = p => ({high:'بالا',mid:'متوسط',low:'پایین'}[p]||'عادی');
-  const priorityColor = p => ({high:'#ff4d5e',mid:'#f5b23c',low:'#35d46b'}[p]||'#899692');
+  const priorityText = p => ({high:'بالا',mid:'متوسط',low:'پایین',none:'عادی'}[p]||'عادی');
+  const priorityColor = p => ({high:'#ff4d5e',mid:'#f5b23c',low:'#35d46b',none:'#899692'}[p]||'#899692');
   const oldPriority = p => p==='high'?1:p==='mid'?2:p==='low'?3:4;
   const repOld = {day:'daily',week:'weekly',month:'monthly',year:'yearly',none:''};
   const repNew = {daily:'day',weekly:'week',monthly:'month',yearly:'year'};
@@ -430,7 +430,7 @@ render();
       if(old && (Array.isArray(old.tasks)||Array.isArray(old.projects))){
         S.tasks=(old.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({
           id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',
-          pr:({1:'high',2:'mid',3:'low',4:'low'})[+t.p]||'low',
+          pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',
           day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',
           rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',
           files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}
@@ -608,7 +608,7 @@ render();
     const form='<h2>'+(id?'ویرایش کار':'کار جدید')+'<button id="x">'+I('x')+'</button></h2>'+
       '<input id="mt" maxlength="200" value="'+esc(t.t)+'" placeholder="عنوان کار...">'+
       '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-365,730,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
-      '<label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
+      '<label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین'],['none','عادی']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
       '<label class="fl">'+I('folder')+'<select id="md_j">'+projOptions+'</select></label>'+
       '<label class="fl">'+I('rep')+'<select id="md_r">'+[['none','بدون تکرار'],['day','هر روز'],['week','هر هفته'],['month','هر ماه'],['year','هر سال']].map(o=>'<option value="'+o[0]+'" '+((t.rep||'none')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
       '<label class="fl">'+I('clock')+'<select id="md_t"><option value="0">بدون ساعت</option><option value="1" '+(t.st?'selected':'')+'>تعیین ساعت</option></select></label>'+
@@ -658,7 +658,7 @@ render();
     const blocked=new Set(p.id?[p.id]:[]);let changed=true;while(changed){changed=false;S.projects.forEach(x=>{if(x.par&&blocked.has(x.par)&&!blocked.has(x.id)){blocked.add(x.id);changed=true}})}
     const parents='<option value="">بدون پروژه والد</option>'+S.projects.filter(x=>!blocked.has(x.id)).map(x=>'<option value="'+esc(x.id)+'" '+(p.par===x.id?'selected':'')+'>'+esc(x.n)+'</option>').join('');
     modal('<h2>'+(editId?'ویرایش پروژه':'پروژه جدید')+'<button id="x">'+I('x')+'</button></h2><input id="pn" value="'+esc(p.n)+'" placeholder="نام پروژه"><textarea id="pd" placeholder="توضیحات پروژه">'+esc(p.d||'')+'</textarea><div class="f2"><label class="fl">'+I('folder')+'<select id="pp">'+parents+'</select></label><label class="fl">'+I('cal')+'<select id="pDue">'+dueOpts+'</select></label><label class="fl">رنگ<select id="pc"><option value="#2de2b4">سبز</option><option value="#9b7bff">بنفش</option><option value="#3b9bff">آبی</option><option value="#f5b23c">نارنجی</option><option value="#35d46b">سبز روشن</option></select></label></div><button class="btn big" id="ap">ذخیره پروژه</button>');
-    q('#pc').value=p.c||'#2de2b4';
+    if(p.c&&!Array.from(q('#pc').options).some(o=>o.value===p.c)){const current=document.createElement('option');current.value=p.c;current.textContent='رنگ فعلی';q('#pc').appendChild(current)}q('#pc').value=p.c||'#2de2b4';
     q('#ap').onclick=()=>{
       const name=q('#pn').value.trim();if(!name){q('#pn').focus();return}
       const off=q('#pDue').value,dueISO=off===''?'':dayISO(Number(off)),due=off===''?'بدون مهلت':dateLabel(Number(off));
@@ -681,11 +681,19 @@ render();
     if(!file)return;
     try{
       const data=JSON.parse(await file.text());
-      if(data.format!=='ravand-backup'||!data.state||!Array.isArray(data.state.tasks)||!Array.isArray(data.state.projects)||!Array.isArray(data.files))throw new Error('invalid');
+      if(data.format!=='ravand-backup'||!Array.isArray(data.files))throw new Error('invalid');
       if(!confirm('بازیابی، اطلاعات فعلی را جایگزین می‌کند. ادامه می‌دهی؟'))return;
       await dbReady;
-      for(const f of data.files){const bin=atob(f.data),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);await putFile(f.id,new Blob([bytes],{type:f.type||'application/octet-stream'}))}
-      S={...S,...data.state};save();persistLegacy();render();toast('بازیابی با موفقیت انجام شد');
+      for(const f of data.files){if(!f||typeof f.id!=='string'||typeof f.data!=='string')continue;const bin=atob(f.data),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);await putFile(f.id,new Blob([bytes],{type:f.type||'application/octet-stream'}))}
+      if(data.version===2&&data.state&&Array.isArray(data.state.tasks)&&Array.isArray(data.state.projects)){
+        S={...S,...data.state};
+      }else if(data.version===1&&data.data&&Array.isArray(data.data.tasks)&&Array.isArray(data.data.projects)){
+        const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',due,dueISO:p.dueDate||'',par:p.par||'',st:p.archived?'pause':'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[]}}); 
+        const tasks=data.data.tasks.filter(t=>t&&typeof t.t==='string').map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}}));
+        S={...S,tasks,projects,view:({inbox:'home',upcoming:'today'}[data.data.view]||data.data.view||'home')};
+        if(projects.some(p=>p.id===String(data.data.view))){S.pid=String(data.data.view);S.view='proj'}
+      }else throw new Error('unsupported backup');
+      save();persistLegacy();render();toast('بازیابی با موفقیت انجام شد');
     }catch(e){console.error(e);toast('فایل پشتیبان معتبر نیست یا بازیابی ناموفق بود')}
   }
   async function resetAppData(){
