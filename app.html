@@ -419,7 +419,7 @@ render();
       const oldProjects = S.projects.map(p => ({
         id:String(p.id),name:p.n||p.name||'پروژه',description:p.d||p.description||'',
         color:p.c||p.color||'#4386c6',startDate:p.startISO||'',dueDate:p.dueISO||'',par:p.par||'',
-        createdAt:p.createdAt||Date.now(),archived:!!p.archived,ravandStatus:p.st||'act',
+        createdAt:p.createdAt||Date.now(),archived:!!p.archived,ravandStatus:p.st||'act',star:!!p.star,
         milestones:Array.isArray(p.milestones)?p.milestones:[]
       }));
       localStorage.setItem('karha-v1',JSON.stringify({tasks:oldTasks,projects:oldProjects,view:oldView(S.view)}));
@@ -441,7 +441,7 @@ render();
         }));
         S.projects=(old.projects||[]).filter(p=>p&&p.id).map(p=>{
           let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}
-          return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.ravandStatus||'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:false};
+          return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.ravandStatus||'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:!!p.star};
         });
         S.nts=[];S.kb={};S.ex=[];S.fm={};
         if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
@@ -567,7 +567,7 @@ render();
     const allProjectTasks=projectTasks(p.id),taskFilter=S.ptf||'all',tasks=allProjectTasks.filter(t=>taskFilter==='all'||(taskFilter==='open'&&!t.done)||(taskFilter==='done'&&t.done)).sort((a,b)=>Number(a.done)-Number(b.done)||(a.day??99999)-(b.day??99999)),done=allProjectTasks.filter(t=>t.done).length,progress=projectDone(p.id)?100:(allProjectTasks.length?Math.round(done/allProjectTasks.length*100):0);
     const children=S.projects.filter(x=>x.par===p.id),K=kb(p.id),milestones=p.milestones||[];
     return '<div class="top"><button class="link" data-go="projects">بازگشت به پروژه‌ها</button><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
-      '<div class="ban"><div class="bt"><span class="bico">'+I('folder')+'</span><div><h1>'+esc(p.n)+'</h1><p>'+esc(p.d||'')+'</p><span class="chip">'+esc(projectStatus(p))+'</span><p class="meta">'+(p.start?('شروع: '+esc(p.start)+' • '):'')+(p.due?('پایان: '+esc(p.due)):'')+'</p></div></div><div class="bt"><button class="btn" data-pedit="'+esc(p.id)+'">'+I('edit')+'ویرایش</button><button class="sel" data-pchild>'+I('plus')+'زیرپروژه</button><button class="sel" data-parchive="'+esc(p.id)+'">'+(p.archived?'بازگردانی':'بایگانی')+'</button></div></div>'+
+      '<div class="ban"><div class="bt"><span class="bico">'+I('folder')+'</span><div><h1>'+esc(p.n)+'</h1><p>'+esc(p.d||'')+'</p><span class="chip">'+esc(projectStatus(p))+'</span><p class="meta">'+(p.start?('شروع: '+esc(p.start)+' • '):'')+(p.due?('پایان: '+esc(p.due)):'')+'</p></div></div><div class="bt"><button class="btn" data-pedit="'+esc(p.id)+'">'+I('edit')+'ویرایش</button><button class="sel" data-star title="علاقه‌مندی">'+I('star','color:var(--or);fill:'+(p.star?'var(--or)':'none'))+'</button><button class="sel" data-pchild>'+I('plus')+'زیرپروژه</button><button class="sel" data-parchive="'+esc(p.id)+'">'+(p.archived?'بازگردانی':'بایگانی')+'</button></div></div>'+
       '<div class="stats">'+stat('#2de2b4','list',allProjectTasks.length,'کل کارها')+stat('#35d46b','ok',done,'انجام‌شده')+stat('#3b9bff','chart',progress+'٪','پیشرفت')+stat('#f5b23c','flag',milestones.length,'مراحل پروژه')+'</div>'+
       '<div class="sec"><div class="sh"><h2>'+I('list')+'کارهای پروژه</h2><span class="sp"></span><div class="seg"><button data-ptfilter="all" class="'+(taskFilter==='all'?'on':'')+'">همه</button><button data-ptfilter="open" class="'+(taskFilter==='open'?'on':'')+'">باز</button><button data-ptfilter="done" class="'+(taskFilter==='done'?'on':'')+'">انجام‌شده</button></div><button class="btn" data-new>'+I('plus')+'افزودن کار</button></div>'+listTasks(tasks)+'</div>'+
       '<div class="sec"><div class="sh"><h2>'+I('flag')+'مراحل و نقاط عطف</h2><span class="sp"></span><button class="btn" data-mnew>'+I('plus')+'مرحله جدید</button></div>'+(milestones.map(m=>'<div class="row '+(m.done?'done':'')+'"><button class="cb" data-mdone="'+esc(m.id)+'">'+I('check')+'</button><span class="tt">'+esc(m.title)+'</span><span class="meta">'+esc(m.dateLabel||m.date||'بدون تاریخ')+'</span><button class="ib2" data-mdelete="'+esc(m.id)+'">حذف</button></div>').join('')||'<p class="empty">هنوز مرحله‌ای ثبت نشده است.</p>')+'</div>'+
@@ -678,7 +678,7 @@ render();
   };
 
   window.newProj=function(editId,parentDefault){
-    const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[]};
+    const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[],star:false};
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null,startOffset=p.startISO?offsetFromISO(p.startISO):null;
     const startOpts='<option value="">بدون تاریخ شروع</option>'+(startOffset!=null&&(startOffset< -30||startOffset>335)?'<option value="'+startOffset+'" selected>'+esc(dateLabel(startOffset))+'</option>':'')+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(startOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
@@ -718,7 +718,7 @@ render();
       if(data.version===2&&data.state&&Array.isArray(data.state.tasks)&&Array.isArray(data.state.projects)){
         S={...S,...data.state};
       }else if(data.version===1&&data.data&&Array.isArray(data.data.tasks)&&Array.isArray(data.data.projects)){
-        const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',start,startISO:p.startDate||'',due,dueISO:p.dueDate||'',par:p.par||'',st:p.ravandStatus||'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[]}}); 
+        const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',start,startISO:p.startDate||'',due,dueISO:p.dueDate||'',par:p.par||'',st:p.ravandStatus||'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:!!p.star}}); 
         const tasks=data.data.tasks.filter(t=>t&&typeof t.t==='string').map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}}));
         S={...S,tasks,projects,view:({inbox:'all'}[data.data.view]||(['today','upcoming','calendar','projects','settings'].includes(data.data.view)?data.data.view:'home'))};
         if(projects.some(p=>p.id===String(data.data.view))){S.pid=String(data.data.view);S.view='proj'}
