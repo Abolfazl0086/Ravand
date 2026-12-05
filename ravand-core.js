@@ -333,7 +333,7 @@
       }else if(data.version===1&&data.data&&Array.isArray(data.data.tasks)&&Array.isArray(data.data.projects)){
         const projects=data.data.projects.filter(p=>p&&p.id).map(p=>{let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}return{id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',start,startISO:p.startDate||'',due,dueISO:p.dueDate||'',par:p.par||'',st:p.archived?'pause':'act',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[]}}); 
         const tasks=data.data.tasks.filter(t=>t&&typeof t.t==='string').map(t=>({id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}}));
-        S={...S,tasks,projects,view:({inbox:'home',upcoming:'today'}[data.data.view]||data.data.view||'home')};
+        S={...S,tasks,projects,view:({inbox:'all'}[data.data.view]||(['today','upcoming','calendar','projects','settings'].includes(data.data.view)?data.data.view:'home'))};
         if(projects.some(p=>p.id===String(data.data.view))){S.pid=String(data.data.view);S.view='proj'}
       }else throw new Error('unsupported backup');
       save();persistLegacy();render();toast('بازیابی با موفقیت انجام شد');
