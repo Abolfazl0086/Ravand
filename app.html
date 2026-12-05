@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="5">
+<meta name="ravand-version" content="6">
 <meta name="ravand-version-name" content="1.1">
 <script>window.addEventListener('error',function(){window.__ravandErr=true})</script>
 <title>Ravand</title>
@@ -438,7 +438,7 @@ h1{font-size:26px;letter-spacing:-.5px}
 <div id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s);
-let idSeq=0;const uniqueNumericId=()=>Date.now()*1000+(idSeq++%1000);const uniqueStringId=prefix=>prefix+(globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+let idSeq=0;let composerOpen=false;const uniqueNumericId=()=>Date.now()*1000+(idSeq++%1000);const uniqueStringId=prefix=>prefix+(globalThis.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const ICONS={
@@ -609,7 +609,7 @@ else if(CAL.mode==='week'){const start=calWeekStart(CAL.anchor);body=`<div class
 else{const tasks=calTasks(CAL.anchor);body=`<div class="calagenda"><section class="calagenda-day active"><h3>${fmt(CAL.anchor,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>${tasks.length?tasks.map(calTask).join(''):'<div class="empty" style="padding:18px">برای این روز کاری ثبت نشده است.</div>'}<div class="cal-add-row"><button type="button" class="cal-add-trigger" data-cal-add aria-label="افزودن کار برای این روز" title="افزودن کار برای این روز">+</button></div></section></div>`}
 return calHeader()+body}
 function dateBtn(){$('#dateBtn').innerHTML=svgI('calendar')+' '+(F.date?dayLabel(F.date):'تاریخ')}
-function render(){side();list();dateBtn();const add=document.querySelector('.add');if(add){add.hidden=S.view==='calendar'&&!CAL.addOpen;}save()}
+function render(){side();list();dateBtn();const add=document.querySelector('.add');const reopen=$('#reopenAdd');const calendarClosed=S.view==='calendar'&&!CAL.addOpen;if(add)add.hidden=!composerOpen||calendarClosed;if(reopen)reopen.hidden=composerOpen||calendarClosed;save()}
 
 const REP={daily:'هر روز',weekly:'هر هفته',monthly:'هر ماه',yearly:'هر سال'};
 function nextRep(s,rep){
@@ -735,13 +735,13 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(!e.target.closest('.add'))$('#pop').hidden=true;return}
   if(b.id==='menuBtn'){return}
-  if(b.id==='newClose'){const c=$('#taskComposer');if(c)c.hidden=true;$('#reopenAdd').hidden=false;return}
-  if(b.id==='reopenAdd'){const c=$('#taskComposer');if(c)c.hidden=false;$('#reopenAdd').hidden=true;$('#title').focus();return}
+  if(b.id==='newClose'){composerOpen=false;const c=$('#taskComposer');if(c)c.hidden=true;$('#reopenAdd').hidden=false;return}
+  if(b.id==='reopenAdd'){composerOpen=true;const c=$('#taskComposer');if(c)c.hidden=false;$('#reopenAdd').hidden=true;$('#title').focus();return}
   if(b.dataset.v){S.view=b.dataset.v;render();closeMenu()}
   else if(b.dataset.calMode){CAL.mode=b.dataset.calMode;CAL.addOpen=false;render()}
   else if(b.dataset.calNav){const n=+b.dataset.calNav;if(CAL.mode==='month'){const first=pmonthStart(CAL.anchor);CAL.anchor=pmonthStart(addD(first,n*32))}else CAL.anchor=addD(CAL.anchor,CAL.mode==='week'?n*7:n);render()}
   else if(b.dataset.calToday!==undefined){CAL.anchor=today();CAL.addOpen=false;render()}
-  else if(b.dataset.calAdd!==undefined){CAL.addOpen=true;F.date=iso(CAL.anchor);F.anchor=CAL.anchor;render();$('#title').focus();}
+  else if(b.dataset.calAdd!==undefined){composerOpen=true;CAL.addOpen=true;F.date=iso(CAL.anchor);F.anchor=CAL.anchor;render();$('#title').focus();}
   else if(b.dataset.calToggle){const x=S.tasks.find(x=>String(x.id)===b.dataset.calToggle);if(x)x.done=!x.done;render()}
   else if(b.dataset.calDate){CAL.anchor=parse(b.dataset.calDate);CAL.mode='day';CAL.addOpen=false;F.date='';render()}
   else if(b.dataset.pdel){const id=b.dataset.pdel,pr=S.projects.find(p=>p.id===id),up=(pr&&pr.par)||'';S.projects.forEach(p=>{if(p.par===id)p.par=up});S.projects=S.projects.filter(p=>p.id!==id);S.tasks.forEach(x=>{if(x.proj===id)x.proj=up||'inbox'});if(S.view===id)S.view=up||'inbox';if(SUB===id)SUB='';render()}
