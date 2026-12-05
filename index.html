@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/ravand-192.png">
 <link rel="apple-touch-icon" href="./icons/ravand-192.png">
-<meta name="ravand-version" content="6">
+<meta name="ravand-version" content="7">
 <meta name="ravand-version-name" content="1.1">
 <meta name="theme-color" content="#167b6d">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -492,11 +492,6 @@ if(!Array.isArray(S.projects))S.projects=[];
 S.tasks=S.tasks.filter(x=>x&&typeof x==='object'&&typeof x.t==='string').map(x=>({...x,p:[1,2,3,4].includes(+x.p)?+x.p:4,proj:typeof x.proj==='string'?x.proj:'inbox',done:!!x.done,files:Array.isArray(x.files)?x.files:[]}));
 S.projects=S.projects.filter(p=>p&&typeof p==='object'&&typeof p.id==='string'&&typeof p.name==='string');
 {const old=['work','personal','study'];S.projects=S.projects.filter(p=>!old.includes(p.id));S.projects.forEach(p=>{if(p.par&&!S.projects.some(q=>q.id===p.par))p.par=''});S.tasks.forEach(x=>{if(old.includes(x.proj)||!S.projects.some(p=>p.id===x.proj)&&x.proj!=='inbox')x.proj='inbox'});if(!['inbox','today','upcoming','calendar'].includes(S.view)&&!S.projects.some(p=>p.id===S.view))S.view='inbox'}
-if(!S.tasks.length&&(()=>{try{return !localStorage.getItem('karha-seeded')}catch(e){return true}})()){const t=iso(today());S.tasks=[
- {id:1,t:'نوشتن گزارش هفتگی',date:t,p:2,proj:'inbox',done:false},
- {id:2,t:'خرید میوه و نان',date:iso(addD(today(),1)),p:4,proj:'inbox',done:false},
- {id:3,t:'مرور فصل سوم کتاب',date:iso(addD(today(),3)),p:3,proj:'inbox',done:false},
- {id:4,t:'تماس با خانواده',date:'',p:4,proj:'inbox',done:false}];try{localStorage.setItem('karha-seeded','1')}catch(e){}}
 const save=()=>{try{localStorage.setItem('karha-v1',JSON.stringify({tasks:S.tasks,projects:S.projects,view:S.view}))}catch(e){}};
 
 // Portable, self-contained backup (tasks, projects, and IndexedDB attachments).
