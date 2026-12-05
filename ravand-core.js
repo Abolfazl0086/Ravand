@@ -7,7 +7,8 @@
   const idEq = (a,b) => String(a) === String(b);
   const dayISO = n => { const d = dateOf(n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
   const offsetFromISO = s => { if(!s)return null; const p=String(s).slice(0,10).split('-').map(Number); if(p.length!==3||!p[0])return null; const d=new Date(p[0],p[1]-1,p[2]); const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86400000); };
-  const dateLabel = n => n == null ? 'بدون تاریخ' : F(n,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dateLabelFormatter=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dateLabel = n => n == null ? 'بدون تاریخ' : dateLabelFormatter.format(dateOf(n));
   const project = id => S.projects.find(p=>idEq(p.id,id)) || {id:'',n:'بدون پروژه',d:'',c:'#899692',ic:'folder',st:'act',par:''};
   const projectIds = id => {const ids=new Set([String(id)]);let changed=true;while(changed){changed=false;S.projects.forEach(p=>{if(p.par&&ids.has(String(p.par))&&!ids.has(String(p.id))){ids.add(String(p.id));changed=true}})}return ids};
   const projectTasks = id => {const ids=projectIds(id);return S.tasks.filter(t=>ids.has(String(t.p)))};
@@ -223,7 +224,7 @@
     const projOptions='<option value="" '+(!t.p?'selected':'')+'>بدون پروژه</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'" '+(t.p===p.id?'selected':'')+'>'+esc(p.n)+'</option>').join('');
     const form='<h2>'+(id?'ویرایش کار':'کار جدید')+'<button id="x">'+I('x')+'</button></h2>'+
       '<input id="mt" maxlength="200" value="'+esc(t.t)+'" placeholder="عنوان کار...">'+
-      '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-365,730,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
+      '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-30,335,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
       '<label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین'],['none','عادی']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
       '<label class="fl">'+I('folder')+'<select id="md_j">'+projOptions+'</select></label>'+
       '<label class="fl">'+I('rep')+'<select id="md_r">'+[['none','بدون تکرار'],['day','هر روز'],['week','هر هفته'],['month','هر ماه'],['year','هر سال']].map(o=>'<option value="'+o[0]+'" '+((t.rep||'none')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
@@ -270,7 +271,7 @@
     const p=editId?S.projects.find(x=>idEq(x.id,editId)):{id:'',n:'',d:'',c:'#2de2b4',par:parentDefault||'',startISO:'',start:'',dueISO:'',due:'',st:'act',archived:false,milestones:[]};
     if(!p)return;
     const dueOffset=p.dueISO?offsetFromISO(p.dueISO):null,startOffset=p.startISO?offsetFromISO(p.startISO):null;
-    const startOpts='<option value="">بدون تاریخ شروع</option>'+(startOffset!=null&&(startOffset< -365||startOffset>730)?'<option value="'+startOffset+'" selected>'+esc(dateLabel(startOffset))+'</option>':'')+Array.from({length:1096},(_,i)=>i-365).map(n=>'<option value="'+n+'" '+(startOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
+    const startOpts='<option value="">بدون تاریخ شروع</option>'+(startOffset!=null&&(startOffset< -365||startOffset>730)?'<option value="'+startOffset+'" selected>'+esc(dateLabel(startOffset))+'</option>':'')+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(startOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
     const dueOpts='<option value="">بدون مهلت</option>'+(dueOffset!=null&&(dueOffset< -30||dueOffset>335)?'<option value="'+dueOffset+'" selected>'+esc(dateLabel(dueOffset))+'</option>':'')+Array.from({length:366},(_,i)=>i-30).map(n=>'<option value="'+n+'" '+(dueOffset===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
     const blocked=new Set(p.id?[p.id]:[]);let changed=true;while(changed){changed=false;S.projects.forEach(x=>{if(x.par&&blocked.has(x.par)&&!blocked.has(x.id)){blocked.add(x.id);changed=true}})}
     const parents='<option value="">بدون پروژه والد</option>'+S.projects.filter(x=>!blocked.has(x.id)).map(x=>'<option value="'+esc(x.id)+'" '+((p.par||parentDefault||'')===x.id?'selected':'')+'>'+esc(x.n)+'</option>').join('');
