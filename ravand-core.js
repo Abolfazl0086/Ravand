@@ -165,7 +165,7 @@
   }
   function projectsPage(){
     const qv=(S.pq||'').trim().toLowerCase(),filter=S.pst||'all',sort=S.projectSort||'newest';
-    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&p.st!=='pause'&&!projectDone(p.id))||(filter==='completed'&&!p.archived&&projectDone(p.id))||(filter==='paused'&&!p.archived&&p.st==='pause'&&!projectDone(p.id))||(filter==='archived'&&p.archived))).sort((a,b)=>projectDepth(a.id)-projectDepth(b.id)||(sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):sort==='progress'?((projectTasks(b.id).filter(t=>t.done).length/Math.max(1,projectTasks(b.id).length))-(projectTasks(a.id).filter(t=>t.done).length/Math.max(1,projectTasks(a.id).length))):sort==='deadline'?(a.dueISO||'9999').localeCompare(b.dueISO||'9999'):(b.createdAt||0)-(a.createdAt||0)));
+    const all=S.projects.filter(p=>(!qv||(p.n+' '+p.d).toLowerCase().includes(qv))&&(filter==='all'||(filter==='active'&&!p.archived&&p.st!=='pause'&&!projectDone(p.id))||(filter==='completed'&&!p.archived&&projectDone(p.id))||(filter==='paused'&&!p.archived&&p.st==='pause'&&!projectDone(p.id))||(filter==='archived'&&p.archived))).sort((a,b)=>Number(!!b.star)-Number(!!a.star)||projectDepth(a.id)-projectDepth(b.id)||(sort==='oldest'?(a.createdAt||0)-(b.createdAt||0):sort==='progress'?((projectTasks(b.id).filter(t=>t.done).length/Math.max(1,projectTasks(b.id).length))-(projectTasks(a.id).filter(t=>t.done).length/Math.max(1,projectTasks(a.id).length))):sort==='deadline'?(a.dueISO||'9999').localeCompare(b.dueISO||'9999'):(b.createdAt||0)-(a.createdAt||0)));
     const counts={all:S.projects.length,active:S.projects.filter(p=>!p.archived&&p.st!=='pause'&&!projectDone(p.id)).length,completed:S.projects.filter(p=>!p.archived&&projectDone(p.id)).length,paused:S.projects.filter(p=>!p.archived&&p.st==='pause'&&!projectDone(p.id)).length,archived:S.projects.filter(p=>p.archived).length};
     const taskTotal=S.tasks.length,taskDone=S.tasks.filter(t=>t.done).length;
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجو در پروژه‌ها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+
@@ -392,6 +392,7 @@
     }
     if(b.dataset.note){const id=String(b.dataset.note);expandedNotes.has(id)?expandedNotes.delete(id):expandedNotes.add(id);render();return}
     if(b.dataset.att){const id=String(b.dataset.att);expandedFiles.has(id)?expandedFiles.delete(id):expandedFiles.add(id);render();return}
+    if(b.dataset.pstar){const p=project(b.dataset.pstar);p.star=!p.star;save();persistLegacy();render();return}
     if(b.dataset.pedit){window.newProj(b.dataset.pedit);return}
     if(b.dataset.pchild){window.newProj(null,S.pid);return}
     if(b.dataset.ptfilter){S.ptf=b.dataset.ptfilter;render();return}
