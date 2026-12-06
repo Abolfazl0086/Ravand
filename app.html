@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="18">
+<meta name="ravand-version" content="19">
 <meta name="ravand-version-name" content="1.3">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
@@ -263,6 +263,33 @@ body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);w
 }
 @media(prefers-reduced-motion:reduce){.search-wrap,.search-wrap .search,.search-toggle{transition:none!important}}
 </style>
+<style>
+/* Android task cards: readable title, grouped metadata and consistent actions */
+.task-details{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+@media(max-width:760px){
+ body[data-app-mode="android"] .row{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;column-gap:10px;row-gap:8px;min-width:0;width:100%;box-sizing:border-box;padding:12px;border-radius:16px}
+ body[data-app-mode="android"] .row>.cb{grid-column:1;grid-row:1;align-self:start;margin-top:2px}
+ body[data-app-mode="android"] .row>.tt{grid-column:2;grid-row:1;display:block;min-width:0;width:100%;font-size:14px;font-weight:600;line-height:1.8;white-space:normal;word-break:normal;overflow-wrap:break-word;text-align:start}
+ body[data-app-mode="android"] .row>.task-details{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;width:100%}
+ body[data-app-mode="android"] .row>.task-details .tag{display:inline-flex;align-items:center;max-width:100%;min-width:0;padding:4px 9px;font-size:11px;line-height:1.6;white-space:normal;overflow-wrap:break-word}
+ body[data-app-mode="android"] .row>.task-details .meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%;font-size:11.5px;line-height:1.7;white-space:normal;overflow-wrap:break-word}
+ body[data-app-mode="android"] .row>.ra{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;padding-top:5px;border-top:1px solid var(--bd)}
+ body[data-app-mode="android"] .row>.ra button{width:34px;height:34px;flex:none;background:var(--card);border:1px solid var(--bd);border-radius:11px}
+ body[data-app-mode="android"] .row>.pn,body[data-app-mode="android"] .row>.att{grid-column:1/-1;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+ body[data-app-mode="android"] .row .note{min-width:0;max-width:100%;box-sizing:border-box}
+ body[data-app-mode="android"] .row .fh{min-width:0;flex-wrap:wrap;gap:6px}
+ body[data-app-mode="android"] .row .fn{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+ body[data-app-mode="android"] .row{padding:10px;column-gap:8px;row-gap:7px}
+ body[data-app-mode="android"] .row>.tt{font-size:13.5px;line-height:1.85}
+ body[data-app-mode="android"] .row>.task-details .tag{font-size:10.5px;padding:3px 8px}
+ body[data-app-mode="android"] .row>.ra button{width:32px;height:32px}
+}
+.search-toggle svg{transition:transform .22s ease}
+.search-wrap.open .search-toggle svg{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.search-toggle svg{transition:none}}
+</style>
 </head>
 <body data-app-mode="android">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
@@ -403,7 +430,7 @@ return `${topbar("جستجو...")}${hd("clock","برنامه‌ریزی","برن
 <div class="sec"><div class="sh"><h2>${I("cal")}جدول هفتگی</h2><div class="dn"><button data-pw="-1">${I("chR")}</button><div>${F(days[0],{day:"numeric",month:"long"})} – ${F(days[6],{day:"numeric",month:"long"})}</div><button data-pw="1">${I("chL")}</button></div></div><div class="tw"><div class="hc">${[...Array(HE-HS)].map((_,i)=>`<div>${fa(String(HS+i).padStart(2,"0"))}:۰۰</div>`).join("")}</div>${days.map((o,i)=>`<div><div class="dh ${o==0?"td":""}">${WD[i]} ${fa(jp(o).day)}<small>${r1(hrs(o))} ساعت</small></div><div class="dg" data-dg="${o}" style="height:${(HE-HS)*H}px">${occ(o).filter(t=>t.st).map(blk).join("")}</div></div>`).join("")}</div></div>`}
 function blank(){return `${topbar("جستجو...")}<div class="empty">${I("leaf")}<h2>${TITLES[S.view]}</h2><p>این بخش به‌زودی طراحی می‌شود</p></div>`}
 function render(){const th=S.theme;document.documentElement.dataset.theme=th=="auto"?"":th;document.body.classList.toggle("scl",!S.sb);$("#side").innerHTML=side();$("#side").className=S.sb?"open":"cl";$("#hb").classList.toggle("on",!!S.sb);$("#main").innerHTML=S.view=="home"?home():S.view=="today"?today():S.view=="projects"?projects():S.view=="proj"?pdet():S.view=="imp"?listPg("imp"):S.view=="done"?listPg("done"):S.view=="calendar"?calPg():S.view=="notes"?notesPg():S.view=="profile"?profPg():S.view=="late"?listPg("late"):S.view=="plan"?planPg():S.view=="note"?notePg():blank();bind();save()}
-function toggleSearch(e){const w=e.currentTarget.closest(".search-wrap");if(!w)return;const open=w.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",String(open));if(open){const input=w.querySelector("#gs");setTimeout(()=>input&&input.focus(),180)}else{w.querySelector(".sr")?.remove();const input=w.querySelector("#gs");if(input)input.value=""}}
+function toggleSearch(e){const w=e.currentTarget.closest(".search-wrap");if(!w)return;const button=e.currentTarget;const open=w.classList.toggle("open");button.setAttribute("aria-expanded",String(open));button.setAttribute("aria-label",open?"بستن جستجو":"جستجو");button.innerHTML=I(open?"x":"search");if(open){const input=w.querySelector("#gs");setTimeout(()=>input&&input.focus(),180)}else{w.querySelector(".sr")?.remove();const input=w.querySelector("#gs");if(input)input.value=""}}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function modal(h){$("#md").innerHTML=h;$("#ov").classList.add("on");$("#x")&&($("#x").onclick=close)}
 const close=()=>$("#ov").classList.remove("on");
@@ -617,7 +644,7 @@ render();
   function taskCard(t){
     const p=project(t.p),isDone=!!t.done;
     const fileCount=(t.files||[]).length;
-    return '<div class="row '+(isDone?'done':'')+'" style="--c:'+p.c+'"><button class="cb" data-task-toggle="'+esc(t.id)+'" data-day="'+(t.occDay!=null?t.occDay:(t.day==null?'':t.day))+'">'+I('check')+'</button><span class="tt">'+esc(t.t)+'</span><span class="tag" style="--c:'+p.c+'">'+esc(p.n)+'</span><span class="tag" style="--c:'+priorityColor(t.pr)+'">'+priorityText(t.pr)+'</span><span class="meta">'+(t.day==null?'':dateLabel(t.day))+(t.tm?' • '+esc(t.tm):'')+(t.rep&&t.rep!=='none'?' • تکرار':'')+'</span><span class="ra"><button data-te="'+esc(t.id)+'" title="ویرایش">'+I('edit')+'</button><button data-note="'+esc(t.id)+'" title="جزئیات">'+I('doc')+'</button><button data-att="'+esc(t.id)+'" title="پیوست‌ها">'+I('clip')+(fileCount?' '+fa(fileCount):'')+'</button><button data-task-delete="'+esc(t.id)+'" title="حذف">'+I('x')+'</button></span>'+(expandedNotes.has(String(t.id))?'<div class="pn"><textarea class="note" data-task-note="'+esc(t.id)+'" rows="3" placeholder="جزئیات کار...">'+esc(t.n||'')+'</textarea></div>':'')+taskFilesHtml(t)+'</div>';
+    return '<div class="row '+(isDone?'done':'')+'" style="--c:'+p.c+'"><button class="cb" data-task-toggle="'+esc(t.id)+'" data-day="'+(t.occDay!=null?t.occDay:(t.day==null?'':t.day))+'">'+I('check')+'</button><span class="tt">'+esc(t.t)+'</span><div class="task-details"><span class="tag" style="--c:'+p.c+'">'+esc(p.n)+'</span><span class="tag" style="--c:'+priorityColor(t.pr)+'">'+priorityText(t.pr)+'</span><span class="meta">'+(t.day==null?'':dateLabel(t.day))+(t.tm?' • '+esc(t.tm):'')+(t.rep&&t.rep!=='none'?' • تکرار':'')+'</span></div><span class="ra"><button data-te="'+esc(t.id)+'" title="ویرایش">'+I('edit')+'</button><button data-note="'+esc(t.id)+'" title="جزئیات">'+I('doc')+'</button><button data-att="'+esc(t.id)+'" title="پیوست‌ها">'+I('clip')+(fileCount?' '+fa(fileCount):'')+'</button><button data-task-delete="'+esc(t.id)+'" title="حذف">'+I('x')+'</button></span>'+(expandedNotes.has(String(t.id))?'<div class="pn"><textarea class="note" data-task-note="'+esc(t.id)+'" rows="3" placeholder="جزئیات کار...">'+esc(t.n||'')+'</textarea></div>':'')+taskFilesHtml(t)+'</div>';
   }
   const tasksForDay = day => S.tasks.flatMap(t=>{
     if(!t.rep||t.rep==='none')return t.day===day?[t]:[];
