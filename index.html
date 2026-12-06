@@ -1133,7 +1133,7 @@ render();
   });
   root.querySelectorAll('.top .search-wrap').forEach(w=>{
    const b=w.querySelector('.search-toggle'),l=w.querySelector('.search'),i=w.querySelector('#gs');if(!b||!l||!i)return;
-   b.innerHTML=icon;b.onclick=toggle;
+   if(b.dataset.searchMorph!=='1'){b.innerHTML=icon;b.dataset.searchMorph='1'}b.onclick=toggle;
    if(i.dataset.searchUiBound)return;i.dataset.searchUiBound='1';
    i.oninput=()=>{
     l.querySelector('.sr')?.remove();const q=i.value.trim();if(!q)return;
