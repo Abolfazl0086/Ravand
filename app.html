@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="35">
-<meta name="ravand-version-name" content="3.2">
+<meta name="ravand-version" content="36">
+<meta name="ravand-version-name" content="3.3">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -407,11 +407,11 @@ body[data-app-mode="android"] .top .search-wrap>.search-toggle{display:grid!impo
 </style>
 <!-- ANDROID_HOME_SEARCH_V35 -->
 <style>
-/* Android search is intentionally launched only from the home screen. */
-body[data-app-mode="android"] .home-top{display:flex!important;align-items:center!important;gap:10px!important;min-height:54px}
-body[data-app-mode="android"] .home-search-launcher{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 44px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid var(--bd)!important;border-radius:14px!important;background:var(--card)!important;color:var(--ac)!important;box-shadow:0 3px 12px #00000012;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* Android search: a compact standalone magnifier beside notifications on home only. */
+body[data-app-mode="android"] .home-top{display:flex!important;align-items:center!important;gap:8px!important;min-height:54px}
+body[data-app-mode="android"] .home-search-launcher{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--mu)!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 body[data-app-mode="android"] .home-search-launcher svg{display:block!important;width:22px!important;height:22px!important;stroke:currentColor!important}
-body[data-app-mode="android"] .home-search-launcher:active{transform:scale(.96);background:var(--card2)!important}
+body[data-app-mode="android"] .home-search-launcher:active{transform:scale(.92);color:var(--ac)!important;background:var(--card2)!important}
 </style>
 </head>
 <body data-app-mode="android">
@@ -819,7 +819,7 @@ render();
   }
   function homePage(){
     const c=taskCounts(),today=tasksForDay(0),undated=S.tasks.filter(t=>t.day==null&&!t.done);
-    return '<div class="top home-top"><button class="home-search-launcher" type="button" aria-label="جستجو" title="جستجو" onclick="toggleSearch(event)">'+I('search')+'</button><span class="sp"></span><button class="bell" data-notify>'+I('bell')+(c.late?'<i></i>':'')+'</button><button class="av" data-go="profile">'+AV(S.pr.a||0,42)+'</button></div>'+
+    return '<div class="top home-top"><span class="sp"></span><button class="bell" data-notify>'+I('bell')+(c.late?'<i></i>':'')+'</button><button class="home-search-launcher" type="button" aria-label="جستجو" title="جستجو" onclick="toggleSearch(event)">'+I('search')+'</button><button class="av" data-go="profile">'+AV(S.pr.a||0,42)+'</button></div>'+
       '<div class="ban"><div><h1>سلام '+esc(S.pr.n||'')+'!</h1><p>امروز فرصت تازه‌ای برای پیشرفت است.</p></div></div>'+
       '<div class="stats">'+stat('#2de2b4','list',c.open,'کارهای باز')+stat('#3b9bff','cal',c.today,'کارهای امروز')+stat('#f5b23c','star',c.important,'کارهای مهم')+stat('#35d46b','ok',c.done,'تکمیل‌شده')+'</div>'+
       '<div class="sec"><div class="sh"><h2>'+I('cal')+'کارهای امروز</h2><span class="sp"></span><button class="link" data-go="today">مشاهده همه</button><button class="link" data-go="upcoming">کارهای آینده</button></div>'+listTasks(today.slice(0,5))+'</div>'+(undated.length?'<div class="sec"><div class="sh"><h2>'+I('inbox')+'کارهای بدون تاریخ</h2><span class="sp"></span><button class="link" data-go="upcoming">مشاهده آینده</button></div>'+listTasks(undated.slice(0,5))+'</div>':'')+
