@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="30">
-<meta name="ravand-version-name" content="2.7">
+<meta name="ravand-version" content="31">
+<meta name="ravand-version-name" content="2.8">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -1152,65 +1152,54 @@ render();
 })();
 </script><script>
 (function(){
-  const isAndroid=document.body&&document.body.dataset.appMode==="android";
-  if(!isAndroid)return;
-  let screen=null,input=null,results=null;
-  function escapeHtml(value){return typeof esc==="function"?esc(String(value??"")):String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  function ensureScreen(){
-    if(screen)return;
-    screen=document.createElement("section");
-    screen.className="android-search-screen";
-    screen.setAttribute("role","dialog");
-    screen.setAttribute("aria-modal","true");
-    screen.setAttribute("aria-label","جستجو در Ravand");
-    screen.innerHTML='<div class="android-search-head"><button type="button" class="android-search-back" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><div class="android-search-title">جستجو</div></div><label class="android-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" autocomplete="off" placeholder="نام کار، پروژه یا یادداشت را بنویس..." aria-label="عبارت جستجو"></label><div class="android-search-results" aria-live="polite"><div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div></div>';
-    document.body.appendChild(screen);
-    input=screen.querySelector("input");
-    results=screen.querySelector(".android-search-results");
-    screen.querySelector(".android-search-back").addEventListener("click",closeSearch);
-    input.addEventListener("input",()=>renderResults(input.value));
-    screen.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeSearch();}});
-  }
-  function collect(value){
-    const q=value.trim().toLocaleLowerCase("fa");
-    if(!q)return [];
-    const matches=[];
-    (S.tasks||[]).forEach(t=>{if((t.t||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"کار",title:t.t,icon:"check",run:()=>tform(t.id)});});
-    Object.entries(S.kb||{}).forEach(([pid,columns])=>(columns||[]).forEach(column=>(column.t||[]).forEach(t=>{if((t.t||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"کار پروژه",title:t.t,icon:"folder",run:()=>{S.pid=pid;S.view="proj";closeSearch();render();}})})));
-    (S.nts||[]).forEach(n=>{if(((n.t||"")+" "+(n.b||"")).toLocaleLowerCase("fa").includes(q))matches.push({kind:"یادداشت",title:n.t||"یادداشت بدون عنوان",icon:"note",run:()=>{S.nid=n.id;S.view="note";closeSearch();render();}});});
-    (S.projects||[]).forEach(p=>{if((p.n||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"پروژه",title:p.n,icon:"folder",run:()=>{S.pid=p.id;S.view="proj";closeSearch();render();}});});
-    return matches.slice(0,30);
-  }
-  function renderResults(value){
-    const q=value.trim();
-    if(!q){results.innerHTML='<div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div>';return;}
-    const items=collect(q);
-    if(!items.length){results.innerHTML='<div class="android-search-empty">نتیجه‌ای برای این عبارت پیدا نشد.</div>';return;}
-    results.innerHTML=items.map((item,i)=>'<button type="button" class="android-search-result" data-search-result="'+i+'"><span class="android-search-result-icon">'+(typeof I==="function"?I(item.icon):"⌕")+'</span><span class="android-search-result-copy"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.kind)+'</small></span></button>').join("");
-    results.querySelectorAll("[data-search-result]").forEach(button=>button.addEventListener("click",()=>{const item=items[Number(button.dataset.searchResult)];if(!item)return;closeSearch();item.run();}));
-  }
-  function openSearch(){
-    ensureScreen();
-    screen.classList.add("active");
-    document.body.classList.add("android-search-open");
-    input.value="";
-    renderResults("");
-    requestAnimationFrame(()=>input.focus());
-  }
-  function closeSearch(){
-    if(!screen)return;
-    screen.classList.remove("active");
-    document.body.classList.remove("android-search-open");
-    if(input)input.value="";
-  }
-  const originalToggle=window.toggleSearch;
-  window.toggleSearch=function(event){
-    if(event&&event.preventDefault)event.preventDefault();
-    openSearch();
-  };
-  window.closeAndroidSearch=closeSearch;
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&screen&&screen.classList.contains("active"))closeSearch();});
+ const isAndroid=document.body&&document.body.dataset.appMode==="android";if(!isAndroid)return;
+ let screen=null,input=null,results=null,trigger=null,items=[];
+ const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ؤ/g,'و').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
+ const escapeHtml=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function collect(value){
+  const q=norm(value);if(!q)return [];
+  const out=[],seen=new Set();
+  const add=(kind,title,haystack,run,key)=>{if(!title||!norm(haystack).includes(q))return;const id=key||kind+'|'+title;if(seen.has(id))return;seen.add(id);out.push({kind,title,run});};
+  (S.tasks||[]).forEach(t=>{const p=(S.projects||[]).find(x=>String(x.id)===String(t.p));add('کار',t.t,[t.t,t.d,t.n,t.notes,t.detail,t.cat,p&&p.n].join(' '),()=>tform(t.id),'task|'+t.id)});
+  Object.entries(S.kb||{}).forEach(([pid,columns])=>(columns||[]).forEach(column=>(column.t||[]).forEach(t=>{const p=(S.projects||[]).find(x=>String(x.id)===String(pid));add('کار پروژه',t.t,[t.t,t.d,t.n,t.notes,t.detail,p&&p.n,column.n].join(' '),()=>{S.pid=pid;S.view='proj';closeSearch();render()},'board|'+pid+'|'+t.id)})));
+  (S.projects||[]).forEach(p=>{
+   add('پروژه',p.n,[p.n,p.d,p.description].join(' '),()=>{S.pid=p.id;S.view='proj';closeSearch();render()},'project|'+p.id);
+   (p.categories||[]).forEach(c=>add('دسته‌بندی پروژه',(p.n||'پروژه')+' / '+(c.n||c.name||'دسته‌بندی'),[c.n,c.name,c.d,p.n].join(' '),()=>{S.pid=p.id;S.view='proj';closeSearch();render()},'category|'+p.id+'|'+c.id));
+  });
+  (S.nts||[]).forEach(n=>add('یادداشت',n.t||'یادداشت بدون عنوان',[n.t,n.b,n.body,n.content].join(' '),()=>{S.nid=n.id;S.view='note';closeSearch();render()},'note|'+n.id));
+  return out.slice(0,30);
+ }
+ function ensureScreen(){
+  if(screen)return;
+  screen=document.createElement('section');screen.className='android-search-screen';screen.setAttribute('role','dialog');screen.setAttribute('aria-modal','true');screen.setAttribute('aria-label','جستجو در Ravand');
+  screen.innerHTML='<div class="android-search-head"><button type="button" class="android-search-back" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><div class="android-search-title">جستجو</div></div><label class="android-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" autocomplete="off" enterkeyhint="search" placeholder="نام کار، پروژه یا یادداشت را بنویس..." aria-label="عبارت جستجو"></label><div class="android-search-results" aria-live="polite"><div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div></div>';
+  document.body.appendChild(screen);input=screen.querySelector('input');results=screen.querySelector('.android-search-results');
+  screen.querySelector('.android-search-back').addEventListener('click',closeSearch);
+  input.addEventListener('input',()=>renderResults(input.value));
+  screen.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSearch()}});
+ }
+ function renderResults(value){
+  const q=value.trim();if(!q){items=[];results.innerHTML='<div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div>';return}
+  items=collect(q);
+  if(!items.length){results.innerHTML='<div class="android-search-empty">نتیجه‌ای برای این عبارت پیدا نشد.</div>';return}
+  results.innerHTML=items.map((item,i)=>'<button type="button" class="android-search-result" data-search-result="'+i+'"><span class="android-search-result-icon">'+(typeof I==='function'?I(item.kind==='کار'?'check':item.kind==='یادداشت'?'note':'folder'):'⌕')+'</span><span class="android-search-result-copy"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.kind)+'</small></span></button>').join('');
+ }
+ function openSearch(event){
+  ensureScreen();trigger=event&&event.currentTarget?event.currentTarget:trigger;
+  screen.classList.add('active');document.body.classList.add('android-search-open');
+  if(trigger){trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-label','بستن جستجو');trigger.innerHTML=typeof I==='function'?I('x'):'×'}
+  input.value='';renderResults('');requestAnimationFrame(()=>input.focus());
+ }
+ function closeSearch(){
+  if(!screen)return;
+  screen.classList.remove('active');document.body.classList.remove('android-search-open');
+  if(input)input.value='';items=[];
+  if(trigger){trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label','جستجو');trigger.innerHTML=typeof I==='function'?I('search'):'⌕'}
+ }
+ window.toggleSearch=function(event){if(event&&event.preventDefault)event.preventDefault();if(screen&&screen.classList.contains('active'))closeSearch();else openSearch(event)};
+ window.closeAndroidSearch=closeSearch;
+ results&&results.addEventListener('click',e=>{const b=e.target.closest('[data-search-result]');if(!b)return;const item=items[Number(b.dataset.searchResult)];if(!item)return;closeSearch();item.run()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen&&screen.classList.contains('active'))closeSearch()});
 })();
 </script>
 </body>
-</html>
