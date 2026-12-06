@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="33">
-<meta name="ravand-version-name" content="3.0">
+<meta name="ravand-version" content="34">
+<meta name="ravand-version-name" content="3.1">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -1315,11 +1315,11 @@ render();
  function ensure(){
   document.querySelectorAll('#main .top').forEach(top=>{
    const wrap=top.querySelector('.search-wrap');
-   let button=wrap?wrap.querySelector('.search-toggle'):top.querySelector(':scope > .search-toggle');
+   let button=wrap?wrap.querySelector('.search-toggle'):Array.from(top.children).find(el=>el.classList.contains('search-toggle'));
    if(!button){
     button=document.createElement('button');button.type='button';button.className='search-toggle';button.setAttribute('aria-label','جستجو');button.setAttribute('aria-expanded','false');button.innerHTML=icon;
     if(wrap)wrap.insertBefore(button,wrap.firstChild);
-    else {const bell=top.querySelector(':scope > .bell'),avatar=top.querySelector(':scope > .av');if(bell)bell.insertAdjacentElement('afterend',button);else if(avatar)top.insertBefore(button,avatar);else top.appendChild(button)}
+    else {const bell=Array.from(top.children).find(el=>el.classList.contains('bell')),avatar=Array.from(top.children).find(el=>el.classList.contains('av'));if(bell)bell.insertAdjacentElement('afterend',button);else if(avatar)top.insertBefore(button,avatar);else top.appendChild(button)}
    }else if(!button.querySelector('svg'))button.innerHTML=icon;
    button.type='button';button.removeAttribute('onclick');button.setAttribute('aria-label','جستجو');
    button.style.setProperty('display','grid','important');button.style.setProperty('visibility','visible','important');button.style.setProperty('opacity','1','important');
