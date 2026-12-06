@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="19">
-<meta name="ravand-version-name" content="1.3">
+<meta name="ravand-version" content="20">
+<meta name="ravand-version-name" content="1.7">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -290,6 +290,29 @@ body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);w
 .search-wrap.open .search-toggle svg{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){.search-toggle svg{transition:none}}
 </style>
+
+<style>
+/* Dedicated Android search screen */
+.android-search-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--bg);color:var(--tx);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .22s ease,transform .22s ease,visibility .22s}
+.android-search-screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+.android-search-head{display:flex;align-items:center;gap:12px;min-height:48px}
+.android-search-back{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx)}
+.android-search-title{font-size:18px;font-weight:800}
+.android-search-field{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--bd);border-radius:18px;background:var(--card)}
+.android-search-field svg{color:var(--ac);flex:none}
+.android-search-field input{width:100%;min-width:0;border:0!important;outline:0;background:transparent!important;padding:12px 0;font-size:15px}
+.android-search-results{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
+.android-search-result{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--card);text-align:right}
+.android-search-result:active{background:var(--card2);border-color:var(--ac)}
+.android-search-result-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--ac) 13%,transparent);color:var(--ac)}
+.android-search-result-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.android-search-result-copy strong{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.android-search-result-copy small{font-size:12px;color:var(--mu)}
+.android-search-empty{margin:auto;text-align:center;color:var(--mu);padding:28px 16px;line-height:2}
+.android-search-screen *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 45%,var(--bd)) transparent}
+@media(prefers-reduced-motion:reduce){.android-search-screen{transition:none;transform:none}}
+</style>
+
 </head>
 <body data-app-mode="android">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
@@ -1046,32 +1069,64 @@ render();
 })();
 </script><script>
 (function(){
- function enhance(){
-  const main=document.getElementById('main');if(!main)return;
-  main.querySelectorAll('.top>label.search').forEach(label=>{
-   if(!label.querySelector('#gs'))return;
-   const wrap=document.createElement('div');wrap.className='search-wrap';
-   const toggle=document.createElement('button');toggle.type='button';toggle.className='search-toggle';toggle.setAttribute('aria-label','جستجو');toggle.setAttribute('aria-expanded','false');
-   const oldIcon=label.querySelector('svg');if(oldIcon){toggle.appendChild(oldIcon.cloneNode(true));oldIcon.remove()}else toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg>';
-   toggle.addEventListener('click',function(){const open=wrap.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));if(open){const input=wrap.querySelector('#gs');setTimeout(()=>input&&input.focus(),180)}else{wrap.querySelector('.sr')?.remove();const input=wrap.querySelector('#gs');if(input)input.value=''}});
-   label.parentNode.removeChild(label);wrap.appendChild(toggle);wrap.appendChild(label);
-   const bell=main.querySelector('.top .bell');if(bell)bell.after(wrap);else main.querySelector('.top')?.appendChild(wrap);
-  });
-  const input=main.querySelector('.top #gs');if(input){
-   const label=input.closest('.search');
-   input.oninput=function(){label.querySelector('.sr')?.remove();const value=input.value.trim();if(!value)return;
-    const R=[...S.tasks.filter(t=>(t.t||'').includes(value)).map(t=>['کار',t.t,()=>tform(t.id)]),
-     ...Object.entries(S.kb||{}).flatMap(([pid,K])=>K.flatMap(s=>(s.t||[]).filter(t=>(t.t||'').includes(value)).map(t=>['کار پروژه',t.t,()=>{S.pid=pid;S.view='proj';render()}]))),
-     ...S.nts.filter(n=>((n.t||'')+(n.b||'')).includes(value)).map(n=>['یادداشت',n.t,()=>{S.nid=n.id;S.view='note';render()}]),
-     ...S.projects.filter(p=>(p.n||'').includes(value)).map(p=>['پروژه',p.n,()=>{S.pid=p.id;S.view='proj';render()}])].slice(0,8);
-    label.insertAdjacentHTML('beforeend',`<div class="sr">${R.length?R.map((r,i)=>`<button data-r="${i}"><small>${r[0]}</small>${r[1]}</button>`).join(''):'<p>نتیجه‌ای پیدا نشد</p>'}</div>`);
-    label.querySelectorAll('[data-r]').forEach(b=>b.onmousedown=()=>R[Number(b.dataset.r)][2]());
-   };
-   input.onblur=()=>setTimeout(()=>label.querySelector('.sr')?.remove(),200);
+  const isAndroid=document.body&&document.body.dataset.appMode==="android";
+  if(!isAndroid)return;
+  let screen=null,input=null,results=null;
+  function escapeHtml(value){return typeof esc==="function"?esc(String(value??"")):String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function ensureScreen(){
+    if(screen)return;
+    screen=document.createElement("section");
+    screen.className="android-search-screen";
+    screen.setAttribute("role","dialog");
+    screen.setAttribute("aria-modal","true");
+    screen.setAttribute("aria-label","جستجو در Ravand");
+    screen.innerHTML='<div class="android-search-head"><button type="button" class="android-search-back" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><div class="android-search-title">جستجو</div></div><label class="android-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" autocomplete="off" placeholder="نام کار، پروژه یا یادداشت را بنویس..." aria-label="عبارت جستجو"></label><div class="android-search-results" aria-live="polite"><div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div></div>';
+    document.body.appendChild(screen);
+    input=screen.querySelector("input");
+    results=screen.querySelector(".android-search-results");
+    screen.querySelector(".android-search-back").addEventListener("click",closeSearch);
+    input.addEventListener("input",()=>renderResults(input.value));
+    screen.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeSearch();}});
   }
- }
- const original=window.render;if(typeof original==='function')window.render=function(){original();enhance()};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});else enhance();
+  function collect(value){
+    const q=value.trim().toLocaleLowerCase("fa");
+    if(!q)return [];
+    const matches=[];
+    (S.tasks||[]).forEach(t=>{if((t.t||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"کار",title:t.t,icon:"check",run:()=>tform(t.id)});});
+    Object.entries(S.kb||{}).forEach(([pid,columns])=>(columns||[]).forEach(column=>(column.t||[]).forEach(t=>{if((t.t||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"کار پروژه",title:t.t,icon:"folder",run:()=>{S.pid=pid;S.view="proj";closeSearch();render();}})})));
+    (S.nts||[]).forEach(n=>{if(((n.t||"")+" "+(n.b||"")).toLocaleLowerCase("fa").includes(q))matches.push({kind:"یادداشت",title:n.t||"یادداشت بدون عنوان",icon:"note",run:()=>{S.nid=n.id;S.view="note";closeSearch();render();}});});
+    (S.projects||[]).forEach(p=>{if((p.n||"").toLocaleLowerCase("fa").includes(q))matches.push({kind:"پروژه",title:p.n,icon:"folder",run:()=>{S.pid=p.id;S.view="proj";closeSearch();render();}});});
+    return matches.slice(0,30);
+  }
+  function renderResults(value){
+    const q=value.trim();
+    if(!q){results.innerHTML='<div class="android-search-empty">برای شروع، عبارت موردنظرت را جستجو کن.</div>';return;}
+    const items=collect(q);
+    if(!items.length){results.innerHTML='<div class="android-search-empty">نتیجه‌ای برای این عبارت پیدا نشد.</div>';return;}
+    results.innerHTML=items.map((item,i)=>'<button type="button" class="android-search-result" data-search-result="'+i+'"><span class="android-search-result-icon">'+(typeof I==="function"?I(item.icon):"⌕")+'</span><span class="android-search-result-copy"><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.kind)+'</small></span></button>').join("");
+    results.querySelectorAll("[data-search-result]").forEach(button=>button.addEventListener("click",()=>{const item=items[Number(button.dataset.searchResult)];if(!item)return;closeSearch();item.run();}));
+  }
+  function openSearch(){
+    ensureScreen();
+    screen.classList.add("active");
+    document.body.classList.add("android-search-open");
+    input.value="";
+    renderResults("");
+    requestAnimationFrame(()=>input.focus());
+  }
+  function closeSearch(){
+    if(!screen)return;
+    screen.classList.remove("active");
+    document.body.classList.remove("android-search-open");
+    if(input)input.value="";
+  }
+  const originalToggle=window.toggleSearch;
+  window.toggleSearch=function(event){
+    if(event&&event.preventDefault)event.preventDefault();
+    openSearch();
+  };
+  window.closeAndroidSearch=closeSearch;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&screen&&screen.classList.contains("active"))closeSearch();});
 })();
 </script>
 </body>
