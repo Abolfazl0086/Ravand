@@ -470,7 +470,7 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
  const add=$("#plan-selection-add");if(add)add.onclick=()=>{const selection=window.__ravandPlanSelection;if(!selection||!selection.ranges.length)return;const ranges=selection.ranges.map(r=>({...r})),first=ranges[0];tform(null,first.day,"mid",formatTime(first.start),formatTime(first.end),ranges);};
  const cancel=$("#plan-selection-clear");if(cancel)cancel.onclick=clearSelection;
  const toggle=$("#plan-settings-toggle"),panel=$("#plan-settings-panel"),apply=$("#plan-settings-apply"),closeSettings=$("#plan-settings-close");if(toggle&&panel)toggle.onclick=()=>{panel.hidden=!panel.hidden;};if(closeSettings&&panel)closeSettings.onclick=()=>{panel.hidden=true;};if(apply)apply.onclick=()=>{const start=Number($("#plan-start").value),end=Number($("#plan-end").value),step=Number($("#plan-step").value);if(!Number.isInteger(start)||!Number.isInteger(end)||end<=start||![30,60,90,120].includes(step)){toast("بازهٔ زمانی یا مدت سلول معتبر نیست");return;}S.planTable={start,end,step};save();clearSelection();render();toast("تنظیمات جدول ذخیره شد");};
-})();;
+})();
 document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{S.tasks.forEach(t=>{if((!t.rep||t.rep=="none")&&!t.done&&t.day!=null&&t.day<0)t.day=0});render()});
 document.querySelectorAll("[data-nv]").forEach(b=>b.onclick=e=>{if(e.target.closest(".ra"))return;S.nid=b.dataset.nv;S.view="note";render()});
 const nti=$("#nti");if(nti){const n=S.nts.find(x=>x.id==S.nid);nti.oninput=()=>{n.t=nti.value;save()};$("#ntb").oninput=e=>{n.b=e.target.value;save()}}
