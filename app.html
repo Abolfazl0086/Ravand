@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="36">
-<meta name="ravand-version-name" content="3.3">
+<meta name="ravand-version" content="37">
+<meta name="ravand-version-name" content="3.4">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -405,13 +405,14 @@ body[data-app-mode="android"] .top>.search-toggle svg{display:block!important;wi
 body[data-app-mode="android"] .top>.search-toggle:active{background:var(--card2)!important;transform:scale(.96)}
 body[data-app-mode="android"] .top .search-wrap>.search-toggle{display:grid!important;visibility:visible!important;opacity:1!important;z-index:45!important}
 </style>
-<!-- ANDROID_HOME_SEARCH_V35 -->
+<!-- ANDROID_SEARCH_ACTIVE_HOME_V37 -->
 <style>
-/* Android search: a compact standalone magnifier beside notifications on home only. */
+/* The active home() renderer owns the only Android search launcher. */
 body[data-app-mode="android"] .home-top{display:flex!important;align-items:center!important;gap:8px!important;min-height:54px}
-body[data-app-mode="android"] .home-search-launcher{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--mu)!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-body[data-app-mode="android"] .home-search-launcher svg{display:block!important;width:22px!important;height:22px!important;stroke:currentColor!important}
-body[data-app-mode="android"] .home-search-launcher:active{transform:scale(.92);color:var(--ac)!important;background:var(--card2)!important}
+body[data-app-mode="android"] .home-top .home-search-launcher{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--mu)!important;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body[data-app-mode="android"] .home-top .home-search-launcher svg{display:block!important;width:22px!important;height:22px!important;stroke:currentColor!important}
+body[data-app-mode="android"] .home-top .home-search-launcher:active{transform:scale(.92);color:var(--ac)!important;background:var(--card2)!important}
+body[data-app-mode="android"] .top:not(.home-top) .search-wrap{display:none!important}
 </style>
 </head>
 <body data-app-mode="android">
@@ -459,13 +460,13 @@ const dayName=o=>o==0?"امروز":o==1?"فردا":F(o,{weekday:"long"});
 const NAV=[["home","صفحه اصلی","home"],["today","امروز","cal"],["plan","برنامه‌ریزی","clock"],["imp","مهم","star"],["calendar","تقویم","cal"],["late","عقب‌افتاده","flag"],["done","تکمیل شده","ok"],["notes","نکات و یادداشت‌ها","doc"],0,["projects","پروژه‌ها","folder"],["tags","برچسب‌ها","tag"],["settings","تنظیمات","gear"]];
 const TITLES={plan:"برنامه‌ریزی",imp:"مهم",done:"تکمیل شده",tags:"برچسب‌ها",settings:"تنظیمات"};
 function side(){return `<div class="side-spacer" aria-hidden="true"></div>`+NAV.map(n=>n?`<button class="nav ${S.view==n[0]||(n[0]=="projects"&&S.view=="proj")||(n[0]=="notes"&&S.view=="note")?"on":""}" data-go="${n[0]}">${I(n[2])}${n[1]}</button>`:"<hr>").join("")+`<div class="tip">${I("leaf")}با برنامه‌ریزی بهتر،<br>به اهدافت نزدیکتر شو...</div><div class="rnd"><button id="th" title="تغییر تم">${I("moon")}</button><button data-go="plan" title="آمار">${I("chart")}</button></div>`}
-const topbar=ph=>`<div class="top"><span class="sp"></span><button class="bell" aria-label="اعلان‌ها">${I("bell")}<i></i></button><div class="search-wrap"><button class="search-toggle" type="button" aria-label="جستجو" aria-expanded="false" onclick="toggleSearch(event)">${I("search")}</button><label class="search"><input id="gs" placeholder="${ph}" aria-label="جستجو در Ravand"></label></div><button class="av" data-go="profile" title="پروفایل">${AV(S.pr.a,42)}</button></div>`;
+const topbar=(ph,isHome=false)=>`<div class="top${isHome&&document.body.dataset.appMode==="android"?" home-top":""}"><span class="sp"></span><button class="bell" aria-label="اعلان‌ها">${I("bell")}<i></i></button>${document.body.dataset.appMode==="android"?(isHome?`<button class="home-search-launcher" type="button" aria-label="جستجو" title="جستجو" onclick="toggleSearch(event)">${I("search")}</button>`:""):`<div class="search-wrap"><button class="search-toggle" type="button" aria-label="جستجو" aria-expanded="false" onclick="toggleSearch(event)">${I("search")}</button><label class="search"><input id="gs" placeholder="${ph}" aria-label="جستجو در Ravand"></label></div>`}<button class="av" data-go="profile" title="پروفایل">${AV(S.pr.a,42)}</button></div>`;
 const tk=t=>{const p=proj(t.p),pr=PRI[t.pr];return `<div class="row ${t.done?"done":""}" style="--c:${p.c}"><span class="cb" data-t="${t.id}">${I("check")}</span><span class="tt">${t.t}</span><span class="tag" style="--c:${p.c}">${p.n}</span>${t.tm||t.day!=null?`<span class="meta">${I(t.done?"check":"clock")}${t.tm||dayName(t.day)}</span>`:""}${act(t)}</div>`};
 const tk2=t=>{const p=proj(t.p),pr=PRI[t.pr];return `<div class="row ${t.done?"done":""}" style="--c:${p.c}"><span class="cb" data-t="${t.id}">${I("check")}</span><span class="tt">${t.t}</span><span class="tag" style="--c:${p.c}">${p.n}</span><span class="tag" style="--c:${pr[1]}">${pr[0]}</span><span class="meta">${I(t.done?"check":"clock")}${t.tm||dayName(t.day)}</span>${act(t)}</div>`};
 const cnt=(a)=>a.filter(x=>x.done).length;
 const stat=(c,ic,n,l)=>`<div class="st" style="--c:${c}"><span class="ic">${I(ic)}</span><div><b>${fa(n)}</b><span>${l}</span></div></div>`;
 function home(){const T=S.tasks,td=occ(0).sort(byT);
-return `${topbar("جستجو در کارها...")}
+return `${topbar("جستجو در کارها...",true)}
 <div class="ban"><div><h1>سلام ${S.pr.n}!</h1><p>${I("leaf","vertical-align:middle;color:#35d46b")} امیدوارم روز خوبی داشته باشی</p></div>
 <svg class="art" viewBox="0 0 150 110" style="stroke:none"><g transform="rotate(-8 60 55)"><rect x="25" y="12" width="78" height="92" rx="10" fill="#bff3e4"/><rect x="25" y="12" width="78" height="14" rx="7" fill="#1fcf9f"/><g fill="#14b48c"><rect x="36" y="36" width="10" height="10" rx="3"/><rect x="36" y="56" width="10" height="10" rx="3"/><rect x="36" y="76" width="10" height="10" rx="3"/></g><g fill="#7fd9c0"><rect x="52" y="39" width="40" height="5" rx="2"/><rect x="52" y="59" width="40" height="5" rx="2"/><rect x="52" y="79" width="30" height="5" rx="2"/></g></g><circle cx="108" cy="78" r="26" fill="#1fcf9f" stroke="#0a6e5a" stroke-width="3"/><circle cx="108" cy="78" r="19" fill="#eafff8"/><path d="M108 66v12l8 5" stroke="#0a6e5a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
 <div class="stats">${stat("#2de2b4","list",T.length,"همه کارها")}${stat("#3b9bff","cal",td.length,"امروز")}${stat("#f5b23c","star",T.filter(t=>t.pr=="high").length,"مهم")}${stat("#35d46b","ok",cnt(T),"تکمیل شده")}</div>
