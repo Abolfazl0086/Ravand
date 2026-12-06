@@ -1176,6 +1176,7 @@ render();
   document.body.appendChild(screen);input=screen.querySelector('input');results=screen.querySelector('.android-search-results');
   screen.querySelector('.android-search-back').addEventListener('click',closeSearch);
   input.addEventListener('input',()=>renderResults(input.value));
+  results.addEventListener('click',e=>{const b=e.target.closest('[data-search-result]');if(!b)return;const item=items[Number(b.dataset.searchResult)];if(!item)return;closeSearch();item.run()});
   screen.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSearch()}});
  }
  function renderResults(value){
@@ -1198,7 +1199,6 @@ render();
  }
  window.toggleSearch=function(event){if(event&&event.preventDefault)event.preventDefault();if(screen&&screen.classList.contains('active'))closeSearch();else openSearch(event)};
  window.closeAndroidSearch=closeSearch;
- results&&results.addEventListener('click',e=>{const b=e.target.closest('[data-search-result]');if(!b)return;const item=items[Number(b.dataset.searchResult)];if(!item)return;closeSearch();item.run()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen&&screen.classList.contains('active'))closeSearch()});
 })();
 </script>
