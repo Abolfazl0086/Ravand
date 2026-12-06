@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="23">
-<meta name="ravand-version-name" content="2.0">
+<meta name="ravand-version" content="24">
+<meta name="ravand-version-name" content="2.1">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -315,6 +315,11 @@ body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);w
 
 <style>/* Weekly planner: contiguous range selection within one day */
 .dg{isolation:isolate}
+body[data-app-mode="android"] .tw{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ac) 62%,var(--bd)) transparent;direction:rtl;touch-action:pan-y}
+body[data-app-mode="android"] .tw::-webkit-scrollbar{height:6px}
+body[data-app-mode="android"] .tw::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 55%,transparent);border-radius:20px}
+body[data-app-mode="android"] .tw>div{min-width:0}
+body[data-app-mode="android"] .tw>div:not(.hc){min-width:104px}
 .plan-slot{position:absolute;inset-inline:0;height:44px;padding:0;border:0;border-radius:0;background:transparent;z-index:0;cursor:cell;touch-action:pan-y}
 .plan-slot:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
 .plan-slot.is-selected{background:color-mix(in srgb,var(--ac) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 70%,transparent)}
@@ -508,6 +513,22 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
   grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);
   grid.addEventListener("click",e=>{const slot=e.target.closest(".plan-slot");if(!slot)return;if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return;}const day=Number(slot.dataset.planDay),index=Number(slot.dataset.planSlot),selection=window.__ravandPlanSelection;if(document.body.dataset.appMode==="android"&&selection){e.preventDefault();e.stopImmediatePropagation();if(day===selection.day){const first=selection.start-HOUR_START,last=selection.end-HOUR_START-1;paint(day,Math.min(first,index),Math.max(last,index));}return;}if(selection)clearSelection();const hour=HOUR_START+index;tform(null,day,"mid",pad(hour),pad(hour+1));},true);
  });
+ const plannerScroller=document.querySelector(".tw");
+ if(plannerScroller){
+  let swipe=null,swipeReset=0;
+  plannerScroller.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||!e.isPrimary)return;swipe={id:e.pointerId,x:e.clientX,lastX:e.clientX,y:e.clientY,scrolling:false};});
+  plannerScroller.addEventListener("pointermove",e=>{
+   if(!swipe||swipe.id!==e.pointerId||e.pointerType!=="touch"||window.__ravandPlanSelection)return;
+   const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+   if(!swipe.scrolling){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;swipe.scrolling=true;clearTimeout(pendingTimer);pending=null;suppressClick=true;clearTimeout(swipeReset);swipeReset=setTimeout(()=>{suppressClick=false;},500);try{plannerScroller.setPointerCapture(e.pointerId)}catch(_){} }
+   const step=e.clientX-swipe.lastX;swipe.lastX=e.clientX;
+   if(step)plannerScroller.scrollLeft+=step;
+   if(e.cancelable)e.preventDefault();
+  },{passive:false});
+  const stopSwipe=e=>{if(!swipe||swipe.id!==e.pointerId)return;swipe=null;};
+  plannerScroller.addEventListener("pointerup",stopSwipe);
+  plannerScroller.addEventListener("pointercancel",stopSwipe);
+ }
  const add=$("#plan-selection-add");if(add)add.onclick=()=>{const selection=window.__ravandPlanSelection;if(!selection)return;const day=selection.day,start=pad(selection.start),end=pad(selection.end);clearSelection();tform(null,day,"mid",start,end);};
  const cancel=$("#plan-selection-clear");if(cancel)cancel.onclick=clearSelection;
 })();
