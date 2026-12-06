@@ -1,6 +1,6 @@
 /* Ravand Service Worker — offline app shell and controlled updates */
 'use strict';
-const CACHE_NAME = 'ravand-shell-v25';
+const CACHE_NAME = 'ravand-shell-v26';
 const APP_SHELL = [
   './',
   './index.html',
