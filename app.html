@@ -1185,7 +1185,7 @@ render();
 </script><script>
 (function(){
  if(!(document.body&&document.body.dataset.appMode==='android'))return;
- let screen=null,input=null,results=null,items=[];
+ let screen=null,input=null,results=null,items=[],trigger=null;
  const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ؤ/g,'و').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
  const safe=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function collect(value){
@@ -1212,8 +1212,8 @@ render();
   items=collect(q);if(!items.length){results.innerHTML='<div class="android-search-empty">نتیجه‌ای برای این عبارت پیدا نشد.</div>';return}
   results.innerHTML=items.map((x,n)=>'<button type="button" class="android-search-result" data-search-result="'+n+'"><span class="android-search-result-icon">'+(typeof I==='function'?I(x.kind==='کار'?'check':x.kind==='یادداشت'?'note':'folder'):'⌕')+'</span><span class="android-search-result-copy"><strong>'+safe(x.title)+'</strong><small>'+safe(x.kind)+'</small></span></button>').join('');
  }
- function open(e){ensure();screen.classList.add('active');document.body.classList.add('android-search-open');input.value='';show('');requestAnimationFrame(()=>input.focus())}
- function close(){if(!screen)return;screen.classList.remove('active');document.body.classList.remove('android-search-open');if(input){input.value='';input.blur()}items=[]}
+ function open(e){ensure();trigger=e&&e.currentTarget?e.currentTarget:null;if(trigger)trigger.setAttribute('aria-expanded','true');screen.classList.add('active');document.body.classList.add('android-search-open');input.value='';show('');requestAnimationFrame(()=>input.focus())}
+ function close(){if(!screen)return;screen.classList.remove('active');document.body.classList.remove('android-search-open');if(input){input.value='';input.blur()}if(trigger){trigger.setAttribute('aria-expanded','false');trigger=null}items=[]}
  window.toggleSearch=function(e){if(e&&e.preventDefault)e.preventDefault();if(screen&&screen.classList.contains('active'))close();else open(e)};
  window.closeAndroidSearch=close;
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen&&screen.classList.contains('active'))close()});
