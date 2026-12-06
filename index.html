@@ -451,7 +451,7 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
  const buildRanges=keys=>{const cells=Array.from(keys).map(k=>k.split(":").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),ranges=[];for(const [day,index] of cells){const last=ranges[ranges.length-1];if(last&&last.day===day&&index===last.last+1)last.last=index;else ranges.push({day,first:index,last:index});}return ranges.map(r=>({day:r.day,first:r.first,last:r.last,start:START_MIN()+r.first*STEP_MIN(),end:Math.min(END_MIN(),START_MIN()+(r.last+1)*STEP_MIN())}));};
  const updateSelection=preview=>{const keys=new Set(selectedCells);if(preview){for(let i=Math.min(preview.first,preview.last);i<=Math.max(preview.first,preview.last);i++)keys.add(cellKey(preview.day,i));}document.querySelectorAll(".plan-slot").forEach(slot=>slot.classList.toggle("is-selected",keys.has(cellKey(Number(slot.dataset.planDay),Number(slot.dataset.planSlot)))));const ranges=buildRanges(keys),bar=$("#plan-selection-actions"),label=$("#plan-selection-label"),add=$("#plan-selection-add");if(!ranges.length){if(bar)bar.hidden=true;window.__ravandPlanSelection=null;return;}const total=ranges.reduce((n,r)=>n+r.end-r.start,0),days=new Set(ranges.map(r=>r.day)).size,h=Math.floor(total/60),m=total%60,duration=(h?fa(h)+" ساعت":"")+(h&&m?" و ":"")+(m?fa(m)+" دقیقه":"");if(label)label.textContent=fa(ranges.length)+" بازه در "+fa(days)+" روز انتخاب شده · مجموع "+duration;if(add)add.textContent=ranges.length===1?"برنامه‌ریزی کار در این بازه":"برنامه‌ریزی کار در "+fa(ranges.length)+" بازه";if(bar)bar.hidden=false;window.__ravandPlanSelection={cells:Array.from(keys),ranges,totalMinutes:total};};
  const commitRange=(day,a,b)=>{for(let i=Math.min(a,b);i<=Math.max(a,b);i++)selectedCells.add(cellKey(day,i));updateSelection();};
- const clearSelection=()=>{selectedCells.clear();document.querySelectorAll(".plan-slot.is-selected").forEach(x=>x.classList.remove("is-selected"));const bar=$("#plan-selection-actions");if(bar)bar.hidden=true;window.__ravandPlanSelection=null;};
+ const clearSelection=()=>{selectedCells.clear();document.querySelectorAll(".plan-slot.is-selected").forEach(x=>x.classList.remove("is-selected"));const bar=$("#plan-selection-actions");if(bar)bar.hidden=true;window.__ravandPlanSelection=null;};window.__ravandClearPlanSelection=clearSelection;
  if(selectedCells.size)updateSelection();
  const slotAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest(".plan-slot"):null;};
  document.querySelectorAll("[data-dg]").forEach(grid=>{
@@ -461,7 +461,7 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
   grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);
   grid.addEventListener("click",e=>{const slot=e.target.closest(".plan-slot");if(!slot)return;if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return;}const day=Number(slot.dataset.planDay),index=Number(slot.dataset.planSlot);if(selectedCells.size){selectedCells.add(cellKey(day,index));updateSelection();e.preventDefault();e.stopImmediatePropagation();return;}const start=START_MIN()+index*STEP_MIN(),end=Math.min(END_MIN(),start+STEP_MIN());tform(null,day,"mid",formatTime(start),formatTime(end));},true);
  });
- const add=$("#plan-selection-add");if(add)add.onclick=()=>{const selection=window.__ravandPlanSelection;if(!selection||!selection.ranges.length)return;const ranges=selection.ranges.map(r=>({...r})),first=ranges[0];if(ranges.length===1){tform(null,first.day,"mid",formatTime(first.start),formatTime(first.end),null,true);return;}tform(null,first.day,"mid",formatTime(first.start),formatTime(first.end),ranges);};
+ document.addEventListener("click",e=>{const add=e.target.closest&&e.target.closest("#plan-selection-add");if(!add)return;e.preventDefault();e.stopImmediatePropagation();const selection=window.__ravandPlanSelection;if(!selection||!Array.isArray(selection.ranges)||!selection.ranges.length)return;const ranges=selection.ranges.map(r=>({...r})),first=ranges[0];if(ranges.length===1)tform(null,first.day,"mid",formatTime(first.start),formatTime(first.end),null,true);else tform(null,first.day,"mid",formatTime(first.start),formatTime(first.end),ranges);},true);
  const cancel=$("#plan-selection-clear");if(cancel)cancel.onclick=clearSelection;
  const toggle=$("#plan-settings-toggle"),panel=$("#plan-settings-panel"),apply=$("#plan-settings-apply"),closeSettings=$("#plan-settings-close");if(toggle&&panel)toggle.onclick=()=>{panel.hidden=!panel.hidden;};if(closeSettings&&panel)closeSettings.onclick=()=>{panel.hidden=true;};if(apply)apply.onclick=()=>{const start=Number($("#plan-start").value),end=Number($("#plan-end").value),step=Number($("#plan-step").value);if(!Number.isInteger(start)||!Number.isInteger(end)||end<=start||![30,60,90,120].includes(step)){toast("بازهٔ زمانی یا مدت سلول معتبر نیست");return;}S.planTable={start,end,step};save();clearSelection();render();toast("تنظیمات جدول ذخیره شد");};
 })();
@@ -784,25 +784,32 @@ render();
   window.settingsPg=settingsPage;
   window.tagsPg=tagsPage;
 
-  window.tform=function(id,def,pr,st,en){
+  window.tform=function(id,def,pr,st,en,batchRanges,clearPlanSelection){
+    const isBatch=Array.isArray(batchRanges)&&batchRanges.length>1;
+    const ranges=isBatch?batchRanges.map(r=>({day:Number(r.day),start:Number(r.start),end:Number(r.end)})):[];
+    if(isBatch&&ranges.some(r=>!Number.isInteger(r.day)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start||r.end>1440)){toast('بازه‌های انتخاب‌شده معتبر نیستند');return}
     pendingUploads.length=0;
     const t=id?S.tasks.find(x=>idEq(x.id,id)):{id:null,t:'',p:S.view==='proj'&&S.pid?S.pid:(S.projects[0]?S.projects[0].id:''),cat:S.taskCat||'',pr:pr||'mid',day:def==null?0:def,st:st||'',en:en||'',rep:'none',done:false,n:'',files:[]};
     if(!t)return;
     const options=(start,end,current)=>(current!=null&&(current<start||current>end)?'<option value="'+current+'" selected>'+esc(dateLabel(current))+'</option>':'')+Array.from({length:end-start+1},(_,i)=>start+i).map(n=>'<option value="'+n+'" '+(current===n?'selected':'')+'>'+esc(dateLabel(n))+'</option>').join('');
     const projOptions='<option value="" '+(!t.p?'selected':'')+'>بدون پروژه</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'" '+(t.p===p.id?'selected':'')+'>'+esc(p.n)+'</option>').join('');
     const categoryOptions=(pid,current)=>{const p=S.projects.find(x=>String(x.id)===String(pid));return '<option value="">بدون دسته‌بندی</option>'+(p?(p.categories||[]).map(c=>'<option value="'+esc(c.id)+'" '+(String(current||'')===String(c.id)?'selected':'')+'>'+esc(c.n)+'</option>').join(''):'')};
-    const form='<h2>'+(id?'ویرایش کار':'کار جدید')+'<button id="x">'+I('x')+'</button></h2>'+
+    const repeatField='<label class="fl">'+I('rep')+'<select id="md_r">'+[['none','بدون تکرار'],['day','هر روز'],['week','هر هفته'],['month','هر ماه'],['year','هر سال']].map(o=>'<option value="'+o[0]+'" '+((t.rep||'none')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+    const formatRangeTime=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+    const scheduleFields=isBatch
+      ? repeatField+'<div class="fl" style="grid-column:span 2;display:block;padding:12px 14px;line-height:1.9"><b>بازه‌های انتخاب‌شده ('+fa(ranges.length)+')</b><div style="font-size:12px;color:var(--mu);max-height:150px;overflow:auto">'+ranges.map((r,i)=>(i+1)+'. '+esc(dateLabel(r.day))+' · '+formatRangeTime(r.start)+' تا '+formatRangeTime(r.end)).join('<br>')+'</div></div>'
+      : '<label class="fl">'+I('cal')+'<select id="md_d">'+options(-30,335,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+repeatField+
+        '<label class="fl">'+I('clock')+'<select id="md_t"><option value="0">بدون ساعت</option><option value="1" '+(t.st?'selected':'')+'>تعیین ساعت</option></select></label>'+
+        '<div id="tmrow" class="f2" style="grid-column:span 2;display:'+(t.st?'grid':'none')+'"><label class="fl">شروع<input id="md_s" type="time" value="'+esc(t.st||'')+'"></label><label class="fl">پایان<input id="md_e" type="time" value="'+esc(t.en||'')+'"></label></div>';
+    const form='<h2>'+(id?'ویرایش کار':(isBatch?'کار جدید در چند بازه':'کار جدید'))+'<button id="x">'+I('x')+'</button></h2>'+
       '<input id="mt" maxlength="200" value="'+esc(t.t)+'" placeholder="عنوان کار...">'+
-      '<div class="f2"><label class="fl">'+I('cal')+'<select id="md_d">'+options(-30,335,t.day==null?null:t.day)+'<option value="" '+(t.day==null?'selected':'')+'>بدون تاریخ</option></select></label>'+
-      '<label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین'],['none','عادی']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
+      '<div class="f2"><label class="fl">'+I('flag')+'<select id="md_p">'+[['high','بالا'],['mid','متوسط'],['low','پایین'],['none','عادی']].map(o=>'<option value="'+o[0]+'" '+(t.pr===o[0]?'selected':'')+'>اولویت: '+o[1]+'</option>').join('')+'</select></label>'+
       '<label class="fl">'+I('folder')+'<select id="md_j">'+projOptions+'</select></label>'+
       '<label class="fl">'+I('folder')+'<select id="md_cat">'+categoryOptions(t.p,t.cat)+'</select></label>'+
-      '<label class="fl">'+I('rep')+'<select id="md_r">'+[['none','بدون تکرار'],['day','هر روز'],['week','هر هفته'],['month','هر ماه'],['year','هر سال']].map(o=>'<option value="'+o[0]+'" '+((t.rep||'none')===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
-      '<label class="fl">'+I('clock')+'<select id="md_t"><option value="0">بدون ساعت</option><option value="1" '+(t.st?'selected':'')+'>تعیین ساعت</option></select></label>'+
-      '<div id="tmrow" class="f2" style="grid-column:span 2;display:'+(t.st?'grid':'none')+'"><label class="fl">شروع<input id="md_s" type="time" value="'+esc(t.st||'')+'"></label><label class="fl">پایان<input id="md_e" type="time" value="'+esc(t.en||'')+'"></label></div></div>'+
+      scheduleFields+'</div>'+
       '<textarea id="md_n" placeholder="جزئیات، لینک‌ها و یادداشت کار...">'+esc(t.n||'')+'</textarea>'+
       '<label class="fl">'+I('clip')+'<span>پیوست فایل</span><input id="md_files" type="file" multiple hidden></label><div id="md_file_names" class="hint"></div><button type="button" class="sel" id="md_record">ضبط صدا</button><span id="md_record_status" class="hint"></span>'+
-      '<button class="btn big" id="ad">'+I('check')+(id?'ذخیره تغییرات':'افزودن کار')+'</button>';
+      '<button class="btn big" id="ad">'+I('check')+(id?'ذخیره تغییرات':(isBatch?'ثبت کارها در '+fa(ranges.length)+' بازه':'افزودن کار'))+'</button>';
     modal(form);
     const f=q('#md_files'),names=q('#md_file_names');
     if(f)f.onchange=()=>{names.textContent=Array.from(f.files).map(x=>x.name).join('، ')};
@@ -819,22 +826,38 @@ render();
       }catch(err){toast('دسترسی به میکروفون ممکن نیست؛ مجوز ضبط صدا را بررسی کن')}
     };
     const closeButton=q('#x');if(closeButton)closeButton.onclick=()=>{if(recorder&&recorder.state==='recording')recorder.stop();close()};
-    q('#md_t').onchange=e=>q('#tmrow').style.display=e.target.value==='1'?'grid':'none';
+    if(!isBatch){q('#md_t').onchange=e=>q('#tmrow').style.display=e.target.value==='1'?'grid':'none';}
     q('#md_j').onchange=e=>{const cat=q('#md_cat');if(cat)cat.innerHTML=categoryOptions(e.target.value,'');};
     q('#ad').onclick=async()=>{
       const title=q('#mt').value.trim();if(!title){q('#mt').focus();return}
-      const date=q('#md_d').value,repeat=q('#md_r').value,on=q('#md_t').value==='1',start=on?q('#md_s').value:'',end=on?q('#md_e').value:'';
+      const repeat=q('#md_r').value;
+      const date=isBatch?null:q('#md_d').value;
+      const on=!isBatch&&q('#md_t').value==='1';
+      const start=on?q('#md_s').value:'',end=on?q('#md_e').value:'';
       if(on&&!start){toast('ساعت شروع را وارد کن');return}
       if(end&&end<=start){toast('ساعت پایان باید بعد از شروع باشد');return}
-      const data={t:title,p:q('#md_j').value,cat:q('#md_cat').value,pr:q('#md_p').value,day:date===''?(repeat!=='none'?0:null):Number(date),rep:repeat,st:start,en:end,tm:start?fa(start)+(end?' – '+fa(end):''):'',n:q('#md_n').value.trim()};
-      if(id)Object.assign(t,data);else{data.id=Date.now()+Math.floor(Math.random()*1000);data.done=false;data.files=[];S.tasks.unshift(data)}
-      const target=id?t:S.tasks[0],files=Array.from(f.files||[]).concat(pendingUploads.splice(0));
+      const common={t:title,p:q('#md_j').value,cat:q('#md_cat').value,pr:q('#md_p').value,rep:repeat,st:start,en:end,tm:start?fa(start)+(end?' – '+fa(end):''):'',n:q('#md_n').value.trim()};
+      let targets=[];
+      if(id){Object.assign(t,common,{day:date===''?(repeat!=='none'?0:null):Number(date)});targets=[t];}
+      else if(isBatch){
+        const group=Date.now()+Math.floor(Math.random()*1000);
+        targets=ranges.map((r,i)=>{const rangeStart=formatRangeTime(r.start),rangeEnd=formatRangeTime(r.end);return{id:group+i,done:false,files:[],planGroup:group,...common,day:r.day,st:rangeStart,en:rangeEnd,tm:fa(rangeStart)+' – '+fa(rangeEnd)}});
+        S.tasks.unshift(...targets);
+      }else{
+        const data={...common,day:date===''?(repeat!=='none'?0:null):Number(date),id:Date.now()+Math.floor(Math.random()*1000),done:false,files:[]};
+        S.tasks.unshift(data);targets=[data];
+      }
+      const files=Array.from(f&&f.files||[]).concat(pendingUploads.splice(0));
       for(const file of files){
         if(file.size>26214400){toast('فایل '+file.name+' بزرگ‌تر از ۲۵ مگابایت است');continue}
-        const fid='f'+Date.now()+Math.random().toString(16).slice(2);
-        try{await putFile(fid,file);target.files.push({id:fid,name:file.name,type:file.type,size:file.size,sizeLabel:(file.size/1024).toFixed(0)+' KB'})}catch(e){toast('ذخیرهٔ پیوست ناموفق بود')}
+        for(const target of targets){
+          const fid='f'+Date.now()+Math.random().toString(16).slice(2);
+          try{await putFile(fid,file);target.files=target.files||[];target.files.push({id:fid,name:file.name,type:file.type,size:file.size,sizeLabel:(file.size/1024).toFixed(0)+' KB'})}catch(e){toast('ذخیرهٔ پیوست ناموفق بود')}
+        }
       }
+      if(isBatch||clearPlanSelection){if(typeof window.__ravandClearPlanSelection==='function')window.__ravandClearPlanSelection();else window.__ravandPlanSelection=null;}
       close();save();persistLegacy();render();
+      if(isBatch)toast(fa(targets.length)+' کار در بازه‌های انتخاب‌شده ثبت شد ✓');
     };
   };
 
