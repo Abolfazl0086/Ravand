@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="29">
-<meta name="ravand-version-name" content="2.6">
+<meta name="ravand-version" content="30">
+<meta name="ravand-version-name" content="2.7">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -272,7 +272,19 @@ body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);w
 .plan-selection-actions .btn{white-space:nowrap}
 @media(max-width:760px){.plan-selection-actions{position:sticky;bottom:8px;z-index:5;box-shadow:0 8px 24px #0002}.plan-selection-actions .btn{flex:1}}
 </style>
-<style>.plan-settings-panel{margin:0 0 14px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--card2)}.plan-settings-panel[hidden]{display:none!important}.plan-settings-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.plan-settings-fields label{display:flex;flex-direction:column;gap:7px;color:var(--mu);font-size:13px}.plan-settings-fields select{min-width:0}.plan-settings-note{margin-top:10px;color:var(--mu);font-size:12px;line-height:1.8}.plan-settings-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:12px;flex-wrap:wrap}@media(max-width:760px){.plan-settings-fields{grid-template-columns:1fr}.plan-settings-actions>*{flex:1}}</style><style>.plan-table-head{flex-wrap:wrap}.plan-table-head .dn{margin-inline-start:auto}.plan-table-head .sel{white-space:nowrap}@media(max-width:760px){.plan-table-head .dn{min-width:0;flex:1}.plan-table-head .sel{flex:none}}</style></head>
+<style>.plan-settings-panel{margin:0 0 14px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--card2)}.plan-settings-panel[hidden]{display:none!important}.plan-settings-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.plan-settings-fields label{display:flex;flex-direction:column;gap:7px;color:var(--mu);font-size:13px}.plan-settings-fields select{min-width:0}.plan-settings-note{margin-top:10px;color:var(--mu);font-size:12px;line-height:1.8}.plan-settings-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:12px;flex-wrap:wrap}@media(max-width:760px){.plan-settings-fields{grid-template-columns:1fr}.plan-settings-actions>*{flex:1}}</style><style>.plan-table-head{flex-wrap:wrap}.plan-table-head .dn{margin-inline-start:auto}.plan-table-head .sel{white-space:nowrap}@media(max-width:760px){.plan-table-head .dn{min-width:0;flex:1}.plan-table-head .sel{flex:none}}</style>
+<style>
+/* Android weekly planner header: keep week navigation clear of settings */
+@media(max-width:760px){
+ body[data-app-mode="android"] .plan-table-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:12px}
+ body[data-app-mode="android"] .plan-table-head h2{grid-column:1;grid-row:1;min-width:0;font-size:17px;white-space:nowrap}
+ body[data-app-mode="android"] .plan-table-head .sel{grid-column:2;grid-row:1;justify-self:end;flex:none;max-width:100%;padding:9px 10px;font-size:12px;white-space:nowrap}
+ body[data-app-mode="android"] .plan-table-head .dn{grid-column:1 / -1;grid-row:2;justify-self:center;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;min-width:0;margin:0 auto;box-sizing:border-box;padding:7px 10px}
+ body[data-app-mode="android"] .plan-table-head .dn div{min-width:0;white-space:nowrap}
+ body[data-app-mode="android"] .plan-table-head .dn button{flex:none}
+}
+</style>
+</head>
 <body data-app-mode="web">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
 <aside id="side" class="open"></aside>
