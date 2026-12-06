@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="21">
-<meta name="ravand-version-name" content="1.8">
+<meta name="ravand-version" content="22">
+<meta name="ravand-version-name" content="1.9">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -742,7 +742,7 @@ render();
     const cells=days.map(n=>{const a=tasksForDay(n);return '<button class="cc '+(n===0?'td ':'')+(n===anchor?'sl':'')+'" data-cs="'+n+'"><b>'+fa(jp(n).day)+'</b>'+a.slice(0,2).map(t=>'<span class="ct" style="--c:'+project(t.p).c+'">'+esc(t.t)+'</span>').join('')+(a.length>2?'<small>+'+fa(a.length-2)+'</small>':'')+'</button>'}).join('');
     return '<div class="top"><label class="search">'+I('search')+'<input id="gs" placeholder="جستجوی کارها..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('cal','تقویم','نمای ماهانه، هفتگی و روزانه با تاریخ شمسی')+'<div class="toolbar"><div class="seg">'+[['month','ماه'],['week','هفته'],['day','روز']].map(o=>'<button data-cm="'+o[0]+'" class="'+(mode===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div><div class="dn"><button data-cn="-1">'+I('chR')+'</button><div>'+F(anchor,{month:'long',year:'numeric'})+'</div><button data-cn="1">'+I('chL')+'</button></div><button class="sel" data-ct>امروز</button><button class="btn" data-ca>'+I('plus')+'کار جدید</button></div><div class="sec"><div class="cg">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<div class="wd">'+x+'</div>').join('')+cells+'</div></div>'+(mode==='day'?'<div class="sec">'+listTasks(tasksForDay(anchor))+'</div>':'');
   }
-  function planPage(){
+  function legacyPlanPage(){
     const weekStart=-((dateOf(0).getDay()+1)%7)+(Number(S.pw||0)*7),days=Array.from({length:7},(_,i)=>weekStart+i);
     return '<div class="top"><label class="search"><input id="gs" placeholder="جستجو..."></label><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('clock','برنامه‌ریزی','برنامه هفتگی، تایمر تمرکز و شمارش معکوس امتحان‌ها')+
       '<div class="stats"><div class="st" style="--c:#31E6C0;display:block"><span>تایمر تمرکز</span><b id="tmv" style="font-size:38px;display:block;text-align:center">'+mm(TM.s)+'</b><div class="row"><button class="btn" id="tg">'+(TM.run?'توقف':'شروع')+'</button><button class="sel" id="tr">از نو</button></div><small>امروز: '+fa((S.fm||{})[S.d0]||0)+' دقیقه</small></div><div class="st" style="--c:#3b9bff;display:block"><span>ساعت‌های برنامه‌ریزی‌شده</span><b>'+fa(S.tasks.filter(t=>t.day===0&&t.st).length)+'</b><small>کار زمان‌بندی‌شده امروز</small></div><div class="st" style="--c:#f5b23c;display:block"><span>امتحان‌ها</span><button class="link" data-ex>افزودن امتحان</button>'+(S.ex||[]).map(e=>'<div class="row"><span class="tt">'+esc(e.n)+'</span><span class="tag">'+fa(e.o-S.d0)+' روز</span><button data-xd="'+esc(e.id)+'">حذف</button></div>').join('')+'</div></div>'+
@@ -774,7 +774,6 @@ render();
   window.pdet=projectDetailPage;
   window.listPg=taskListPage;
   window.calPg=calendarPage;
-  window.planPg=planPage;
   window.settingsPg=settingsPage;
   window.tagsPg=tagsPage;
 
