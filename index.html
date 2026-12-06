@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="17">
+<meta name="ravand-version" content="18">
 <meta name="ravand-version-name" content="1.3">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#071311;--side:#0B1917;--card:#0d1d1b;--card2:#10211F;--bd:#1d3732;--tx:#F0F7F5;--mu:#9BAEAA;--ac:#31E6C0;--ac2:#18D9B3;--vi:#9b7bff;--bl:#3b9bff;--or:#f5b23c;--rd:#ff4d5e;--gr:#35d46b;--sh:0 8px 30px #0006;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#071311;--side:#0B1917;--card:#0d1d1b;--card2:#10211F;--bd:#1d3732;--tx:#F0F7F5;--mu:#9BAEAA;--ac:#31E6C0;--ac2:#18D9B3;--vi:#9b7bff;--bl:#3b9bff;--or:#f5b23c;--rd:#ff4d5e;--gr:#35d46b;--sh:0 8px 30px #0006;box-sizing:border-box;padding:0}
 :root[data-theme=light]{--bg:#eef6f4;--side:#fff;--card:#fff;--card2:#f2faf8;--bd:#d3e7e2;--tx:#0d2a28;--mu:#587570;--sh:0 6px 20px #0a3a3014}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
@@ -203,6 +203,54 @@ aside.cl{width:0;max-width:0;min-width:0;padding-left:0;padding-right:0;border-w
 @media(max-width:760px){aside{width:min(320px,88vw);max-width:88vw;min-width:0;padding:68px 14px 20px;inset:0 0 0 auto;transform:translateX(100%)}aside.open{transform:none}aside.cl{width:0;max-width:0}aside>*{min-width:0}.hbw{width:min(320px,88vw);max-width:88vw;height:64px}.top{gap:8px}.search-wrap.open{width:min(260px,calc(100vw - 142px))}.search-wrap .search{inset-inline-end:40px}.search-wrap.open .search{width:calc(100% - 40px)}main{min-width:0}}
 @media(max-width:380px){.search-wrap.open{width:calc(100vw - 132px)}.search-wrap.open .search input{font-size:12px;padding-inline:8px}.top{gap:5px}}
 @media(prefers-reduced-motion:reduce){.search-wrap,.search-wrap .search,.search-toggle{transition:none}}
+</style>
+<style>
+body.scl .hbw{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.search-wrap{direction:rtl;flex:0 0 42px;min-width:42px;overflow:visible}
+.search-wrap .search{z-index:35;box-sizing:border-box}
+.search-wrap.open{flex-basis:min(310px,calc(100vw - 150px));width:min(310px,calc(100vw - 150px));min-width:42px}
+.search-wrap.open .search{width:calc(100% - 42px);max-width:none}
+.search-wrap .search input{min-width:0!important;max-width:100%;box-sizing:border-box}
+.top{display:flex;align-items:center;gap:10px;min-width:0;overflow:visible;flex-wrap:nowrap}
+.top>.sp{flex:1 1 auto;min-width:0}
+.top>.bell,.top>.av,.top>.search-wrap{flex:0 0 auto}
+.search-wrap .sr{z-index:80;inset-inline:0;max-width:min(360px,calc(100vw - 24px))}
+:root{scrollbar-gutter:stable}
+@media(max-width:760px){
+body[data-app-mode="android"]{--ravand-safe-top:max(env(safe-area-inset-top,0px),24px);height:100dvh;min-height:100%;padding-block-start:var(--ravand-safe-top);padding-block-end:env(safe-area-inset-bottom,0px)}
+body[data-app-mode="android"] .hbw{top:var(--ravand-safe-top);height:60px;width:min(320px,88vw);max-width:88vw}
+body[data-app-mode="android"] aside{top:var(--ravand-safe-top);height:calc(100dvh - var(--ravand-safe-top));padding-top:72px}
+body[data-app-mode="android"] main{min-height:0;min-width:0;overflow-x:hidden;padding:12px 12px calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+body[data-app-mode="android"] .top{min-height:44px;gap:7px}
+body[data-app-mode="android"] .search-wrap.open{flex-basis:min(250px,calc(100vw - 142px));width:min(250px,calc(100vw - 142px))}
+body[data-app-mode="android"] .search-wrap.open .search{width:calc(100% - 40px);inset-inline-end:40px}
+body[data-app-mode="android"] .av{width:38px;height:38px}
+body[data-app-mode="android"] .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+body[data-app-mode="android"] .st{min-width:0;padding:12px;gap:9px}
+body[data-app-mode="android"] .st>div{min-width:0}
+body[data-app-mode="android"] .st span{overflow-wrap:anywhere}
+body[data-app-mode="android"] .grid{grid-template-columns:1fr;gap:10px}
+body[data-app-mode="android"] .two,body[data-app-mode="android"] .cols{grid-template-columns:minmax(0,1fr);gap:12px}
+body[data-app-mode="android"] .sec,body[data-app-mode="android"] .pc,body[data-app-mode="android"] .pg,body[data-app-mode="android"] .col{min-width:0;padding:14px}
+body[data-app-mode="android"] .ban{min-width:0;padding:16px;gap:12px}
+body[data-app-mode="android"] .ban h1{font-size:clamp(19px,5vw,25px);line-height:1.5;overflow-wrap:anywhere}
+body[data-app-mode="android"] .toolbar{gap:8px;min-width:0}
+body[data-app-mode="android"] .toolbar>*{max-width:100%;min-width:0}
+body[data-app-mode="android"] .row{min-width:0;flex-wrap:wrap;gap:8px}
+body[data-app-mode="android"] .tt{min-width:0;overflow-wrap:anywhere}
+body[data-app-mode="android"] .f2{grid-template-columns:minmax(0,1fr)}
+body[data-app-mode="android"] .md{width:calc(100vw - 24px);max-width:560px;max-height:calc(100dvh - var(--ravand-safe-top) - 24px);overflow:auto}
+body[data-app-mode="android"] .nbk{padding:18px 12px;width:100%}
+body[data-app-mode="android"] .nti{font-size:24px}
+}
+@media(max-width:420px){
+body[data-app-mode="android"] .sec,body[data-app-mode="android"] .pc,body[data-app-mode="android"] .pg,body[data-app-mode="android"] .col{padding:12px}
+body[data-app-mode="android"] .st{padding:10px}
+body[data-app-mode="android"] .st b{font-size:18px}
+body[data-app-mode="android"] .toolbar .btn,body[data-app-mode="android"] .toolbar .sel{font-size:12px;padding:9px 10px}
+body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);width:calc(100vw - 142px)}
+}
+@media(prefers-reduced-motion:reduce){.search-wrap,.search-wrap .search,.search-toggle{transition:none!important}}
 </style>
 </head>
 <body data-app-mode="web">
@@ -957,5 +1005,35 @@ render();
   var reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
   updateInstall();
 })();
-</script></body>
+</script><script>
+(function(){
+ function enhance(){
+  const main=document.getElementById('main');if(!main)return;
+  main.querySelectorAll('.top>label.search').forEach(label=>{
+   if(!label.querySelector('#gs'))return;
+   const wrap=document.createElement('div');wrap.className='search-wrap';
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='search-toggle';toggle.setAttribute('aria-label','جستجو');toggle.setAttribute('aria-expanded','false');
+   const oldIcon=label.querySelector('svg');if(oldIcon){toggle.appendChild(oldIcon.cloneNode(true));oldIcon.remove()}else toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg>';
+   toggle.addEventListener('click',function(){const open=wrap.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));if(open){const input=wrap.querySelector('#gs');setTimeout(()=>input&&input.focus(),180)}else{wrap.querySelector('.sr')?.remove();const input=wrap.querySelector('#gs');if(input)input.value=''}});
+   label.parentNode.removeChild(label);wrap.appendChild(toggle);wrap.appendChild(label);
+   const bell=main.querySelector('.top .bell');if(bell)bell.after(wrap);else main.querySelector('.top')?.appendChild(wrap);
+  });
+  const input=main.querySelector('.top #gs');if(input){
+   const label=input.closest('.search');
+   input.oninput=function(){label.querySelector('.sr')?.remove();const value=input.value.trim();if(!value)return;
+    const R=[...S.tasks.filter(t=>(t.t||'').includes(value)).map(t=>['کار',t.t,()=>tform(t.id)]),
+     ...Object.entries(S.kb||{}).flatMap(([pid,K])=>K.flatMap(s=>(s.t||[]).filter(t=>(t.t||'').includes(value)).map(t=>['کار پروژه',t.t,()=>{S.pid=pid;S.view='proj';render()}]))),
+     ...S.nts.filter(n=>((n.t||'')+(n.b||'')).includes(value)).map(n=>['یادداشت',n.t,()=>{S.nid=n.id;S.view='note';render()}]),
+     ...S.projects.filter(p=>(p.n||'').includes(value)).map(p=>['پروژه',p.n,()=>{S.pid=p.id;S.view='proj';render()}])].slice(0,8);
+    label.insertAdjacentHTML('beforeend',`<div class="sr">${R.length?R.map((r,i)=>`<button data-r="${i}"><small>${r[0]}</small>${r[1]}</button>`).join(''):'<p>نتیجه‌ای پیدا نشد</p>'}</div>`);
+    label.querySelectorAll('[data-r]').forEach(b=>b.onmousedown=()=>R[Number(b.dataset.r)][2]());
+   };
+   input.onblur=()=>setTimeout(()=>label.querySelector('.sr')?.remove(),200);
+  }
+ }
+ const original=window.render;if(typeof original==='function')window.render=function(){original();enhance()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});else enhance();
+})();
+</script>
+</body>
 </html>
