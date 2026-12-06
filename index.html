@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="31">
+<meta name="ravand-version" content="32">
 <meta name="ravand-version-name" content="2.8">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
@@ -283,6 +283,30 @@ body[data-app-mode="android"] .search-wrap.open{flex-basis:calc(100vw - 142px);w
  body[data-app-mode="android"] .plan-table-head .dn div{min-width:0;white-space:nowrap}
  body[data-app-mode="android"] .plan-table-head .dn button{flex:none}
 }
+</style>
+<!-- SEARCH_UI_V32 -->
+<style>
+/* Search control: the input grows from the magnifier; the lens morphs into a close mark. */
+.search-wrap{position:relative;direction:rtl;flex:0 0 42px;width:42px;min-width:42px;height:42px;overflow:visible;transition:flex-basis .38s cubic-bezier(.2,.75,.25,1),width .38s cubic-bezier(.2,.75,.25,1)}
+.search-wrap .search{position:absolute;inset-inline-end:42px;top:0;z-index:34;width:0;min-width:0;height:42px;overflow:hidden;opacity:0;pointer-events:none;padding:0;border:1px solid transparent;border-radius:24px 0 0 24px;background:var(--card);transform:scaleX(.08);transform-origin:right center;transition:width .38s cubic-bezier(.2,.75,.25,1),transform .38s cubic-bezier(.2,.75,.25,1),opacity .2s ease,border-color .25s ease,padding .38s}
+.search-wrap .search input{width:100%;min-width:0;height:100%;padding:0 12px;border:0;background:transparent;font-size:13px}
+.search-wrap.open{flex-basis:min(310px,calc(100vw - 150px));width:min(310px,calc(100vw - 150px))}
+.search-wrap.open .search{width:calc(100% - 42px);opacity:1;pointer-events:auto;padding:0 8px;border-color:var(--bd);transform:scaleX(1);box-shadow:0 8px 24px #0002}
+.search-toggle{position:relative;z-index:36;width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid transparent;color:var(--mu);background:transparent;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.search-toggle:hover,.search-wrap.open .search-toggle{background:var(--card2);color:var(--ac);border-color:var(--bd)}
+.search-toggle .search-morph{width:21px;height:21px;overflow:visible}
+.search-morph .lens,.search-morph .handle,.search-morph .cross{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s ease,transform .28s cubic-bezier(.2,.75,.25,1),stroke-dashoffset .28s ease;transform-box:fill-box;transform-origin:center}
+.search-morph .lens{opacity:1}
+.search-morph .handle{opacity:1}
+.search-morph .cross{opacity:0;stroke-dasharray:15;stroke-dashoffset:15}
+.search-wrap.open .search-morph .lens{opacity:0;transform:scale(.55)}
+.search-wrap.open .search-morph .handle{opacity:0;transform:scale(.5)}
+.search-wrap.open .search-morph .cross{opacity:1;stroke-dashoffset:0}
+.search-wrap .sr{z-index:90;inset-inline:0;top:48px;max-width:min(360px,calc(100vw - 24px));max-height:min(55vh,360px);overflow:auto}
+.search-wrap:not(.open) .sr{display:none}
+@media(max-width:760px){.search-wrap.open{flex-basis:min(260px,calc(100vw - 142px));width:min(260px,calc(100vw - 142px))}.search-wrap.open .search{width:calc(100% - 42px)}}
+@media(max-width:420px){.search-wrap.open{flex-basis:calc(100vw - 132px);width:calc(100vw - 132px)}.search-wrap.open .search input{font-size:12px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.search-wrap,.search-wrap .search,.search-toggle,.search-morph *{transition:none!important}}
 </style>
 </head>
 <body data-app-mode="web">
@@ -1085,57 +1109,50 @@ render();
 })();
 </script><script>
 (function(){
- const main=()=>document.getElementById('main');
  const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/ۀ/g,'ه').replace(/ؤ/g,'و').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/\s+/g,' ').trim();
- const escHtml=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const safe=v=>typeof esc==='function'?esc(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icon='<svg class="search-morph" viewBox="0 0 24 24" aria-hidden="true"><circle class="lens" cx="10.8" cy="10.8" r="6.8"></circle><path class="handle" d="m16 16 4.2 4.2"></path><path class="cross" d="M7.5 7.5 16.5 16.5"></path><path class="cross" d="m16.5 7.5-9 9"></path></svg>';
  function collect(value){
   const q=norm(value);if(!q)return [];
-  const out=[],seen=new Set();
-  const add=(kind,title,haystack,run,key)=>{if(!title||!norm(haystack).includes(q))return;const id=key||kind+'|'+title;if(seen.has(id))return;seen.add(id);out.push({kind,title,run});};
+  const out=[],seen=new Set(),add=(kind,title,hay,run,key)=>{if(!title||!norm(hay).includes(q))return;const id=key||kind+'|'+title;if(seen.has(id))return;seen.add(id);out.push({kind,title,run})};
   (S.tasks||[]).forEach(t=>{const p=(S.projects||[]).find(x=>String(x.id)===String(t.p));add('کار',t.t,[t.t,t.d,t.n,t.notes,t.detail,t.cat,p&&p.n].join(' '),()=>tform(t.id),'task|'+t.id)});
   Object.entries(S.kb||{}).forEach(([pid,columns])=>(columns||[]).forEach(column=>(column.t||[]).forEach(t=>{const p=(S.projects||[]).find(x=>String(x.id)===String(pid));add('کار پروژه',t.t,[t.t,t.d,t.n,t.notes,t.detail,p&&p.n,column.n].join(' '),()=>{S.pid=pid;S.view='proj';render()},'board|'+pid+'|'+t.id)})));
-  (S.projects||[]).forEach(p=>{
-   add('پروژه',p.n,[p.n,p.d,p.description].join(' '),()=>{S.pid=p.id;S.view='proj';render()},'project|'+p.id);
-   (p.categories||[]).forEach(c=>add('دسته‌بندی پروژه',(p.n||'پروژه')+' / '+(c.n||c.name||'دسته‌بندی'),[c.n,c.name,c.d,p.n].join(' '),()=>{S.pid=p.id;S.view='proj';render()},'category|'+p.id+'|'+c.id));
-  });
+  (S.projects||[]).forEach(p=>{add('پروژه',p.n,[p.n,p.d,p.description].join(' '),()=>{S.pid=p.id;S.view='proj';render()},'project|'+p.id);(p.categories||[]).forEach(c=>add('دسته‌بندی پروژه',(p.n||'پروژه')+' / '+(c.n||c.name||'دسته‌بندی'),[c.n,c.name,c.d,p.n].join(' '),()=>{S.pid=p.id;S.view='proj';render()},'category|'+p.id+'|'+c.id))});
   (S.nts||[]).forEach(n=>add('یادداشت',n.t||'یادداشت بدون عنوان',[n.t,n.b,n.body,n.content].join(' '),()=>{S.nid=n.id;S.view='note';render()},'note|'+n.id));
   return out.slice(0,30);
  }
- function enhance(){
-  const root=main();if(!root)return;
+ function close(w){if(!w)return;w.classList.remove('open');const b=w.querySelector('.search-toggle'),i=w.querySelector('#gs'),l=w.querySelector('.search');if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','جستجو')}if(i){i.value='';i.blur()}if(l)l.querySelector('.sr')?.remove()}
+ function toggle(e){if(e&&e.preventDefault)e.preventDefault();const b=e&&e.currentTarget,w=b&&b.closest('.search-wrap');if(!w)return;const opened=!w.classList.contains('open');if(opened){w.classList.add('open');b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','بستن جستجو');const i=w.querySelector('#gs');requestAnimationFrame(()=>setTimeout(()=>i&&i.focus(),100))}else close(w)}
+ window.toggleSearch=toggle;
+ function setup(){
+  const root=document.getElementById('main');if(!root)return;
   root.querySelectorAll('.top>label.search').forEach(label=>{
-   if(!label.querySelector('#gs'))return;
+   if(label.closest('.search-wrap'))return;
    const wrap=document.createElement('div');wrap.className='search-wrap';
-   const toggle=document.createElement('button');toggle.type='button';toggle.className='search-toggle';toggle.setAttribute('aria-label','جستجو');toggle.setAttribute('aria-expanded','false');toggle.innerHTML=typeof I==='function'?I('search'):'⌕';
-   toggle.addEventListener('click',function(){const opened=wrap.classList.toggle('open');toggle.setAttribute('aria-expanded',String(opened));toggle.setAttribute('aria-label',opened?'بستن جستجو':'جستجو');toggle.innerHTML=typeof I==='function'?I(opened?'x':'search'):(opened?'×':'⌕');if(opened){const input=wrap.querySelector('#gs');setTimeout(()=>input&&input.focus(),180)}else{label.querySelector('.sr')?.remove();const input=wrap.querySelector('#gs');if(input)input.value=''}});
-   const icon=label.querySelector('svg');if(icon)icon.remove();
-   label.parentNode.insertBefore(wrap,label);wrap.append(toggle,label);
+   const button=document.createElement('button');button.type='button';button.className='search-toggle';button.setAttribute('aria-label','جستجو');button.setAttribute('aria-expanded','false');
+   label.parentNode.insertBefore(wrap,label);wrap.append(button,label);
   });
-  const input=root.querySelector('.top #gs');if(!input)return;
-  const label=input.closest('.search');if(!label)return;
-  input.oninput=function(){
-   label.querySelector('.sr')?.remove();const value=input.value.trim();if(!value)return;
-   const items=collect(value),box=document.createElement('div');box.className='sr';
-   box.innerHTML=items.length?items.map((item,i)=>'<button type="button" data-r="'+i+'"><small>'+escHtml(item.kind)+'</small><span>'+escHtml(item.title)+'</span></button>').join(''):'<p>نتیجه‌ای پیدا نشد</p>';
-   label.appendChild(box);window.__ravandSearchItems=items;
-  };
-  if(!label.dataset.searchBound){
-   label.dataset.searchBound='1';
-   label.addEventListener('pointerdown',e=>{if(e.target.closest('[data-r]'))e.preventDefault()});
-   label.addEventListener('click',e=>{
-    const b=e.target.closest('[data-r]');if(!b)return;
-    const item=(window.__ravandSearchItems||[])[Number(b.dataset.r)];if(!item)return;
-    label.querySelector('.sr')?.remove();input.value='';
-    const wrap=label.closest('.search-wrap');if(wrap){wrap.classList.remove('open');const t=wrap.querySelector('.search-toggle');if(t){t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','جستجو');t.innerHTML=typeof I==='function'?I('search'):'⌕'}}
-    item.run();
-   });
-   input.addEventListener('blur',()=>setTimeout(()=>{if(!label.matches(':hover'))label.querySelector('.sr')?.remove()},250));
-  }
+  root.querySelectorAll('.top .search-wrap').forEach(w=>{
+   const b=w.querySelector('.search-toggle'),l=w.querySelector('.search'),i=w.querySelector('#gs');if(!b||!l||!i)return;
+   b.innerHTML=icon;b.onclick=toggle;
+   if(i.dataset.searchUiBound)return;i.dataset.searchUiBound='1';
+   i.oninput=()=>{
+    l.querySelector('.sr')?.remove();const q=i.value.trim();if(!q)return;
+    const items=collect(q),box=document.createElement('div');box.className='sr';
+    box.innerHTML=items.length?items.map((x,n)=>'<button type="button" data-r="'+n+'"><small>'+safe(x.kind)+'</small><span>'+safe(x.title)+'</span></button>').join(''):'<p>نتیجه‌ای پیدا نشد</p>';
+    l.appendChild(box);l.__ravandItems=items;
+   };
+   l.addEventListener('pointerdown',e=>{if(e.target.closest('[data-r]'))e.preventDefault()});
+   l.addEventListener('click',e=>{const hit=e.target.closest('[data-r]');if(!hit)return;const item=(l.__ravandItems||[])[Number(hit.dataset.r)];if(!item)return;close(w);item.run()});
+   i.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close(w)}});
+  });
  }
- const original=window.render;
- if(typeof original==='function')window.render=function(){original();enhance()};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});else enhance();
+ const original=window.render;if(typeof original==='function')window.render=function(){original.apply(this,arguments);setup()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
+ const root=document.getElementById('main');if(root&&typeof MutationObserver!=='undefined'){new MutationObserver(setup).observe(root,{childList:true,subtree:true})}
+ document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))document.querySelectorAll('#main .search-wrap.open').forEach(close)});
 })();
 </script>
+
 </body>
 </html>
