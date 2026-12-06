@@ -397,6 +397,14 @@ body[data-app-mode="android"] .top .search-wrap,body[data-app-mode="android"] .t
 body[data-app-mode="android"] .top .search-wrap>.search{display:none!important}
 body.android-search-open{overflow:hidden!important;overscroll-behavior:none}body.android-search-open #main,body.android-search-open #side{pointer-events:none}body.android-search-open .android-search-screen{pointer-events:auto}
 </style>
+<!-- ANDROID_SEARCH_TOOLBAR_V34 -->
+<style>
+/* Android v34: a search launcher is present in every topbar, including settings and detail views. */
+body[data-app-mode="android"] .top>.search-toggle{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;display:grid!important;place-items:center!important;position:relative!important;z-index:45!important;padding:0!important;margin:0!important;border:1px solid var(--bd)!important;border-radius:50%!important;background:var(--card)!important;color:var(--ac)!important;opacity:1!important;visibility:visible!important}
+body[data-app-mode="android"] .top>.search-toggle svg{display:block!important;width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;stroke:currentColor!important}
+body[data-app-mode="android"] .top>.search-toggle:active{background:var(--card2)!important;transform:scale(.96)}
+body[data-app-mode="android"] .top .search-wrap>.search-toggle{display:grid!important;visibility:visible!important;opacity:1!important;z-index:45!important}
+</style>
 </head>
 <body data-app-mode="android">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
@@ -1296,6 +1304,30 @@ render();
  },true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(android&&screen&&screen.classList.contains('active'))closeAndroid();else if(!android)document.querySelectorAll('#main .search-wrap.open').forEach(closeWeb)}});
  const root=q('#main');if(root){ensureMarkup(root);if(typeof MutationObserver!=='undefined'){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;ensureMarkup(root)})}).observe(root,{childList:true,subtree:true})}}
+})();
+</script>
+<script>
+/* Android toolbar search v34: add a launcher even on views whose topbar has no search field. */
+(function(){
+ 'use strict';
+ if(!(document.body&&document.body.dataset.appMode==='android'))return;
+ const icon='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>';
+ function ensure(){
+  document.querySelectorAll('#main .top').forEach(top=>{
+   const wrap=top.querySelector('.search-wrap');
+   let button=wrap?wrap.querySelector('.search-toggle'):top.querySelector(':scope > .search-toggle');
+   if(!button){
+    button=document.createElement('button');button.type='button';button.className='search-toggle';button.setAttribute('aria-label','جستجو');button.setAttribute('aria-expanded','false');button.innerHTML=icon;
+    if(wrap)wrap.insertBefore(button,wrap.firstChild);
+    else {const bell=top.querySelector(':scope > .bell'),avatar=top.querySelector(':scope > .av');if(bell)bell.insertAdjacentElement('afterend',button);else if(avatar)top.insertBefore(button,avatar);else top.appendChild(button)}
+   }else if(!button.querySelector('svg'))button.innerHTML=icon;
+   button.type='button';button.removeAttribute('onclick');button.setAttribute('aria-label','جستجو');
+   button.style.setProperty('display','grid','important');button.style.setProperty('visibility','visible','important');button.style.setProperty('opacity','1','important');
+  });
+ }
+ const root=document.getElementById('main');
+ if(root){ensure();if(typeof MutationObserver!=='undefined'){let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;ensure()})}).observe(root,{childList:true,subtree:true})}}
+ window.__ravandEnsureAndroidSearch=ensure;
 })();
 </script>
 </body>
