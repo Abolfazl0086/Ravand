@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="48">
-<meta name="ravand-version-name" content="4.5">
+<meta name="ravand-version" content="49">
+<meta name="ravand-version-name" content="4.6">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -429,7 +429,12 @@ body[data-app-mode] #main .tw .dg > .tb.dn2{
 .plan-task-detail-note{margin:0;color:var(--tx);font-size:13px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
 .plan-task-detail-empty{color:var(--mu)}
 .plan-task-detail-files{display:flex;flex-direction:column;gap:7px}
-.plan-task-detail-file{display:flex;align-items:center;gap:8px;min-width:0;color:var(--tx);font-size:12px;overflow-wrap:anywhere}
+.plan-task-detail-file{display:flex;align-items:center;gap:8px;min-width:0;color:var(--tx);font-size:12px;overflow-wrap:anywhere;padding:8px 9px;border:1px solid var(--bd);border-radius:11px;background:var(--card)}
+.plan-task-detail-file-name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.7}
+.plan-task-detail-file-name small{font-size:10px;white-space:nowrap}
+.plan-task-detail-file-actions{display:flex;align-items:center;gap:6px;flex:none}
+.plan-task-detail-file-actions .ib2{white-space:nowrap;padding:6px 9px;font-size:11px}
+@media(max-width:420px){.plan-task-detail-file{align-items:flex-start;flex-wrap:wrap}.plan-task-detail-file-actions{width:100%;padding-right:25px}.plan-task-detail-file-actions .ib2{flex:1}}
 .plan-task-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:2px}
 .plan-task-detail-actions>*{flex:1;min-width:130px}
 @media(max-width:520px){.plan-task-detail-grid{grid-template-columns:1fr}.plan-task-detail-actions{position:sticky;bottom:-4px;padding:8px 0 2px;background:var(--card)}}
@@ -1043,7 +1048,7 @@ render();
     const time=t.st?(esc(t.st)+(t.en?' تا '+esc(t.en):'')+(t.en==='24:00'?' (نیمه‌شب)':'')):'زمانی ثبت نشده';
     const files=Array.isArray(t.files)?t.files:[];
     const field=(label,value)=>'<div class="plan-task-detail-item"><span class="plan-task-detail-label">'+label+'</span><span class="plan-task-detail-value">'+value+'</span></div>';
-    const fileList=files.length?'<div class="plan-task-detail-files">'+files.map(f=>'<div class="plan-task-detail-file">'+I('clip')+'<span>'+esc(f.name||'پیوست')+'</span>'+(f.sizeLabel?'<span class="plan-task-detail-empty">('+esc(f.sizeLabel)+')</span>':'')+'</div>').join('')+'</div>':'<p class="plan-task-detail-note plan-task-detail-empty">پیوستی برای این کار ثبت نشده است.</p>';
+    const fileList=files.length?'<div class="plan-task-detail-files">'+files.map(f=>{const audio=String(f.type||'').startsWith('audio/')||/^Ravand-recording-.*\\.webm$/i.test(f.name||'');return '<div class="plan-task-detail-file">'+I(audio?'clock':'clip')+'<span class="plan-task-detail-file-name">'+esc(f.name||'پیوست')+(f.sizeLabel?' <small class="plan-task-detail-empty">('+esc(f.sizeLabel)+')</small>':'')+'</span><span class="plan-task-detail-file-actions"><button type="button" class="ib2" data-file-open="'+esc(f.id)+'">'+(audio?'پخش صدا':'مشاهده')+'</button><button type="button" class="ib2" data-file-download="'+esc(f.id)+'">دانلود</button></span></div>'}).join('')+'</div>':'<p class="plan-task-detail-note plan-task-detail-empty">پیوستی برای این کار ثبت نشده است.</p>';
     modal('<div class="plan-task-detail">'+
       '<h2>'+esc(t.t)+'<button id="x" aria-label="بستن">'+I('x')+'</button></h2>'+
       '<span class="plan-task-detail-status">'+I(completed?'check':'clock')+(completed?'تکمیل‌شده':'در انتظار انجام')+'</span>'+
@@ -1218,12 +1223,17 @@ render();
   });
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.fileDownload){
+      const fid=b.dataset.fileDownload,blob=await getFile(fid);if(!blob){toast('فایل پیدا نشد');return}
+      const owner=S.tasks.find(t=>(t.files||[]).some(f=>f.id===fid)),meta=owner&&(owner.files||[]).find(f=>f.id===fid),name=meta&&meta.name||'ravand-attachment';
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);return;
+    }
     if(b.dataset.fileOpen){
       const fid=b.dataset.fileOpen,blob=await getFile(fid);if(!blob){toast('فایل پیدا نشد');return}
       const owner=S.tasks.find(t=>(t.files||[]).some(f=>f.id===fid)),meta=owner&&(owner.files||[]).find(f=>f.id===fid),name=meta&&meta.name||'پیوست',type=(meta&&meta.type)||blob.type||'',ext=name.split('.').pop().toLowerCase(),url=URL.createObjectURL(blob);
       let body='';
       if(type.startsWith('image/'))body='<img src="'+url+'" alt="'+esc(name)+'" style="display:block;max-width:100%;max-height:65vh;margin:auto;border-radius:12px">';
-      else if(type.startsWith('audio/'))body='<audio controls src="'+url+'" style="width:100%"></audio>';
+      else if(type.startsWith('audio/')||/^Ravand-recording-.*\\.webm$/i.test(name))body='<audio controls preload="metadata" src="'+url+'" style="width:100%"></audio>';
       else if(type.startsWith('video/'))body='<video controls src="'+url+'" style="width:100%;max-height:65vh"></video>';
       else if(type==='application/pdf'||ext==='pdf')body='<iframe src="'+url+'" title="'+esc(name)+'" style="width:100%;height:65vh;border:0;border-radius:10px"></iframe>';
       else if(type.startsWith('text/')||['txt','md','json','js','ts','py','java','cpp','h','hpp','css','html','xml','csv','log'].includes(ext)){const text=await blob.text();body='<pre style="direction:auto;white-space:pre-wrap;max-height:60vh;overflow:auto;background:var(--card2);padding:12px;border-radius:10px">'+esc(text.slice(0,150000))+'</pre>'}
