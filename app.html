@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="38">
-<meta name="ravand-version-name" content="3.5">
+<meta name="ravand-version" content="39">
+<meta name="ravand-version-name" content="3.6">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -415,79 +415,93 @@ body[data-app-mode="android"] .home-top .home-search-launcher:active{transform:s
 body[data-app-mode="android"] .top:not(.home-top) .search-wrap{display:none!important}
 </style>
 
-<style>
-/* Weekly planner task blocks — visual-only refinement */
-.tw .tb{
-  z-index:2;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:flex-start;
-  gap:3px;
-  padding:6px 9px;
-  border:1px solid color-mix(in srgb,var(--c) 48%,#ffffff24);
-  border-inline-start:4px solid var(--c);
-  border-radius:11px;
-  background:linear-gradient(145deg,
-    color-mix(in srgb,var(--c) 27%,#20332f),
-    color-mix(in srgb,var(--c) 15%,#101d1b));
-  color:#f1faf7;
-  text-align:right;
-  box-shadow:0 3px 10px #0003,inset 0 1px 0 #ffffff20;
-  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+
+<style id="ravand-planner-vivid-blocks-v39">
+/* Strong, unmistakable task-card treatment — scoped to weekly planner blocks */
+body[data-app-mode] #main .tw .dg > .tb{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  padding:7px 9px!important;
+  overflow:hidden!important;
+  border:1px solid color-mix(in srgb,var(--c) 72%,#ffffff)!important;
+  border-inline-start:5px solid color-mix(in srgb,var(--c) 78%,#ffffff)!important;
+  border-radius:12px!important;
+  background:
+    radial-gradient(circle at 100% 0%,#ffffff35 0 1px,transparent 2px 100%),
+    linear-gradient(128deg,
+      color-mix(in srgb,var(--c) 82%,#ff865c) 0%,
+      color-mix(in srgb,var(--c) 76%,#715cff) 58%,
+      color-mix(in srgb,var(--c) 72%,#12c9bd) 100%)!important;
+  color:#ffffff!important;
+  text-align:right!important;
+  box-shadow:
+    0 5px 16px color-mix(in srgb,var(--c) 38%,#000000),
+    inset 0 1px 0 #ffffff55,
+    inset 0 -12px 24px #071b1830!important;
+  filter:saturate(1.38)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
 }
-.tw .tb b{
-  display:block;
-  width:100%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font-size:12px;
-  line-height:1.55;
-  font-weight:700;
+body[data-app-mode] #main .tw .dg > .tb::after{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#ffffffb8,transparent);
+  opacity:.7;
+  pointer-events:none;
 }
-.tw .tb small{
-  display:inline-block;
-  max-width:100%;
-  padding:1px 6px;
-  border-radius:6px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  background:#06110f55;
-  color:#d2e3de;
-  font-size:10.5px;
-  line-height:1.5;
-  font-variant-numeric:tabular-nums;
+body[data-app-mode] #main .tw .dg > .tb b{
+  display:block!important;
+  width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:#fff!important;
+  font-size:12.5px!important;
+  font-weight:800!important;
+  line-height:1.55!important;
+  text-shadow:0 1px 3px #10201d88!important;
 }
-.tw .tb:hover{
-  z-index:3;
-  transform:translateY(-1px);
-  filter:brightness(1.08);
-  box-shadow:0 6px 15px #0004,inset 0 1px 0 #ffffff28;
+body[data-app-mode] #main .tw .dg > .tb small{
+  display:inline-flex!important;
+  align-items:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  padding:2px 7px!important;
+  overflow:hidden!important;
+  border:1px solid #ffffff30!important;
+  border-radius:7px!important;
+  background:#071a19a8!important;
+  color:#f4fffc!important;
+  font-size:10.5px!important;
+  font-weight:700!important;
+  line-height:1.45!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  font-variant-numeric:tabular-nums!important;
 }
-.tw .tb.dn2{opacity:.58;filter:saturate(.65)}
-:root[data-theme="light"] .tw .tb{
-  color:#17332e;
-  background:linear-gradient(145deg,
-    color-mix(in srgb,var(--c) 20%,#ffffff),
-    color-mix(in srgb,var(--c) 10%,#edf5f2));
-  border-color:color-mix(in srgb,var(--c) 42%,#ffffff);
-  border-inline-start-color:var(--c);
-  box-shadow:0 3px 10px #163a3018,inset 0 1px 0 #ffffffc9;
+body[data-app-mode] #main .tw .dg > .tb:active,
+body[data-app-mode] #main .tw .dg > .tb:hover{
+  z-index:4!important;
+  transform:translateY(-2px) scale(1.012)!important;
+  filter:saturate(1.55) brightness(1.08)!important;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--c) 48%,#000),inset 0 1px 0 #ffffff70!important;
 }
-:root[data-theme="light"] .tw .tb small{
-  background:color-mix(in srgb,var(--c) 12%,#ffffff);
-  color:#45635c;
+body[data-app-mode] #main .tw .dg > .tb.dn2{
+  filter:saturate(.72)!important;
+  opacity:.72!important;
 }
 @media(max-width:760px){
-  .tw .tb{padding:5px 7px;border-radius:9px;gap:2px}
-  .tw .tb b{font-size:11.5px}
-  .tw .tb small{font-size:10px;padding:1px 5px}
+  body[data-app-mode] #main .tw .dg > .tb{padding:5px 6px!important;border-radius:9px!important;gap:3px!important}
+  body[data-app-mode] #main .tw .dg > .tb b{font-size:11.5px!important}
+  body[data-app-mode] #main .tw .dg > .tb small{font-size:9.5px!important;padding:1px 5px!important}
 }
-@media(prefers-reduced-motion:reduce){.tw .tb{transition:none}}
+@media(prefers-reduced-motion:reduce){body[data-app-mode] #main .tw .dg > .tb{transition:none!important}}
 </style>
-
 </head>
 <body data-app-mode="android">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
