@@ -812,18 +812,50 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
   clearTimeout(planDragHold);
   const current=planDrag;
   if(current.active&&e.type==="pointerup"){
-   const target=locatePlanDrop(e.clientX,e.clientY)||current.target;
+   const target=locatePlanDrop(e.clientX,e.clientY);
    if(target){
     const task=S.tasks.find(t=>String(t.id)===String(current.taskId));
     if(task){
-     const step=STEP_MIN();let start=START_MIN()+target.index*step;
-     start=Math.max(0,Math.min(1440-current.duration,start));const end=start+current.duration;
-     const fmtTime=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
-     if(task.rep&&task.rep!=="none"&&current.occurrenceKey!=null){
-      task.om=task.om&&typeof task.om==="object"?task.om:{};
-      task.om[current.occurrenceKey]={dayAbs:S.d0+target.day,st:fmtTime(start),en:fmtTime(end)};
-     }else{task.day=target.day;task.st=fmtTime(start);task.en=fmtTime(end);}
-     save();armClickSuppression();render();toast("زمان‌بندی کار جابه‌جا شد");
+     const step=STEP_MIN(),windowStart=START_MIN(),windowEnd=END_MIN();
+     const sourceStart=planParseTime(current.el.dataset.planStart),sourceDay=Number(current.el.dataset.planDay);
+     const maxStart=windowEnd-current.duration;
+     if(current.duration<=0||maxStart<windowStart){
+      toast("مدت کار در محدودهٔ زمانی جدول جا نمی‌شود");
+     }else{
+      const targetStart=Math.max(windowStart,Math.min(maxStart,windowStart+target.index*step));
+      const targetEnd=targetStart+current.duration;
+      const under=document.elementFromPoint(e.clientX,e.clientY),direct=under&&under.closest?under.closest(".tb[data-plan-task]"):null;
+      const overlaps=direct&&direct!==current.el&&target.grid.contains(direct)?[direct]:Array.from(target.grid.querySelectorAll(".tb[data-plan-task]")).filter(el=>{
+       if(el===current.el)return false;
+       const otherStart=planParseTime(el.dataset.planStart),otherEnd=planParseTime(el.dataset.planEnd);
+       return otherStart<targetEnd&&otherEnd>targetStart;
+      });
+      const fmtTime=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+      const setSchedule=(item,occurrenceKey,day,start,duration)=>{
+       const end=start+duration,st=fmtTime(start),en=fmtTime(end);
+       if(item.rep&&item.rep!=="none"&&occurrenceKey!=null){
+        item.om=item.om&&typeof item.om==="object"?item.om:{};
+        item.om[occurrenceKey]={dayAbs:S.d0+day,st,en};
+       }else{item.day=day;item.st=st;item.en=en;}
+      };
+      if(overlaps.length>1){
+       toast("این بازه با چند کار تداخل دارد؛ جای آن‌ها قابل تعویض نیست");
+      }else if(overlaps.length===1){
+       const otherEl=overlaps[0],otherTask=S.tasks.find(t=>String(t.id)===String(otherEl.dataset.planTask));
+       const otherStart=planParseTime(otherEl.dataset.planStart),otherEnd=planParseTime(otherEl.dataset.planEnd),otherDuration=otherEnd-otherStart;
+       const otherKeyRaw=otherEl.dataset.planOccurrence,otherKey=otherKeyRaw!==""&&otherKeyRaw!=null?Number(otherKeyRaw):null;
+       if(!otherTask||otherDuration<=0||otherStart<windowStart||otherStart+current.duration>windowEnd||sourceStart<windowStart||sourceStart+otherDuration>windowEnd){
+        toast("تعویض جای این دو کار در محدودهٔ جدول ممکن نیست");
+       }else{
+        setSchedule(task,current.occurrenceKey,target.day,otherStart,current.duration);
+        setSchedule(otherTask,otherKey,sourceDay,sourceStart,otherDuration);
+        save();armClickSuppression();render();toast("جای دو کار با هم عوض شد");
+       }
+      }else{
+       setSchedule(task,current.occurrenceKey,target.day,targetStart,current.duration);
+       save();armClickSuppression();render();toast("زمان‌بندی کار جابه‌جا شد");
+      }
+     }
     }
    }
   }
