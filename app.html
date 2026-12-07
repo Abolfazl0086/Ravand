@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="43">
-<meta name="ravand-version-name" content="4.0">
+<meta name="ravand-version" content="44">
+<meta name="ravand-version-name" content="4.1">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -748,7 +748,7 @@ document.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>{S.ex=S.ex.filte
  if(selectedCells.size)updateSelection();
  const slotAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest(".plan-slot"):null;};
  document.querySelectorAll("[data-dg]").forEach(grid=>{
-  grid.addEventListener("pointerdown",e=>{const slot=e.target.closest(".plan-slot");if(!slot||(e.pointerType==="mouse"&&e.button!==0))return;const data={grid,slot,day:Number(slot.dataset.planDay),index:Number(slot.dataset.planSlot),x:e.clientX,y:e.clientY,pointerId:e.pointerId,long:false,moved:false};pending=data;if(e.pointerType==="touch"||document.body.dataset.appMode==="android"){pendingTimer=setTimeout(()=>{if(pending!==data)return;data.long=true;selecting={...data,first:data.index,last:data.index};updateSelection(selecting);try{slot.setPointerCapture(e.pointerId)}catch(_){}},HOLD_MS);}else{selecting={...data,first:data.index,last:data.index};try{slot.setPointerCapture(e.pointerId)}catch(_){}}});
+  grid.addEventListener("pointerdown",e=>{const slot=e.target.closest(".plan-slot");if(!slot||(e.pointerType==="mouse"&&e.button!==0))return;const data={grid,slot,day:Number(slot.dataset.planDay),index:Number(slot.dataset.planSlot),x:e.clientX,y:e.clientY,pointerId:e.pointerId,long:false,moved:false};pending=data;if(e.pointerType==="touch"||document.body.dataset.appMode==="android"){pendingTimer=setTimeout(()=>{if(pending!==data)return;if(selectedCells.has(cellKey(data.day,data.index)))return;data.long=true;selecting={...data,first:data.index,last:data.index};updateSelection(selecting);try{slot.setPointerCapture(e.pointerId)}catch(_){}},HOLD_MS);}else{selecting={...data,first:data.index,last:data.index};try{slot.setPointerCapture(e.pointerId)}catch(_){}}});
   grid.addEventListener("pointermove",e=>{if(!pending||pending.pointerId!==e.pointerId)return;if(!selecting){if(Math.hypot(e.clientX-pending.x,e.clientY-pending.y)>12){clearTimeout(pendingTimer);pending=null;}return;}const slot=slotAt(e.clientX,e.clientY);if(!slot||Number(slot.dataset.planDay)!==selecting.day)return;const index=Number(slot.dataset.planSlot);if(index!==selecting.last){selecting.last=index;selecting.moved=true;updateSelection(selecting);}if(e.cancelable)e.preventDefault();},{passive:false});
   const finish=e=>{if(!pending||pending.pointerId!==e.pointerId)return;clearTimeout(pendingTimer);if(selecting){const madeRange=selecting.moved||selecting.long;if(madeRange){commitRange(selecting.day,selecting.index,selecting.last);suppressClick=true;setTimeout(()=>suppressClick=false,120);}}pending=null;selecting=null;};
   grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);
