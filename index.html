@@ -329,6 +329,93 @@ body[data-app-mode="android"] .top .search-wrap,body[data-app-mode="android"] .t
 body[data-app-mode="android"] .top .search-wrap>.search{display:none!important}
 body.android-search-open{overflow:hidden!important;overscroll-behavior:none}body.android-search-open #main,body.android-search-open #side{pointer-events:none}body.android-search-open .android-search-screen{pointer-events:auto}
 </style>
+
+<style id="ravand-planner-vivid-blocks-v39">
+/* Strong, unmistakable task-card treatment — scoped to weekly planner blocks */
+body[data-app-mode] #main .tw .dg > .tb{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  padding:7px 9px!important;
+  overflow:hidden!important;
+  border:1px solid color-mix(in srgb,var(--c) 72%,#ffffff)!important;
+  border-inline-start:5px solid color-mix(in srgb,var(--c) 78%,#ffffff)!important;
+  border-radius:12px!important;
+  background:
+    radial-gradient(circle at 100% 0%,#ffffff35 0 1px,transparent 2px 100%),
+    linear-gradient(128deg,
+      color-mix(in srgb,var(--c) 82%,#ff865c) 0%,
+      color-mix(in srgb,var(--c) 76%,#715cff) 58%,
+      color-mix(in srgb,var(--c) 72%,#12c9bd) 100%)!important;
+  color:#ffffff!important;
+  text-align:right!important;
+  box-shadow:
+    0 5px 16px color-mix(in srgb,var(--c) 38%,#000000),
+    inset 0 1px 0 #ffffff55,
+    inset 0 -12px 24px #071b1830!important;
+  filter:saturate(1.38)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+body[data-app-mode] #main .tw .dg > .tb::after{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#ffffffb8,transparent);
+  opacity:.7;
+  pointer-events:none;
+}
+body[data-app-mode] #main .tw .dg > .tb b{
+  display:block!important;
+  width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  color:#fff!important;
+  font-size:12.5px!important;
+  font-weight:800!important;
+  line-height:1.55!important;
+  text-shadow:0 1px 3px #10201d88!important;
+}
+body[data-app-mode] #main .tw .dg > .tb small{
+  display:inline-flex!important;
+  align-items:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  padding:2px 7px!important;
+  overflow:hidden!important;
+  border:1px solid #ffffff30!important;
+  border-radius:7px!important;
+  background:#071a19a8!important;
+  color:#f4fffc!important;
+  font-size:10.5px!important;
+  font-weight:700!important;
+  line-height:1.45!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  font-variant-numeric:tabular-nums!important;
+}
+body[data-app-mode] #main .tw .dg > .tb:active,
+body[data-app-mode] #main .tw .dg > .tb:hover{
+  z-index:4!important;
+  transform:translateY(-2px) scale(1.012)!important;
+  filter:saturate(1.55) brightness(1.08)!important;
+  box-shadow:0 8px 22px color-mix(in srgb,var(--c) 48%,#000),inset 0 1px 0 #ffffff70!important;
+}
+body[data-app-mode] #main .tw .dg > .tb.dn2{
+  filter:saturate(.72)!important;
+  opacity:.72!important;
+}
+@media(max-width:760px){
+  body[data-app-mode] #main .tw .dg > .tb{padding:5px 6px!important;border-radius:9px!important;gap:3px!important}
+  body[data-app-mode] #main .tw .dg > .tb b{font-size:11.5px!important}
+  body[data-app-mode] #main .tw .dg > .tb small{font-size:9.5px!important;padding:1px 5px!important}
+}
+@media(prefers-reduced-motion:reduce){body[data-app-mode] #main .tw .dg > .tb{transition:none!important}}
+</style>
 </head>
 <body data-app-mode="web">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
