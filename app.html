@@ -960,38 +960,84 @@ render();
     } catch(e) { console.warn('Ravand compatibility save failed',e); }
   }
 
-  /* Remove demo records from the visual prototype; preserve real user data through migration. */
+  /* Safe, repeatable migration from the legacy storage contract. */
   if(!localStorage.getItem('ravand-design-migrated')){
+    const backupKey='ravand-migration-backup-v1';
+    const legacyRaw=localStorage.getItem('karha-v1');
+    const previousRv1=localStorage.getItem('rv1');
     try{
-      const old=JSON.parse(localStorage.getItem('karha-v1')||'null');
-      if(old && (Array.isArray(old.tasks)||Array.isArray(old.projects))){
-        S.tasks=(old.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({
-          id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',
+      /* Preserve the exact legacy bytes before parsing or transforming anything. */
+      if(legacyRaw!==null){
+        const existingBackup=localStorage.getItem(backupKey);
+        if(existingBackup===null){
+          const backup=JSON.stringify({format:'ravand-legacy-backup',version:1,createdAt:new Date().toISOString(),raw:legacyRaw});
+          localStorage.setItem(backupKey,backup);
+          const savedBackup=JSON.parse(localStorage.getItem(backupKey)||'null');
+          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||savedBackup.raw!==legacyRaw)throw new Error('Legacy backup verification failed');
+        }else{
+          const savedBackup=JSON.parse(existingBackup);
+          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||typeof savedBackup.raw!=='string')throw new Error('Existing legacy backup is invalid');
+        }
+      }
+
+      const hasCurrentData=(
+        (Array.isArray(S.tasks)&&S.tasks.length>0)||
+        (Array.isArray(S.projects)&&S.projects.length>0)||
+        (Array.isArray(S.nts)&&S.nts.length>0)||
+        (Array.isArray(S.ex)&&S.ex.length>0)||
+        (Array.isArray(S.fm)&&S.fm.length>0)||
+        (S.kb&&typeof S.kb==='object'&&Object.keys(S.kb).length>0)
+      );
+      let nextState={...S};
+      if(legacyRaw!==null&&!hasCurrentData){
+        const old=JSON.parse(legacyRaw);
+        if(!old||typeof old!=='object'||Array.isArray(old)||(!Array.isArray(old.tasks)&&!Array.isArray(old.projects)))throw new Error('Legacy data structure is invalid');
+        const oldTasks=Array.isArray(old.tasks)?old.tasks:[];
+        const oldProjects=Array.isArray(old.projects)?old.projects:[];
+        if(oldTasks.some(t=>!t||typeof t!=='object'||typeof t.t!=='string'||(t.files!=null&&!Array.isArray(t.files))||(Array.isArray(t.files)&&t.files.some(x=>!x||typeof x!=='object'||x.id==null||String(x.id)===''))))throw new Error('Legacy task validation failed');
+        if(oldProjects.some(p=>!p||typeof p!=='object'||p.id==null||String(p.id)===''||(p.categories!=null&&!Array.isArray(p.categories))||(p.milestones!=null&&!Array.isArray(p.milestones))))throw new Error('Legacy project validation failed');
+
+        const migratedTasks=oldTasks.map((t,i)=>({
+          id:t.id==null?'legacy-task-'+i:t.id,t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',
           pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',
           day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',
           rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',
-          files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}
+          files:Array.isArray(t.files)?t.files:[],dm:t.dm&&typeof t.dm==='object'?t.dm:{}
         }));
-        S.projects=(old.projects||[]).filter(p=>p&&p.id).map(p=>{
-          let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}
+        const migratedProjects=oldProjects.map(p=>{
+          let due='',start='';
+          try{
+            if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));
+            if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'));
+          }catch(e){}
           return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.ravandStatus||'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:!!p.star};
         });
-        S.nts=[];S.kb={};S.ex=[];S.fm={};
-        if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
-      } else {
-        S.tasks=[];S.projects=[];S.nts=[];S.kb={};
+        nextState.tasks=migratedTasks;
+        nextState.projects=migratedProjects;
+        if(old.view!=null){
+          if(migratedProjects.some(p=>p.id===String(old.view))){nextState.pid=String(old.view);nextState.view='proj'}
+          else nextState.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
+        }
+        const legacyTheme=localStorage.getItem('karha-theme');
+        if(legacyTheme==='light'||legacyTheme==='dark')nextState.theme=legacyTheme;
       }
-      S.nts=Array.isArray(S.nts)?S.nts:[];
-      S.kb=S.kb&&typeof S.kb==='object'?S.kb:{};
-      S.pr=S.pr||{n:'',a:0};
-      S.theme=localStorage.getItem('karha-theme')||S.theme||'dark';
-      save();
+
+      /* Write and read back the complete candidate before changing the live state or marker. */
+      const serialized=JSON.stringify(nextState);
+      localStorage.setItem('rv1',serialized);
+      const verified=localStorage.getItem('rv1');
+      if(verified!==serialized)throw new Error('New storage verification failed');
+      const parsed=JSON.parse(verified);
+      if(!parsed||!Array.isArray(parsed.tasks)||!Array.isArray(parsed.projects))throw new Error('New storage schema verification failed');
+      Object.assign(S,nextState);
+      try{localStorage.setItem('ravand-design-migrated','1')}catch(markerError){console.warn('Ravand migration marker could not be saved; verified data remains intact',markerError)}
     }catch(e){
-      /* Never expose prototype demo data if a legacy migration cannot be read. */
-      S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};
-      console.warn('Ravand migration skipped; initialized a clean state',e);
+      /* Do not clear or overwrite live/legacy data when backup, validation, or verification fails. */
+      if(previousRv1!==null&&localStorage.getItem('rv1')!==previousRv1){
+        try{localStorage.setItem('rv1',previousRv1)}catch(restoreError){console.error('Ravand previous storage restore failed',restoreError)}
+      }
+      console.error('Ravand migration paused safely; original data was preserved',e);
     }
-    try{localStorage.setItem('ravand-design-migrated','1')}catch(e){}
   }
   S.tasks=(S.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({...t,p:typeof t.p==='string'?t.p:'',pr:t.pr||'low',rep:t.rep||'none',files:Array.isArray(t.files)?t.files:[],done:!!t.done}));
   S.projects=(S.projects||[]).filter(p=>p&&p.id).map(p=>({...p,n:p.n||p.name||'پروژه',d:p.d||p.description||'',c:p.c||p.color||'#4386c6',par:p.par||'',categories:Array.isArray(p.categories)?p.categories:[],milestones:Array.isArray(p.milestones)?p.milestones:[]}));
