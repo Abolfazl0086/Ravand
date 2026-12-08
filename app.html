@@ -980,12 +980,20 @@ render();
         }
       }
 
-      const hasCurrentData=(
+      let currentStorageValid=previousRv1===null;
+      if(previousRv1!==null){
+        try{
+          const currentParsed=JSON.parse(previousRv1);
+          currentStorageValid=!!currentParsed&&typeof currentParsed==='object'&&!Array.isArray(currentParsed)&&Array.isArray(currentParsed.tasks)&&Array.isArray(currentParsed.projects);
+        }catch(e){currentStorageValid=false}
+      }
+      if(!currentStorageValid&&legacyRaw===null)throw new Error('Current storage is unreadable and no legacy source is available');
+      const hasCurrentData=currentStorageValid&&(
         (Array.isArray(S.tasks)&&S.tasks.length>0)||
         (Array.isArray(S.projects)&&S.projects.length>0)||
         (Array.isArray(S.nts)&&S.nts.length>0)||
         (Array.isArray(S.ex)&&S.ex.length>0)||
-        (Array.isArray(S.fm)&&S.fm.length>0)||
+        (S.fm&&typeof S.fm==='object'&&Object.keys(S.fm).length>0)||
         (S.kb&&typeof S.kb==='object'&&Object.keys(S.kb).length>0)
       );
       let nextState={...S};
