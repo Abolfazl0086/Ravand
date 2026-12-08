@@ -990,16 +990,11 @@ render();
         }catch(e){currentStorageValid=false}
       }
       if(!currentStorageValid&&legacyRaw===null)throw new Error('Current storage is unreadable and no legacy source is available');
-      const hasCurrentData=currentStorageValid&&(
-        (Array.isArray(S.tasks)&&S.tasks.length>0)||
-        (Array.isArray(S.projects)&&S.projects.length>0)||
-        (Array.isArray(S.nts)&&S.nts.length>0)||
-        (Array.isArray(S.ex)&&S.ex.length>0)||
-        (S.fm&&typeof S.fm==='object'&&Object.keys(S.fm).length>0)||
-        (S.kb&&typeof S.kb==='object'&&Object.keys(S.kb).length>0)
-      );
       let nextState={...S};
-      if(legacyRaw!==null&&!hasCurrentData){
+      /* A valid rv1 is authoritative even when its collections are intentionally empty.
+         Import legacy data only when rv1 is absent (first migration) or unreadable. */
+      const shouldImportLegacy=legacyRaw!==null&&(previousRv1===null||!currentStorageValid);
+      if(shouldImportLegacy){
         const old=JSON.parse(legacyRaw);
         if(!old||typeof old!=='object'||Array.isArray(old)||(!Array.isArray(old.tasks)&&!Array.isArray(old.projects)))throw new Error('Legacy data structure is invalid');
         const oldTasks=Array.isArray(old.tasks)?old.tasks:[];
