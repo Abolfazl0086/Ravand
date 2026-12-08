@@ -978,7 +978,7 @@ render();
           if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||savedBackup.raw!==legacyRaw)throw new Error('Legacy backup verification failed');
         }else{
           const savedBackup=JSON.parse(existingBackup);
-          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||typeof savedBackup.raw!=='string')throw new Error('Existing legacy backup is invalid');
+          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||savedBackup.raw!==legacyRaw)throw new Error('Existing legacy backup does not match the current legacy source');
         }
       }
 
@@ -1019,10 +1019,17 @@ render();
         });
         nextState.tasks=migratedTasks;
         nextState.projects=migratedProjects;
-        if(old.view!=null){
-          if(migratedProjects.some(p=>p.id===String(old.view))){nextState.pid=String(old.view);nextState.view='proj'}
-          else nextState.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
-        }
+        /* Do not carry prototype seed notes, knowledge-base entries, or demo records into a legacy account. */
+        nextState.nts=[];nextState.kb={};nextState.ex=[];nextState.fm={};
+        if(migratedProjects.some(p=>p.id===String(old.view))){nextState.pid=String(old.view);nextState.view='proj'}
+        else nextState.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
+        nextState.pr=nextState.pr||{n:'',a:0};
+        const legacyTheme=localStorage.getItem('karha-theme');
+        if(legacyTheme==='light'||legacyTheme==='dark')nextState.theme=legacyTheme;
+      }else if(previousRv1===null){
+        /* A clean installation must not persist prototype seed content as user data. */
+        nextState.tasks=[];nextState.projects=[];nextState.nts=[];nextState.kb={};nextState.ex=[];nextState.fm={};
+        nextState.pr=nextState.pr||{n:'',a:0};nextState.view='home';
         const legacyTheme=localStorage.getItem('karha-theme');
         if(legacyTheme==='light'||legacyTheme==='dark')nextState.theme=legacyTheme;
       }
@@ -1041,7 +1048,7 @@ render();
       if(previousRv1!==null&&localStorage.getItem('rv1')!==previousRv1){
         try{localStorage.setItem('rv1',previousRv1)}catch(restoreError){console.error('Ravand previous storage restore failed',restoreError)}
       }
-      let previousStorageValid=previousRv1===null;
+      let previousStorageValid=false;
       if(previousRv1!==null){
         try{const prior=JSON.parse(previousRv1);previousStorageValid=!!prior&&typeof prior==='object'&&!Array.isArray(prior)&&Array.isArray(prior.tasks)&&Array.isArray(prior.projects)}catch(restoreError){previousStorageValid=false}
       }
