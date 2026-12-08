@@ -1047,6 +1047,8 @@ render();
       /* Do not clear or overwrite live/legacy data when backup, validation, or verification fails. */
       if(previousRv1!==null&&localStorage.getItem('rv1')!==previousRv1){
         try{localStorage.setItem('rv1',previousRv1)}catch(restoreError){console.error('Ravand previous storage restore failed',restoreError)}
+      }else if(previousRv1===null&&localStorage.getItem('rv1')!==null){
+        try{localStorage.removeItem('rv1')}catch(restoreError){console.error('Ravand unverified storage cleanup failed',restoreError)}
       }
       let previousStorageValid=false;
       if(previousRv1!==null){
