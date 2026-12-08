@@ -1,0 +1,10 @@
+node_modules/
+android/.gradle/
+android/**/build/
+.gradle/
+.DS_Store
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
