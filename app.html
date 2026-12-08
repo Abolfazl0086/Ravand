@@ -629,7 +629,7 @@ tasks:[
 notes:[{t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",tm:"امروز، ۱۴:۳۰"}],pq:"",pst:"all",grid:1,kb:{dev:SEEDKB()},kv:1,pid:"dev",sb:innerWidth>760?1:0,cm:"month",cd:0,pr:{n:"آقا ابوالفضل",a:0},nts:[{id:1,t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",b:"هر شب کارهای فردا را بنویس.",tm:"امروز، ۱۴:۳۰",c:"#f5b23c"},{id:2,t:"ایده‌های جدید اپ",b:"یادآوری و همگام‌سازی ابری.",tm:"دیروز",c:"#31E6C0"}]};
 try{S={...seed,...JSON.parse(localStorage.getItem("rv1")||"{}")}}catch(e){S={...seed}}
 const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;
-const save=()=>{try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.__ravandStorageWriteBlocked)return;try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
 const proj=id=>S.projects.find(p=>p.id===id)||(id===""?{n:"بدون پروژه",c:"#9BAEAA",id:""}:S.projects[0]);
 const dateOf=o=>{const d=new Date();d.setDate(d.getDate()+o);return d};
 const F=(o,x)=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",x).format(dateOf(o));
@@ -942,6 +942,8 @@ render();
 
   /* Keep the previous storage contract readable by already-installed versions. */
   function persistLegacy(){
+    /* Never overwrite the recovery source until migration has been verified. */
+    if(!localStorage.getItem('ravand-design-migrated'))return;
     try {
       const oldTasks = S.tasks.map(t => ({
         id:t.id,t:t.t,p:oldPriority(t.pr),proj:t.p||'inbox',
@@ -1043,6 +1045,14 @@ render();
       /* Do not clear or overwrite live/legacy data when backup, validation, or verification fails. */
       if(previousRv1!==null&&localStorage.getItem('rv1')!==previousRv1){
         try{localStorage.setItem('rv1',previousRv1)}catch(restoreError){console.error('Ravand previous storage restore failed',restoreError)}
+      }
+      let previousStorageValid=previousRv1===null;
+      if(previousRv1!==null){
+        try{const prior=JSON.parse(previousRv1);previousStorageValid=!!prior&&typeof prior==='object'&&!Array.isArray(prior)&&Array.isArray(prior.tasks)&&Array.isArray(prior.projects)}catch(restoreError){previousStorageValid=false}
+      }
+      if(!previousStorageValid){
+        window.__ravandStorageWriteBlocked=true;
+        S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};
       }
       console.error('Ravand migration paused safely; original data was preserved',e);
     }
