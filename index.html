@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="53">
-<meta name="ravand-version-name" content="4.10">
+<meta name="ravand-version" content="54">
+<meta name="ravand-version-name" content="4.11">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -487,7 +487,6 @@ body[data-app-mode] #main .tw .dg > .tb.tb-tiny small{display:none!important}
 <main id="main"></main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div class="toast" id="toast"></div>
-<script>(function(){try{if(!localStorage.getItem("rv1"))localStorage.setItem("rv1",JSON.stringify({tasks:[],projects:[],nts:[],kb:{}}))}catch(e){}})();</script>
 <script>
 const P={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",cal:"M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",star:"M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.2l1.4-7L2 9.4l7-.8z",ok:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",folder:"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",tag:"M3 12V4h8l10 10-8 8zM7.5 7.5h.01",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.3l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2.2-1.3L14 3h-4l-.4 2.5a7 7 0 0 0-2.2 1.3l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.6l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2.2 1.3L10 21h4l.4-2.5a7 7 0 0 0 2.2-1.3l2.3 1 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z",moon:"M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z",chart:"M6 20V10M12 20V4M18 20v-6",check:"M5 12l5 5 9-10",x:"M6 6l12 12M18 6L6 18",plus:"M12 5v14M5 12h14",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 21h4",chL:"M15 6l-6 6 6 6",chR:"M9 6l6 6-6 6",list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",grid:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",leaf:"M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16zM4 21c3-6 6-9 10-11",dots:"M12 5h.01M12 12h.01M12 19h.01",edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",flag:"M5 21V4h12l-2 4 2 4H5",rep:"M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5",doc:"M6 3h9l4 4v14H6zM9 12h7M9 16h7",clip:"M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",code:"M8 7l-5 5 5 5M16 7l5 5-5 5",book:"M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19V5",cap:"M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5",plane:"M10 14L3 11l18-8-8 18-3-7z",dumb:"M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12",pause:"M8 5v14M16 5v14",play:"M7 4l13 8-13 8z",bulb:"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z",pal:"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4 9 9 0 0 0-9-10z",sort:"M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4",warn:"M12 8v5M12 17h.01",chD:"M6 9l6 6 6-6",trophy:"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8",flask:"M9 3h6M10 3v6L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2l-6-10V3",rocket:"M5 15c-1 1-2 4-2 6 2 0 5-1 6-2M14 4c3-2 6-2 7-1 1 1 1 4-1 7l-6 6-5-5zM9 12L5 11l2-3h4M12 15l1 4 3-2v-4"};
 const I=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="${s}"`:""}><path d="${P[n]||P.dots}"/></svg>`;
@@ -516,7 +515,7 @@ tasks:[
 notes:[{t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",tm:"امروز، ۱۴:۳۰"}],pq:"",pst:"all",grid:1,kb:{dev:SEEDKB()},kv:1,pid:"dev",sb:innerWidth>760?1:0,cm:"month",cd:0,pr:{n:"آقا ابوالفضل",a:0},nts:[{id:1,t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",b:"هر شب کارهای فردا را بنویس.",tm:"امروز، ۱۴:۳۰",c:"#f5b23c"},{id:2,t:"ایده‌های جدید اپ",b:"یادآوری و همگام‌سازی ابری.",tm:"دیروز",c:"#31E6C0"}]};
 try{S={...seed,...JSON.parse(localStorage.getItem("rv1")||"{}")}}catch(e){S={...seed}}
 const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;
-const save=()=>{try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.__ravandStorageWriteBlocked)return;try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
 const proj=id=>S.projects.find(p=>p.id===id)||(id===""?{n:"بدون پروژه",c:"#9BAEAA",id:""}:S.projects[0]);
 const dateOf=o=>{const d=new Date();d.setDate(d.getDate()+o);return d};
 const F=(o,x)=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",x).format(dateOf(o));
@@ -800,7 +799,6 @@ const pq=$("#pq");if(pq)pq.oninput=e=>{S.pq=e.target.value;const p=e.target.sele
 $("#ov").onclick=e=>{if(e.target.id=="ov")close()};
 document.onkeydown=e=>{if(e.key=="Escape")close()};
 const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].includes(h)))S.view=h;
-render();
 </script>
 <script>
 /* Ravand integration layer: preserves the supplied visual system while restoring legacy workflows. */
@@ -829,6 +827,7 @@ render();
 
   /* Keep the previous storage contract readable by already-installed versions. */
   function persistLegacy(){
+    if(!localStorage.getItem('ravand-design-migrated'))return;
     try {
       const oldTasks = S.tasks.map(t => ({
         id:t.id,t:t.t,p:oldPriority(t.pr),proj:t.p||'inbox',
@@ -847,38 +846,104 @@ render();
     } catch(e) { console.warn('Ravand compatibility save failed',e); }
   }
 
-  /* Remove demo records from the visual prototype; preserve real user data through migration. */
+  /* Safe, repeatable migration from the legacy storage contract. */
   if(!localStorage.getItem('ravand-design-migrated')){
+    const backupKey='ravand-migration-backup-v1';
+    const legacyRaw=localStorage.getItem('karha-v1');
+    const previousRv1=localStorage.getItem('rv1');
     try{
-      const old=JSON.parse(localStorage.getItem('karha-v1')||'null');
-      if(old && (Array.isArray(old.tasks)||Array.isArray(old.projects))){
-        S.tasks=(old.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({
-          id:t.id||Date.now()+Math.random(),t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',
+      /* Preserve the exact legacy bytes before parsing or transforming anything. */
+      if(legacyRaw!==null){
+        const existingBackup=localStorage.getItem(backupKey);
+        if(existingBackup===null){
+          const backup=JSON.stringify({format:'ravand-legacy-backup',version:1,createdAt:new Date().toISOString(),raw:legacyRaw});
+          localStorage.setItem(backupKey,backup);
+          const savedBackup=JSON.parse(localStorage.getItem(backupKey)||'null');
+          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||savedBackup.raw!==legacyRaw)throw new Error('Legacy backup verification failed');
+        }else{
+          const savedBackup=JSON.parse(existingBackup);
+          if(!savedBackup||savedBackup.format!=='ravand-legacy-backup'||savedBackup.raw!==legacyRaw)throw new Error('Existing legacy backup does not match the current legacy source');
+        }
+      }
+
+      let currentStorageValid=previousRv1===null;
+      if(previousRv1!==null){
+        try{
+          const currentParsed=JSON.parse(previousRv1);
+          currentStorageValid=!!currentParsed&&typeof currentParsed==='object'&&!Array.isArray(currentParsed)&&Array.isArray(currentParsed.tasks)&&Array.isArray(currentParsed.projects);
+        }catch(e){currentStorageValid=false}
+      }
+      if(!currentStorageValid&&legacyRaw===null)throw new Error('Current storage is unreadable and no legacy source is available');
+      let nextState={...S};
+      /* A valid rv1 is authoritative even when its collections are intentionally empty.
+         Import legacy data only when rv1 is absent (first migration) or unreadable. */
+      const shouldImportLegacy=legacyRaw!==null&&(previousRv1===null||!currentStorageValid);
+      if(shouldImportLegacy){
+        const old=JSON.parse(legacyRaw);
+        if(!old||typeof old!=='object'||Array.isArray(old)||(!Array.isArray(old.tasks)&&!Array.isArray(old.projects)))throw new Error('Legacy data structure is invalid');
+        const oldTasks=Array.isArray(old.tasks)?old.tasks:[];
+        const oldProjects=Array.isArray(old.projects)?old.projects:[];
+        if(oldTasks.some(t=>!t||typeof t!=='object'||typeof t.t!=='string'||(t.files!=null&&!Array.isArray(t.files))||(Array.isArray(t.files)&&t.files.some(x=>!x||typeof x!=='object'||x.id==null||String(x.id)===''))))throw new Error('Legacy task validation failed');
+        if(oldProjects.some(p=>!p||typeof p!=='object'||p.id==null||String(p.id)===''||(p.categories!=null&&!Array.isArray(p.categories))||(p.milestones!=null&&!Array.isArray(p.milestones))))throw new Error('Legacy project validation failed');
+
+        const migratedTasks=oldTasks.map((t,i)=>({
+          id:t.id==null?'legacy-task-'+i:t.id,t:t.t,p:t.proj&&t.proj!=='inbox'?t.proj:'',
           pr:({1:'high',2:'mid',3:'low',4:'none'})[+t.p]||'none',
           day:offsetFromISO(t.date),st:t.st||'',en:t.en||'',tm:t.tm||'',
           rep:repNew[t.rep]||'none',done:!!t.done,n:t.n||'',
-          files:Array.isArray(t.files)?t.files:[],dm:t.dm||{}
+          files:Array.isArray(t.files)?t.files:[],dm:t.dm&&typeof t.dm==='object'?t.dm:{}
         }));
-        S.projects=(old.projects||[]).filter(p=>p&&p.id).map(p=>{
-          let due='',start='';try{if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'))}catch(e){}
+        const migratedProjects=oldProjects.map(p=>{
+          let due='',start='';
+          try{
+            if(p.dueDate)due=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.dueDate+'T12:00:00'));
+            if(p.startDate)start=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(new Date(p.startDate+'T12:00:00'));
+          }catch(e){}
           return {id:String(p.id),n:p.name||'پروژه',d:p.description||'',c:p.color||'#4386c6',ic:'folder',tot:0,dn:0,start:start,startISO:p.startDate||'',due:due,dueISO:p.dueDate||'',st:p.ravandStatus||'act',par:p.par||'',archived:!!p.archived,createdAt:p.createdAt||Date.now(),milestones:Array.isArray(p.milestones)?p.milestones:[],star:!!p.star};
         });
-        S.nts=[];S.kb={};S.ex=[];S.fm={};
-        if(S.projects.some(p=>p.id===String(old.view))){S.pid=String(old.view);S.view='proj'}else S.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
-      } else {
-        S.tasks=[];S.projects=[];S.nts=[];S.kb={};
+        nextState.tasks=migratedTasks;
+        nextState.projects=migratedProjects;
+        /* Do not carry prototype seed notes, knowledge-base entries, or demo records into a legacy account. */
+        nextState.nts=[];nextState.kb={};nextState.ex=[];nextState.fm={};
+        if(migratedProjects.some(p=>p.id===String(old.view))){nextState.pid=String(old.view);nextState.view='proj'}
+        else nextState.view=({inbox:'all'}[old.view]||(['today','upcoming','calendar','projects','settings'].includes(old.view)?old.view:'home'));
+        nextState.pr=nextState.pr||{n:'',a:0};
+        const legacyTheme=localStorage.getItem('karha-theme');
+        if(legacyTheme==='light'||legacyTheme==='dark')nextState.theme=legacyTheme;
+      }else if(previousRv1===null){
+        /* A clean installation must not persist prototype seed content as user data. */
+        nextState.tasks=[];nextState.projects=[];nextState.nts=[];nextState.kb={};nextState.ex=[];nextState.fm={};
+        nextState.pr=nextState.pr||{n:'',a:0};nextState.view='home';
+        const legacyTheme=localStorage.getItem('karha-theme');
+        if(legacyTheme==='light'||legacyTheme==='dark')nextState.theme=legacyTheme;
       }
-      S.nts=Array.isArray(S.nts)?S.nts:[];
-      S.kb=S.kb&&typeof S.kb==='object'?S.kb:{};
-      S.pr=S.pr||{n:'',a:0};
-      S.theme=localStorage.getItem('karha-theme')||S.theme||'dark';
-      save();
+
+      /* Write and read back the complete candidate before changing the live state or marker. */
+      const serialized=JSON.stringify(nextState);
+      localStorage.setItem('rv1',serialized);
+      const verified=localStorage.getItem('rv1');
+      if(verified!==serialized)throw new Error('New storage verification failed');
+      const parsed=JSON.parse(verified);
+      if(!parsed||!Array.isArray(parsed.tasks)||!Array.isArray(parsed.projects))throw new Error('New storage schema verification failed');
+      Object.assign(S,nextState);
+      try{localStorage.setItem('ravand-design-migrated','1')}catch(markerError){console.warn('Ravand migration marker could not be saved; verified data remains intact',markerError)}
     }catch(e){
-      /* Never expose prototype demo data if a legacy migration cannot be read. */
-      S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};
-      console.warn('Ravand migration skipped; initialized a clean state',e);
+      /* Do not clear or overwrite live/legacy data when backup, validation, or verification fails. */
+      if(previousRv1!==null&&localStorage.getItem('rv1')!==previousRv1){
+        try{localStorage.setItem('rv1',previousRv1)}catch(restoreError){console.error('Ravand previous storage restore failed',restoreError)}
+      }else if(previousRv1===null&&localStorage.getItem('rv1')!==null){
+        try{localStorage.removeItem('rv1')}catch(restoreError){console.error('Ravand unverified storage cleanup failed',restoreError)}
+      }
+      let previousStorageValid=false;
+      if(previousRv1!==null){
+        try{const prior=JSON.parse(previousRv1);previousStorageValid=!!prior&&typeof prior==='object'&&!Array.isArray(prior)&&Array.isArray(prior.tasks)&&Array.isArray(prior.projects)}catch(restoreError){previousStorageValid=false}
+      }
+      if(!previousStorageValid){
+        window.__ravandStorageWriteBlocked=true;
+        S.tasks=[];S.projects=[];S.nts=[];S.kb={};S.ex=[];S.fm={};
+      }
+      console.error('Ravand migration paused safely; original data was preserved',e);
     }
-    try{localStorage.setItem('ravand-design-migrated','1')}catch(e){}
   }
   S.tasks=(S.tasks||[]).filter(t=>t&&typeof t.t==='string').map(t=>({...t,p:typeof t.p==='string'?t.p:'',pr:t.pr||'low',rep:t.rep||'none',files:Array.isArray(t.files)?t.files:[],done:!!t.done}));
   S.projects=(S.projects||[]).filter(p=>p&&p.id).map(p=>({...p,n:p.n||p.name||'پروژه',d:p.d||p.description||'',c:p.c||p.color||'#4386c6',par:p.par||'',categories:Array.isArray(p.categories)?p.categories:[],milestones:Array.isArray(p.milestones)?p.milestones:[]}));
