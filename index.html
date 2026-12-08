@@ -456,6 +456,28 @@ body[data-app-mode] #main .tw .dg > .tb.tb-tiny small{display:none!important}
   body[data-app-mode] #main .tw .dg > .tb.tb-tiny b{font-size:9.5px!important}
 }
 </style>
+<style id="ravand-planner-single-cell-title-v41">
+/* A 60-minute planner slot is 44px tall: show its title alone, never stack time beneath it. */
+body[data-app-mode] #main .tw .dg > .tb.tb-compact{
+  justify-content:center!important;
+  align-items:stretch!important;
+  padding:2px 6px!important;
+  gap:0!important;
+}
+body[data-app-mode] #main .tw .dg > .tb.tb-compact b{
+  display:block!important;
+  width:100%!important;
+  min-height:0!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+body[data-app-mode] #main .tw .dg > .tb.tb-compact small{
+  display:none!important;
+}
+</style>
 <style id="ravand-planner-task-detail-v1">
 .tb[data-plan-task]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.tb[data-plan-task].plan-dragging{z-index:20!important;box-shadow:0 12px 30px #0007;transition:none!important;cursor:grabbing}.dg.plan-drop-active{outline:2px dashed var(--ac);outline-offset:-3px;border-radius:10px}
 .plan-task-detail{display:flex;flex-direction:column;gap:15px;min-width:0}
