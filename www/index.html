@@ -679,9 +679,10 @@ aside{padding-top:12px!important}
  .hbw .search-wrap,.hbw .search-toggle,.hbw .global-bell,.hbw .global-profile{flex-basis:36px;width:36px;min-width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){.hbw,.hbw *{transition:none!important}}
-/* Modal stack stays below the persistent bar only when dimming; dialog itself is fully clear and reachable. */
-.ov{z-index:120!important;align-items:start!important;overflow-y:auto!important;box-sizing:border-box!important;padding:calc(80px + env(safe-area-inset-top,0px)) 16px 16px!important}
-.md{max-height:calc(100dvh - 112px - env(safe-area-inset-top,0px))!important;max-height:calc(100vh - 112px - env(safe-area-inset-top,0px))!important;overflow-y:auto!important;overscroll-behavior:contain}
+/* Modal is offset below the app bar; bar remains clickable to toggle open panels. */
+.hbw{z-index:130!important}
+.ov{z-index:120!important;align-items:start!important;overflow-y:auto!important;box-sizing:border-box!important;padding:calc(96px + env(safe-area-inset-top,0px)) 16px 16px!important}
+.md{max-height:calc(100vh - 128px - env(safe-area-inset-top,0px))!important;max-height:calc(100dvh - 128px - env(safe-area-inset-top,0px))!important;overflow-y:auto!important;overscroll-behavior:contain}
 .hbw .search-toggle{border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center!important}
 .hbw .search-toggle:hover,.hbw .search-wrap.open .search-toggle{border:0!important;background:color-mix(in srgb,var(--ac) 12%,transparent)!important;color:var(--ac)!important}
 .hbw .search-toggle svg{width:22px!important;height:22px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
@@ -689,8 +690,8 @@ aside{padding-top:12px!important}
 .hbw .search-wrap .search input{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-inline:14px!important;direction:rtl!important;text-overflow:ellipsis!important}
 .hbw .search-wrap.open{min-width:0!important}
 @media(max-width:760px){
- .ov{padding:calc(80px + env(safe-area-inset-top,0px)) 12px 12px!important}
- .md{max-height:calc(100dvh - 104px - env(safe-area-inset-top,0px))!important;max-height:calc(100vh - 104px - env(safe-area-inset-top,0px))!important}
+ .ov{padding:calc(96px + env(safe-area-inset-top,0px)) 12px 12px!important}
+ .md{max-height:calc(100vh - 128px - env(safe-area-inset-top,0px))!important;max-height:calc(100dvh - 128px - env(safe-area-inset-top,0px))!important}
  .hbw .search-wrap.open .search{inset-inline-end:38px!important;width:calc(100% - 38px)!important}
  .hbw .search-wrap .search input{padding-inline:10px!important;font-size:12px!important}
 }
