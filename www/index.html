@@ -17,7 +17,17 @@
   if(boot==='1'){
    if(attempt){
     if(version)localStorage.setItem('ravand-ota-bad',version);
-    clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-active','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html']);
+    var previous=localStorage.getItem('ravand-ota-prev-html')||'';
+    var pv=(previous.match(/name="ravand-version"\\s+content="(\\d+)"/)||[])[1]||'';
+    if(previous.length>5000&&previous.indexOf('</html>')!==-1&&pv&&
+       /<body\\b[^>]*\\bdata-app-mode\\s*=\\s*["']android["']/i.test(previous)){
+      localStorage.setItem('ravand-ota-html',previous);
+      localStorage.setItem('ravand-ota-v',pv);
+      localStorage.setItem('ravand-ota-active','1');
+    }else{
+      clear(['ravand-ota-active','ravand-ota-html','ravand-ota-v']);
+    }
+    clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-prev-html']);
     return;
    }
    if(!valid){clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-active','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html']);return}
