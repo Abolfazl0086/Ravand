@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="ravand-version" content="57">
-<meta name="ravand-version-name" content="4.14">
+<meta name="ravand-version-name" content="4.15">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -548,12 +548,27 @@ aside{padding-top:12px!important}
  .hbw .search-wrap,.hbw .search-toggle,.hbw .global-bell,.hbw .global-profile{flex-basis:36px;width:36px;min-width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){.hbw,.hbw *{transition:none!important}}
+/* Modal stack stays below the persistent bar only when dimming; dialog itself is fully clear and reachable. */
+.ov{z-index:120!important;align-items:start!important;overflow-y:auto!important;box-sizing:border-box!important;padding:calc(80px + env(safe-area-inset-top,0px)) 16px 16px!important}
+.md{max-height:calc(100dvh - 112px - env(safe-area-inset-top,0px))!important;max-height:calc(100vh - 112px - env(safe-area-inset-top,0px))!important;overflow-y:auto!important;overscroll-behavior:contain}
+.hbw .search-toggle{border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center!important}
+.hbw .search-toggle:hover,.hbw .search-wrap.open .search-toggle{border:0!important;background:color-mix(in srgb,var(--ac) 12%,transparent)!important;color:var(--ac)!important}
+.hbw .search-toggle svg{width:22px!important;height:22px!important;display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.hbw .search-wrap.open .search{inset-inline-end:42px!important;width:calc(100% - 42px)!important;box-sizing:border-box!important;overflow:hidden!important}
+.hbw .search-wrap .search input{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-inline:14px!important;direction:rtl!important;text-overflow:ellipsis!important}
+.hbw .search-wrap.open{min-width:0!important}
+@media(max-width:760px){
+ .ov{padding:calc(80px + env(safe-area-inset-top,0px)) 12px 12px!important}
+ .md{max-height:calc(100dvh - 104px - env(safe-area-inset-top,0px))!important;max-height:calc(100vh - 104px - env(safe-area-inset-top,0px))!important}
+ .hbw .search-wrap.open .search{inset-inline-end:38px!important;width:calc(100% - 38px)!important}
+ .hbw .search-wrap .search input{padding-inline:10px!important;font-size:12px!important}
+}
 </style>
 </head>
 <body data-app-mode="web">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
 <aside id="side" class="open"></aside>
-<header class="hbw" role="banner"><button class="hb on" id="hb" type="button" aria-label="باز و بسته کردن منو" title="منو"><i></i><i></i><i></i></button><span class="hbn">Ravand</span><span class="global-toolbar-spacer" aria-hidden="true"></span><div class="search-wrap global-search-wrap"><button class="search-toggle" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو" onclick="toggleSearch(event)"><svg class="search-morph" viewBox="0 0 24 24" aria-hidden="true"><circle class="lens" cx="10.5" cy="10.5" r="6.5"></circle><path class="handle" d="m15.5 15.5 5 5"></path></svg></button><label class="search"><input id="gs" type="search" autocomplete="off" placeholder="جستجو در Ravand..." aria-label="جستجو در کارها، پروژه‌ها و یادداشت‌ها"></label></div><button class="bell global-bell" type="button" data-notify aria-label="اعلان‌ها" title="اعلان‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></button><button class="av global-profile" type="button" data-go="profile" aria-label="پروفایل" title="پروفایل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></button></header>
+<header class="hbw" role="banner"><button class="hb on" id="hb" type="button" aria-label="باز و بسته کردن منو" title="منو"><i></i><i></i><i></i></button><span class="hbn">Ravand</span><span class="global-toolbar-spacer" aria-hidden="true"></span><div class="search-wrap global-search-wrap"><button class="search-toggle" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو" onclick="toggleSearch(event)"><svg class="search-morph" viewBox="0 0 24 24" aria-hidden="true"><circle class="lens" cx="10.5" cy="10.5" r="6.5"></circle><path class="handle" d="m15.5 15.5 5 5"></path></svg></button><label class="search"><input id="gs" type="search" autocomplete="off" placeholder="جستجو در Ravand..." aria-label="جستجو در کارها، پروژه‌ها و یادداشت‌ها"></label></div><button class="bell global-bell" type="button" data-notify aria-label="اعلان‌ها" title="اعلان‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></button><button class="av global-profile" type="button" data-profile-toggle="1" aria-label="پروفایل" title="پروفایل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></button></header>
 <main id="main"></main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div class="toast" id="toast"></div>
@@ -702,7 +717,7 @@ function blank(){return `${topbar("جستجو...")}<div class="empty">${I("leaf"
 function render(){const th=S.theme;document.documentElement.dataset.theme=th=="auto"?"":th;document.body.classList.toggle("scl",!S.sb);$("#side").innerHTML=side();$("#side").className=S.sb?"open":"cl";$("#hb").classList.toggle("on",!!S.sb);$("#main").innerHTML=S.view=="home"?home():S.view=="today"?today():S.view=="projects"?projects():S.view=="proj"?pdet():S.view=="imp"?listPg("imp"):S.view=="done"?listPg("done"):S.view=="calendar"?calPg():S.view=="notes"?notesPg():S.view=="profile"?profPg():S.view=="late"?listPg("late"):S.view=="plan"?planPg():S.view=="note"?notePg():blank();bind();save()}
 function toggleSearch(e){const w=e.currentTarget.closest(".search-wrap");if(!w)return;const button=e.currentTarget;const open=w.classList.toggle("open");button.setAttribute("aria-expanded",String(open));button.setAttribute("aria-label",open?"بستن جستجو":"جستجو");button.innerHTML=I(open?"x":"search");if(open){const input=w.querySelector("#gs");setTimeout(()=>input&&input.focus(),180)}else{w.querySelector(".sr")?.remove();const input=w.querySelector("#gs");if(input)input.value=""}}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
-function modal(h){$("#md").innerHTML=h;$("#ov").classList.add("on");$("#x")&&($("#x").onclick=close)}
+function modal(h){$("#md").innerHTML=h;delete $("#md").dataset.modalKind;$("#ov").classList.add("on");$("#x")&&($("#x").onclick=close)}
 const close=()=>$("#ov").classList.remove("on");
 function newTask(){modal(`<h2>کار جدید<button id="x">${I("x")}</button></h2><input id="mt" placeholder="عنوان کار...">
 <div class="f2"><label class="fl">${I("cal")}<select id="md_d"><option value="0">امروز</option><option value="1">فردا</option><option value="2">پس‌فردا</option><option value="">بدون تاریخ</option></select></label><label class="fl">${I("flag")}<select id="md_p"><option value="mid">اولویت: متوسط</option><option value="high">بالا</option><option value="low">پایین</option></select></label>
@@ -1212,7 +1227,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
   function tagsPage(){return '<div class="top"><span class="sp"></span><button class="bell" data-notify>'+I('bell')+'</button></div>'+pageHead('tag','برچسب‌ها','این بخش برای مدیریت برچسب‌ها در نسخه‌های بعدی حفظ شده است.')+'<div class="sec empty">ساختار این بخش حفظ شده و در مرحلهٔ بعدی تکمیل می‌شود.</div>';}
   function notifications(){
     const overdue=S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0),today=tasksForDay(0).filter(t=>!t.done);
-    modal('<h2>اعلان‌ها<button id="x">'+I('x')+'</button></h2><h3>عقب‌افتاده</h3>'+listTasks(overdue)+'<h3>امروز</h3>'+listTasks(today));
+    modal('<h2>اعلان‌ها<button id="x">'+I('x')+'</button></h2><h3>عقب‌افتاده</h3>'+listTasks(overdue)+'<h3>امروز</h3>'+listTasks(today));q('#md').dataset.modalKind='notifications';
   }
 
   window.home=homePage;
@@ -1464,7 +1479,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     }
     if(b.dataset.mdone){const p=project(S.pid),m=(p.milestones||[]).find(x=>idEq(x.id,b.dataset.mdone));if(m)m.done=!m.done;render();return}
     if(b.dataset.mdelete){const p=project(S.pid);p.milestones=(p.milestones||[]).filter(x=>!idEq(x.id,b.dataset.mdelete));render();return}
-    if(b.dataset.notify||(b.classList&&b.classList.contains('bell'))){notifications();return}
+    if(b.dataset.profileToggle){e.preventDefault();S.view=S.view==='profile'?'home':'profile';location.hash=S.view;render();return}\n    if(b.dataset.notify||(b.classList&&b.classList.contains('bell'))){const ov=q('#ov'),md=q('#md');if(ov&&ov.classList.contains('on')&&md&&md.dataset.modalKind==='notifications'){close();return}notifications();return}
     if(b.dataset.themeToggle){S.theme=S.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save();render();return}
     if(b.id==='backup'){await exportBackup();return}
     if(b.id==='restoreBtn'){q('#restoreFile').click();return}
