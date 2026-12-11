@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 echo ========================================
 echo Ravand Android - first time setup
-echo Source: Ravand 4.13 / OTA 56
+echo Source: Ravand 4.14 / OTA 57
 echo ========================================
 where node >nul 2>nul || (echo ERROR: Node.js LTS is required. Install it from https://nodejs.org/ & pause & exit /b 1)
 where npm >nul 2>nul || (echo ERROR: npm was not found. Reinstall Node.js LTS. & pause & exit /b 1)
