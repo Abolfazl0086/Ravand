@@ -170,24 +170,7 @@ body.scl .top{padding-inline-start:200px}
 .settings-grid .btn,.settings-grid .sel{min-height:42px}
 @media(max-width:760px){.settings-grid{grid-template-columns:1fr}.settings-grid .sec{padding:14px}}
 </style>
-<script>
-(function(){
-  try{
-    if(localStorage.getItem('ravand-ota-boot')!=='1')return;
-    var previous=localStorage.getItem('ravand-ota-prev-html')||'';
-    var failed=localStorage.getItem('ravand-ota-v')||'';
-    if(previous.indexOf('</html>')!==-1){
-      if(failed)localStorage.setItem('ravand-ota-bad',failed);
-      localStorage.removeItem('ravand-ota-boot');
-      localStorage.removeItem('ravand-ota-html');
-      localStorage.removeItem('ravand-ota-v');
-      localStorage.removeItem('ravand-ota-prev-html');
-      document.open();document.write(previous);document.close();
-    }
-    /* Without a legacy snapshot, leave the boot marker for the local shell to handle. */
-  }catch(e){}
-})();
-</script>
+<!-- OTA trial/rollback is owned by the bundled Capacitor shell. -->
 <style>
 /* Search and sidebar responsive polish */
 :root{scrollbar-color:color-mix(in srgb,var(--ac) 55%,var(--bd)) transparent;scrollbar-width:thin}
@@ -1577,7 +1560,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
   const oldTheme=localStorage.getItem('karha-theme');
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
-  try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
+  try{localStorage.removeItem('ravand-ota-boot');localStorage.removeItem('ravand-ota-attempt')}catch(e){}
 })();
 </script>
 <script>
@@ -1593,11 +1576,13 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     var label=document.createElement('span');label.textContent='نسخهٔ '+candidateVersion+' از Ravand آماده است';label.style.flex='1';
     var apply=document.createElement('button');apply.className='btn';apply.textContent='اعمال';apply.onclick=function(){
       if(!valid(candidateHtml))return;
-       var oldHtml=localStorage.getItem('ravand-ota-html'),oldVersion=localStorage.getItem('ravand-ota-v');
+       var oldHtml=localStorage.getItem('ravand-ota-html'),oldVersion=localStorage.getItem('ravand-ota-v'),oldShell=document.documentElement.outerHTML;
        try{
-         localStorage.removeItem('ravand-ota-prev-html');
+         localStorage.setItem('ravand-ota-prev-html',oldShell);
          localStorage.setItem('ravand-ota-html',candidateHtml);
          localStorage.setItem('ravand-ota-v',String(candidateVersion));
+         localStorage.setItem('ravand-ota-boot','1');
+         localStorage.removeItem('ravand-ota-attempt');
        }catch(e){
          try{
            if(oldHtml===null)localStorage.removeItem('ravand-ota-html');else localStorage.setItem('ravand-ota-html',oldHtml);
