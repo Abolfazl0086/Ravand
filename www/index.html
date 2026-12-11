@@ -1220,8 +1220,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
       '<div class="ban"><div class="bt"><span class="bico">'+I('folder')+'</span><div><h1>'+esc(p.n)+'</h1><p>'+esc(p.d||'')+'</p><span class="chip">'+esc(projectStatus(p))+'</span><p class="meta">'+(p.start?('شروع: '+esc(p.start)+' • '):'')+(p.due?('پایان: '+esc(p.due)):'')+'</p></div></div><div class="bt"><button class="btn" data-pedit="'+esc(p.id)+'">'+I('edit')+'ویرایش</button><button class="sel" data-star title="علاقه‌مندی">'+I('star','color:var(--or);fill:'+(p.star?'var(--or)':'none'))+'</button><button class="sel" data-parchive="'+esc(p.id)+'">'+(p.archived?'بازگردانی':'بایگانی')+'</button></div></div>'+
       '<div class="stats">'+stat('#2de2b4','list',allProjectTasks.length,'کل کارها')+stat('#35d46b','ok',done,'انجام‌شده')+stat('#3b9bff','chart',progress+'٪','پیشرفت')+stat('#f5b23c','folder',p.categories.length,'دسته‌بندی‌ها')+'</div>'+
       '<div class="toolbar"><h2>دسته‌بندی‌های پروژه</h2><span class="sp"></span><div class="seg"><button data-ptfilter="all" class="'+(taskFilter==='all'?'on':'')+'">همه</button><button data-ptfilter="open" class="'+(taskFilter==='open'?'on':'')+'">باز</button><button data-ptfilter="done" class="'+(taskFilter==='done'?'on':'')+'">انجام‌شده</button></div><button class="btn" data-cat-add>'+I('plus')+'دسته‌بندی جدید</button><button class="btn" data-new>'+I('plus')+'کار جدید</button></div>'+
-      '<div class="kb">'+board+'</div>'+
-      ''<div class="kb">'+board+'</div>';
+      '<div class="kb">'+board+'</div>';
   }
   function taskListPage(kind){
     const c=taskCounts(),list=kind==='imp'?S.tasks.filter(t=>t.pr==='high'&&!t.done):kind==='done'?S.tasks.filter(t=>t.done):S.tasks.filter(t=>!t.done&&(!t.rep||t.rep==='none')&&t.day!=null&&t.day<0);
