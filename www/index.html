@@ -1490,7 +1490,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     persistLegacy();
   };
   const originalBind=window.bind;
-  window.bind=function(){originalBind();};
+  window.bind=function(){originalBind();document.querySelectorAll("[data-np]").forEach(b=>b.onclick=()=>window.newProj());};
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button, .tb[data-plan-task]');if(!b)return;
     if(b.dataset.planTask){e.preventDefault();window.showPlannerTaskDetails(b.dataset.planTask,b.dataset.planDay,b.dataset.planDone,b.dataset.planOccurrence);return}
