@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="57">
-<meta name="ravand-version-name" content="4.14">
+<meta name="ravand-version" content="58">
+<meta name="ravand-version-name" content="4.15">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -575,11 +575,59 @@ body[data-app-mode] #main .tw .dg > .tb.tb-compact small{
 .plan-task-detail-actions>*{flex:1;min-width:130px}
 @media(max-width:520px){.plan-task-detail-grid{grid-template-columns:1fr}.plan-task-detail-actions{position:sticky;bottom:-4px;padding:8px 0 2px;background:var(--card)}}
 </style>
+<style id="ravand-unified-appbar-v1">
+/* Ravand unified persistent app bar */
+body{padding-top:64px!important}
+.hbw{position:fixed!important;inset:0 0 auto 0!important;top:0!important;width:100%!important;max-width:none!important;height:64px!important;min-height:64px!important;padding:8px 16px!important;z-index:100!important;display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;gap:12px!important;overflow:visible!important;background:color-mix(in srgb,var(--side) 88%,transparent)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important;border-bottom:1px solid color-mix(in srgb,var(--bd) 78%,transparent)!important;box-sizing:border-box!important}
+body.scl .hbw{background:color-mix(in srgb,var(--side) 88%,transparent)!important;border-bottom-color:color-mix(in srgb,var(--bd) 78%,transparent)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important}
+.hbw .hb{flex:0 0 42px;width:42px;height:42px}
+.hbw .hbn{flex:0 0 auto;margin:0!important;font-size:21px;line-height:1;white-space:nowrap}
+.global-toolbar-spacer{flex:1 1 auto;min-width:4px}
+.hbw .search-wrap{position:relative;flex:0 0 42px;width:42px;min-width:42px;height:42px;direction:rtl;overflow:visible;transition:width .28s ease,flex-basis .28s ease}
+.hbw .search-toggle{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid var(--bd);border-radius:13px;background:var(--card);color:var(--mu)}
+.hbw .search-toggle svg{width:21px;height:21px;display:block}
+.hbw .search-wrap .search{position:absolute;inset-inline-end:42px;top:0;width:0;height:42px;min-width:0;max-width:none;overflow:hidden;opacity:0;pointer-events:none;display:flex;align-items:center;padding:0;border:1px solid transparent;border-radius:22px;background:var(--card);box-sizing:border-box;transition:width .28s ease,opacity .18s ease,padding .28s ease}
+.hbw .search-wrap .search input{width:100%;min-width:0;height:100%;padding:0 12px;border:0;background:transparent;font-size:13px;box-sizing:border-box}
+.hbw .search-wrap.open{flex:0 1 min(300px,calc(100vw - 280px));width:min(300px,calc(100vw - 280px));min-width:42px}
+.hbw .search-wrap.open .search{width:calc(100% - 42px);opacity:1;pointer-events:auto;padding:0 7px;border-color:var(--bd)}
+.hbw .global-bell{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;padding:0;border:1px solid var(--bd);border-radius:13px;background:var(--card);color:var(--mu)}
+.hbw .global-bell svg{width:21px;height:21px}
+.hbw .global-profile{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:50%;background:var(--ac);color:#05241d;padding:0}
+.hbw .global-profile svg{width:22px;height:22px;stroke:currentColor}
+#main>.top{display:none!important}
+main{padding-top:12px!important;min-height:0}
+aside{padding-top:12px!important}
+@media(max-width:760px){
+ body{padding-top:64px!important}
+ .hbw{height:64px!important;min-height:64px!important;padding:8px 10px!important;gap:8px!important;width:100%!important;max-width:none!important}
+ .hbw .hb{flex-basis:40px;width:40px;height:40px}
+ .hbw .hbn{font-size:19px}
+ .global-toolbar-spacer{min-width:0}
+ .hbw .search-wrap,.hbw .search-toggle{flex-basis:38px;width:38px;min-width:38px;height:38px}
+ .hbw .search-wrap.open{flex:0 1 min(230px,calc(100vw - 250px));width:min(230px,calc(100vw - 250px));min-width:38px}
+ .hbw .search-wrap .search{inset-inline-end:38px;height:38px}
+ .hbw .search-wrap.open .search{width:calc(100% - 38px)}
+ .hbw .global-bell,.hbw .global-profile{flex-basis:38px;width:38px;height:38px}
+ aside{top:64px!important;bottom:0!important;height:auto!important;padding:14px 14px 20px!important;inset-inline-start:0!important;inset-inline-end:0!important}
+ body[data-app-mode="android"]{padding-block-start:calc(var(--ravand-safe-top,24px) + 64px)!important}
+ body[data-app-mode="android"] .hbw{top:var(--ravand-safe-top,24px)!important;height:64px!important;width:100%!important;max-width:none!important}
+ body[data-app-mode="android"] aside{top:calc(var(--ravand-safe-top,24px) + 64px)!important;height:calc(100dvh - var(--ravand-safe-top,24px) - 64px)!important;padding-top:14px!important}
+ body[data-app-mode="android"] .hbw .search .search{display:none!important}
+ body[data-app-mode="android"] .hbw .search-wrap .search{display:none!important}
+}
+@media(max-width:360px){
+ .hbw{gap:6px!important;padding-inline:8px!important}
+ .hbw .hbn{font-size:17px}
+ .hbw .hb{flex-basis:36px;width:36px;height:36px}
+ .hbw .search-wrap,.hbw .search-toggle,.hbw .global-bell,.hbw .global-profile{flex-basis:36px;width:36px;min-width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){.hbw,.hbw *{transition:none!important}}
+</style>
 </head>
 <body data-app-mode="android">
 <div class="bgw"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="78%" cy="0%" r="60%"><stop offset="0" stop-color="#18D9B3" stop-opacity=".26"/><stop offset="1" stop-color="#18D9B3" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="8%" cy="100%" r="55%"><stop offset="0" stop-color="#087F68" stop-opacity=".45"/><stop offset="1" stop-color="#087F68" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" x2="1"><stop offset="0" stop-color="#087F68" stop-opacity="0"/><stop offset=".5" stop-color="#18D9B3" stop-opacity=".2"/><stop offset="1" stop-color="#087F68" stop-opacity=".04"/></linearGradient><filter id="nz"><feTurbulence baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0"/></filter></defs><rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><g class="wv"><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190V-50H-100z" fill="url(#w1)"/><path d="M-100 230C300 60 620 380 1020 210S1520 50 1750 190" fill="none" stroke="#31E6C0" stroke-opacity=".22" stroke-width="1.5"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670V950H-100z" fill="url(#w1)"/><path d="M-100 720C300 560 720 880 1100 650S1600 560 1750 670" fill="none" stroke="#31E6C0" stroke-opacity=".16" stroke-width="1.5"/></g><rect width="1600" height="900" filter="url(#nz)" opacity=".035"/></svg></div>
 <aside id="side" class="open"></aside>
-<div class="hbw"><button class="hb on" id="hb" aria-label="منو"><i></i><i></i><i></i></button><span class="hbn">Ravand</span></div>
+<header class="hbw" role="banner"><button class="hb on" id="hb" type="button" aria-label="باز و بسته کردن منو" title="منو"><i></i><i></i><i></i></button><span class="hbn">Ravand</span><span class="global-toolbar-spacer" aria-hidden="true"></span><div class="search-wrap global-search-wrap"><button class="search-toggle" type="button" aria-label="جستجو" aria-expanded="false" title="جستجو" onclick="toggleSearch(event)"><svg class="search-morph" viewBox="0 0 24 24" aria-hidden="true"><circle class="lens" cx="10.5" cy="10.5" r="6.5"></circle><path class="handle" d="m15.5 15.5 5 5"></path></svg></button><label class="search"><input id="gs" type="search" autocomplete="off" placeholder="جستجو در Ravand..." aria-label="جستجو در کارها، پروژه‌ها و یادداشت‌ها"></label></div><button class="bell global-bell" type="button" data-notify aria-label="اعلان‌ها" title="اعلان‌ها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></button><button class="av global-profile" type="button" data-go="profile" aria-label="پروفایل" title="پروفایل"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></button></header>
 <main id="main"></main>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div class="toast" id="toast"></div>
