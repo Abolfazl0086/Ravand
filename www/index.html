@@ -24,6 +24,7 @@
       localStorage.setItem('ravand-ota-html',previous);
       localStorage.setItem('ravand-ota-v',pv);
       localStorage.setItem('ravand-ota-active','1');
+      clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-prev-html']);
       document.open();document.write(previous);document.close();return;
     }else{
       clear(['ravand-ota-active','ravand-ota-html','ravand-ota-v']);
