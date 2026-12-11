@@ -1096,7 +1096,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     });
     S.projects=Array.from(rootsMap.values()).map(p=>({...p,par:'',categories:(p.categories||[]).map(c=>({...c,id:String(c.id||('cat-'+Date.now())),n:c.n||c.name||'دسته‌بندی',c:c.c||'#3b9bff'}))}));
     S.projects.forEach(p=>{
-      if(!p.categories.length)p.categories=[{id:'cat-design',n:'طراحی رابط',c:'#f5b23c'},{id:'cat-dev',n:'توسعه',c:'#3b9bff'},{id:'cat-test',n:'آزمایش',c:'#35d46b'},{id:'cat-release',n:'انتشار',c:'#9b7bff'}];
+      p.categories=p.categories.filter(c=>!['cat-design','cat-dev','cat-test','cat-release'].includes(String(c.id)));
       const valid=new Set(p.categories.map(c=>String(c.id)));
       S.tasks.forEach(t=>{if(String(t.p)===String(p.id)&&t.cat&&!valid.has(String(t.cat)))t.cat=''});
     });
