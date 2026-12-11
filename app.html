@@ -1585,6 +1585,9 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
          localStorage.removeItem('ravand-ota-attempt');
        }catch(e){
          try{
+           localStorage.removeItem('ravand-ota-boot');
+           localStorage.removeItem('ravand-ota-attempt');
+           localStorage.removeItem('ravand-ota-prev-html');
            if(oldHtml===null)localStorage.removeItem('ravand-ota-html');else localStorage.setItem('ravand-ota-html',oldHtml);
            if(oldVersion===null)localStorage.removeItem('ravand-ota-v');else localStorage.setItem('ravand-ota-v',oldVersion);
          }catch(restoreError){}
