@@ -667,7 +667,7 @@ function bind(){
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.view=b.dataset.go;location.hash=S.view;if(innerWidth<760)S.sb=0;render()});
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=S.tasks.find(x=>x.id==b.dataset.t);if(t.rep&&t.rep!="none"){const o=S.view=="today"?S.day:S.view=="calendar"?S.cd:0,k=b.dataset.occurrence!==""&&b.dataset.occurrence!=null?Number(b.dataset.occurrence):S.d0+o;t.dm=t.dm||{};t.dm[k]?delete t.dm[k]:t.dm[k]=1;render();return}t.done=t.done?0:1;if(!t.st&&t.tm&&t.done)t.tm="تمام شد";render()});
 document.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>tform(null,S.view=="today"?S.day:0,S.view=="imp"?"high":"mid"));
-document.querySelectorAll("[data-np]").forEach(b=>b.onclick=newProj);
+document.querySelectorAll("[data-np]").forEach(b=>b.onclick=()=>window.newProj());
 document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day+=+b.dataset.d;render()});
 document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.grid=+b.dataset.g;render()});
 $("#th").onclick=()=>{S.theme=S.theme=="light"?"dark":"light";render()};
