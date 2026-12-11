@@ -5,26 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="ravand-version" content="56">
 <script>
-/* Capacitor OTA trial loader: consume staged HTML from the bundled local shell. */
+/* Capacitor OTA loader: trial staged payloads, then persistently launch accepted payload. */
 (function(){
  try{
-  if(localStorage.getItem('ravand-ota-boot')!=='1')return;
-  var attempted=localStorage.getItem('ravand-ota-attempt')==='1';
+  var boot=localStorage.getItem('ravand-ota-boot'),attempt=localStorage.getItem('ravand-ota-attempt')==='1';
   var candidate=localStorage.getItem('ravand-ota-html')||'',version=localStorage.getItem('ravand-ota-v')||'';
   var valid=candidate.length>5000&&candidate.indexOf('</html>')!==-1&&
     /name="ravand-version"\s+content="(\d+)"/.test(candidate)&&
     /<body\b[^>]*\bdata-app-mode\s*=\s*["']android["']/i.test(candidate);
-  if(attempted){
-   if(version)localStorage.setItem('ravand-ota-bad',version);
-   ['ravand-ota-boot','ravand-ota-attempt','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html'].forEach(function(k){localStorage.removeItem(k)});
-   return;
+  function clear(keys){keys.forEach(function(k){localStorage.removeItem(k)})}
+  if(boot==='1'){
+   if(attempt){
+    if(version)localStorage.setItem('ravand-ota-bad',version);
+    clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-active','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html']);
+    return;
+   }
+   if(!valid){clear(['ravand-ota-boot','ravand-ota-attempt','ravand-ota-active','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html']);return}
+   localStorage.setItem('ravand-ota-attempt','1');
+   document.open();document.write(candidate);document.close();return;
   }
-  if(!valid){
-   ['ravand-ota-boot','ravand-ota-attempt','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html'].forEach(function(k){localStorage.removeItem(k)});
-   return;
+  if(localStorage.getItem('ravand-ota-active')==='1'&&valid){
+   document.open();document.write(candidate);document.close();
+  }else if(localStorage.getItem('ravand-ota-active')==='1'){
+   clear(['ravand-ota-active','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html']);
   }
-  localStorage.setItem('ravand-ota-attempt','1');
-  document.open();document.write(candidate);document.close();
  }catch(e){}
 })();
 </script>
