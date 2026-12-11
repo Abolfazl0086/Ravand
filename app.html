@@ -1560,7 +1560,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
   const oldTheme=localStorage.getItem('karha-theme');
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
-  try{localStorage.removeItem('ravand-ota-boot');localStorage.removeItem('ravand-ota-attempt')}catch(e){}
+  try{localStorage.setItem('ravand-ota-active','1');localStorage.removeItem('ravand-ota-boot');localStorage.removeItem('ravand-ota-attempt')}catch(e){}
 })();
 </script>
 <script>
