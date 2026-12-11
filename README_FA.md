@@ -37,3 +37,21 @@ npx cap sync android
 ## امنیت انتشار
 
 فایل keystore و رمز آن را داخل مخزن یا ZIP قرار نده. برای انتشار نهایی باید کلید امضای release به‌صورت امن و خارج از مخزن مدیریت شود. APK ساخته‌شده از Android Studio در حالت debug برای انتشار عمومی مناسب نیست.
+
+
+## مشخصات فنی Native بررسی‌شده
+
+پروفایل Native بررسی‌شده در بسته Android ارسالی:
+
+- Capacitor: 9
+- Android Gradle Plugin: 9.4.1
+- Gradle Wrapper: 9.8.2 (حداقل موردنیاز AGP 9.4، نسخه 9.6.0 است؛ Wrapper فعلی از آن بالاتر است)
+- Java source/target: 21؛ در Android Studio، Gradle JDK نسخه 21 انتخاب شود.
+- minSdk: 26
+- compileSdk / targetSdk: 37
+- namespace / applicationId: `com.ravand.app`
+- Android Studio موردنیاز Capacitor 9: نسخه 2026.1.4 یا جدیدتر
+
+این مقادیر بر اساس فایل‌های Gradle واقعی بررسی شده‌اند؛ نسخه‌ها در این مرحله تغییر داده نشده‌اند. برای Sync، اجرای `npx cap sync android` فایل‌های Capacitor تولیدی را دوباره ایجاد می‌کند.
+
+**قبل از انتشار:** `versionCode=1` و `versionName=1.0` فعلی متعلق به scaffold تازه است؛ سازگاری آن با APK قبلی و مسیر ارتقای نصب‌شده باید تعیین شود. همچنین `android:allowBackup=true` در Manifest موجود است؛ با توجه به داده‌های شخصی برنامه، سیاست Backup باید پیش از انتشار مشخص شود. این دو مورد عمداً بدون تصمیم مالک تغییر داده نشده‌اند.
