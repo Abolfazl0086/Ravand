@@ -4,6 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="ravand-version" content="56">
+<script>
+/* Capacitor OTA trial loader: consume staged HTML from the bundled local shell. */
+(function(){
+ try{
+  if(localStorage.getItem('ravand-ota-boot')!=='1')return;
+  var attempted=localStorage.getItem('ravand-ota-attempt')==='1';
+  var candidate=localStorage.getItem('ravand-ota-html')||'',version=localStorage.getItem('ravand-ota-v')||'';
+  var valid=candidate.length>5000&&candidate.indexOf('</html>')!==-1&&
+    /name="ravand-version"\s+content="(\d+)"/.test(candidate)&&
+    /<body\b[^>]*\bdata-app-mode\s*=\s*["']android["']/i.test(candidate);
+  if(attempted){
+   if(version)localStorage.setItem('ravand-ota-bad',version);
+   ['ravand-ota-boot','ravand-ota-attempt','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html'].forEach(function(k){localStorage.removeItem(k)});
+   return;
+  }
+  if(!valid){
+   ['ravand-ota-boot','ravand-ota-attempt','ravand-ota-html','ravand-ota-v','ravand-ota-prev-html'].forEach(function(k){localStorage.removeItem(k)});
+   return;
+  }
+  localStorage.setItem('ravand-ota-attempt','1');
+  document.open();document.write(candidate);document.close();
+ }catch(e){}
+})();
+</script>
 <meta name="ravand-version-name" content="4.13">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
@@ -1577,7 +1601,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
   const oldTheme=localStorage.getItem('karha-theme');
   if(oldTheme==='light'||oldTheme==='dark'){S.theme=oldTheme;document.documentElement.dataset.theme=oldTheme}
   window.render();
-  try{localStorage.removeItem('ravand-ota-boot')}catch(e){}
+  try{localStorage.removeItem('ravand-ota-boot');localStorage.removeItem('ravand-ota-attempt')}catch(e){}
 })();
 </script>
 <script>
@@ -1593,11 +1617,13 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     var label=document.createElement('span');label.textContent='نسخهٔ '+candidateVersion+' از Ravand آماده است';label.style.flex='1';
     var apply=document.createElement('button');apply.className='btn';apply.textContent='اعمال';apply.onclick=function(){
       if(!valid(candidateHtml))return;
-       var oldHtml=localStorage.getItem('ravand-ota-html'),oldVersion=localStorage.getItem('ravand-ota-v');
+       var oldHtml=localStorage.getItem('ravand-ota-html'),oldVersion=localStorage.getItem('ravand-ota-v'),oldShell=document.documentElement.outerHTML;
        try{
-         localStorage.removeItem('ravand-ota-prev-html');
+         localStorage.setItem('ravand-ota-prev-html',oldShell);
          localStorage.setItem('ravand-ota-html',candidateHtml);
          localStorage.setItem('ravand-ota-v',String(candidateVersion));
+         localStorage.setItem('ravand-ota-boot','1');
+         localStorage.removeItem('ravand-ota-attempt');
        }catch(e){
          try{
            if(oldHtml===null)localStorage.removeItem('ravand-ota-html');else localStorage.setItem('ravand-ota-html',oldHtml);
