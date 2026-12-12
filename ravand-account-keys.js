@@ -1,0 +1,54 @@
+/* Ravand account DEK lifecycle coordinator v1.
+ * Explicitly gated; does not auto-enable sync or trust devices.
+ */
+(function(root){
+ 'use strict';
+ const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+ const unb64=s=>{if(typeof s!=='string'||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s))throw Error('invalid_base64');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+ const assert=(v,c)=>{if(!v)throw Error(c);};
+ function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('ravand-e2ee-v1',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('deks'))r.result.createObjectStore('deks');if(!r.result.objectStoreNames.contains('local-wraps'))r.result.createObjectStore('local-wraps');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+ async function saveSelfWrap(accountId,epoch,deviceId,envelope){const d=await db(),k=accountId+':'+epoch+':'+deviceId;return new Promise((res,rej)=>{const t=d.transaction('local-wraps','readwrite');t.objectStore('local-wraps').put({accountId,epoch,deviceId,envelope},k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+ async function getSelfWrap(accountId,epoch,deviceId){const d=await db(),k=accountId+':'+epoch+':'+deviceId;return new Promise((res,rej)=>{const t=d.transaction('local-wraps','readonly'),q=t.objectStore('local-wraps').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error);});}
+ function requireModules(){assert(root.RavandE2EEv1&&root.RavandSync&&root.RavandDevice,'e2ee_modules_unavailable');}
+ async function localDevice(accountId,deviceId){const all=await root.RavandDevice.all();const d=all.find(x=>x.deviceId===deviceId&&x.userId===accountId);assert(d&&d.agreementPrivate&&d.agreementPublic,'local_device_key_not_found');return d;}
+ async function bootstrapFirstDevice(session,deviceId,explicitFirstDeviceConfirmation){
+  requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
+  assert(explicitFirstDeviceConfirmation===true,'first_device_confirmation_required');
+  const accountId=session.user.id,device=await localDevice(accountId,deviceId);
+  const existing=await root.RavandE2EEv1.loadAccountDek(accountId,1);
+  if(existing){return {initialized:false,epoch:1,reason:'local_epoch_key_exists'};}
+  const existingWrap=await getSelfWrap(accountId,1,deviceId);
+  if(existingWrap)throw Error('local_dek_key_missing_but_self_envelope_exists; use recovery workflow');
+  await root.RavandSync.setAccountKeyEpoch(session,deviceId,1);
+  const created=await root.RavandE2EEv1.createDek();
+  try{
+   const selfEnvelope=await root.RavandE2EEv1.wrapAccountDek(created.rawForWrapping,unb64(device.agreementPublic),{accountId,epoch:1,senderDeviceId:deviceId,targetDeviceId:deviceId});
+   await root.RavandE2EEv1.persistAccountDek(accountId,1,created.key);
+   await saveSelfWrap(accountId,1,deviceId,selfEnvelope);
+   return {initialized:true,epoch:1,selfEnvelopeStored:true};
+  }finally{created.rawForWrapping.fill(0);}
+ }
+ async function shareEpochWithApprovedDevice(session,sourceDeviceId,targetDeviceId,targetAgreementPublicBase64,epoch,explicitlyApproved){
+  requireModules();assert(explicitlyApproved===true,'target_device_approval_required');
+  assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
+  assert(typeof targetDeviceId==='string'&&targetDeviceId.length>0&&targetDeviceId!==sourceDeviceId,'invalid_target_device');
+  assert(Number.isInteger(epoch)&&epoch>=1,'invalid_epoch');
+  const accountId=session.user.id,source=await localDevice(accountId,sourceDeviceId);
+  const localWrap=await getSelfWrap(accountId,epoch,sourceDeviceId);
+  assert(localWrap?.envelope,'local_self_envelope_missing; key recovery required');
+  const opened=await root.RavandE2EEv1.unwrapAccountDek(localWrap.envelope,source.agreementPrivate,{accountId,epoch,senderDeviceId:sourceDeviceId,targetDeviceId:sourceDeviceId});
+  try{
+   const envelope=await root.RavandE2EEv1.wrapAccountDek(opened.raw,unb64(targetAgreementPublicBase64),{accountId,epoch,senderDeviceId:sourceDeviceId,targetDeviceId});
+   return await root.RavandSync.putAccountKeyEnvelope(session,sourceDeviceId,{targetDeviceId,epoch,envelopeVersion:1,algorithmSuiteVersion:1,encryptedDekEnvelopeBase64:envelope});
+  }finally{opened.raw.fill(0);}
+ }
+ async function acceptEnvelope(session,deviceId,record){
+  requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
+  assert(record&&record.epoch>=1&&record.senderDeviceId&&record.encryptedDekEnvelopeBase64,'invalid_account_envelope_record');
+  const accountId=session.user.id,device=await localDevice(accountId,deviceId);
+  const opened=await root.RavandE2EEv1.unwrapAccountDek(record.encryptedDekEnvelopeBase64,device.agreementPrivate,{accountId,epoch:record.epoch,senderDeviceId:record.senderDeviceId,targetDeviceId:deviceId});
+  try{await root.RavandE2EEv1.persistAccountDek(accountId,record.epoch,opened.key);return {accepted:true,epoch:record.epoch};}
+  finally{opened.raw.fill(0);}
+ }
+ root.RavandAccountKeys=Object.freeze({bootstrapFirstDevice,shareEpochWithApprovedDevice,acceptEnvelope});
+})(window);
