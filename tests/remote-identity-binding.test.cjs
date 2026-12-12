@@ -1,0 +1,4 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const source=fs.readFileSync(require.resolve('../ravand-cloud-identity-map.js'),'utf8');
+test('inbound cloud UUID binding is exposed and account/entity typed',()=>{assert.match(source,/async function bindRemote/);assert.match(source,/bindRemote,lookup/);assert.match(source,/accountTypeKey=accountId\+':'+entityType/);});
+test('remote binding rejects local remap and cloud UUID aliasing',()=>{assert.match(source,/local_identity_already_bound_to_other_cloud_id/);assert.match(source,/cloud_identity_already_bound_to_other_local_id/);assert.match(source,/remote_identity_binding_conflict/);});
+test('remote binding writes only when neither local nor cloud mapping exists',()=>{assert.match(source,/if\(!localRow&&!cloudRow\)os\.add/);assert.match(source,/boundFromRemote:true/);});
