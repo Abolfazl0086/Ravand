@@ -1448,7 +1448,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
         try{
           const response=await fetch(url,{cache:'no-store'});
           if(!response.ok)throw new Error('HTTP '+response.status);
-          const html=await response.text(),m=html.match(/name="ravand-version"\\s+content="(\\d+)"/),remote=m?Number(m[1]):0;
+          const html=await response.text(),m=html.match(/name="ravand-version"\s+content="(\d+)"/),remote=m?Number(m[1]):0;
           if(!remote||html.length<5000||!html.includes('</html>'))throw new Error('محتوای نسخه نامعتبر');
           if(!best||remote>best.version)best={html,version:remote,source:url.includes('raw.githubusercontent.com')?'GitHub source':'GitHub Pages'};
           if(remote>current)break;
