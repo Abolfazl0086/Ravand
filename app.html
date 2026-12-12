@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="68">
-<meta name="ravand-version-name" content="4.25">
+<meta name="ravand-version" content="69">
+<meta name="ravand-version-name" content="4.26">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -760,7 +760,7 @@ function kedit(id){const t=kb(S.pid).flatMap(s=>s.t).find(x=>x.id==id);modal(`<h
 function nform(id){const n=id?S.nts.find(x=>x.id==id):{t:"",b:"",c:"#31E6C0"};modal(`<h2>${id?"ویرایش یادداشت":"یادداشت جدید"}<button id="x">${I("x")}</button></h2><input id="nt" value="${n.t.replace(/"/g,"&quot;")}" placeholder="عنوان"><textarea id="nb" placeholder="متن یادداشت">${n.b||""}</textarea><label class="fl">${I("pal")}<select id="nc">${[["#31E6C0","سبز"],["#f5b23c","نارنجی"],["#9b7bff","بنفش"],["#3b9bff","آبی"]].map(o=>`<option value="${o[0]}" ${n.c==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></label><button class="btn big" id="ns">${I("check")}ذخیره</button>`);$("#ns").onclick=()=>{const t=$("#nt").value.trim();if(!t)return;if(id)Object.assign(n,{t,b:$("#nb").value,c:$("#nc").value});else S.nts.unshift({id:Date.now(),t,b:$("#nb").value,c:$("#nc").value,tm:F(0,{day:"numeric",month:"long"})});close();render()}}
 function notesPg(){return `${topbar("جستجو در یادداشت‌ها...")}${hd("doc","نکات و یادداشت‌ها","ایده‌ها و یادآوری‌هایت را اینجا نگه دار")}<div class="toolbar"><span class="sp"></span><button class="btn" data-nn>${I("plus")}یادداشت جدید</button></div><div class="grid">${S.nts.map(n=>`<div class="pc" data-nv="${n.id}" style="--c:${n.c};cursor:pointer"><div class="pch"><span class="ic">${I("bulb")}</span><div><h3>${n.t}</h3><p>${n.tm}</p></div><span class="ra"><button data-ne="${n.id}">${I("edit")}</button><button data-nd="${n.id}">${I("x")}</button></span></div><p style="color:var(--mu);line-height:1.9">${n.b||""}</p></div>`).join("")||"<p style='color:var(--mu)'>یادداشتی نیست</p>"}</div>`}
 function listPg(k){const L=S.tasks.filter(t=>k=="imp"?t.pr=="high"&&!t.done:t.done);return `${topbar("جستجو...")}${k=="imp"?hd("star","کارهای مهم","کارهای با اولویت بالا"):hd("ok","تکمیل شده","کارهایی که انجام داده‌ای 🎉")}<div class="sec"><div class="sh"><h2>${I(k=="imp"?"star":"ok")}${fa(L.length)} کار</h2><span class="sp"></span>${k=="imp"?`<button class="btn" data-new>${I("plus")}کار جدید</button>`:""}</div>${L.map(tk2).join("")||`<p style="color:var(--mu);text-align:center;padding:24px">${k=="imp"?"کار مهمی نیست":"هنوز کاری تکمیل نشده"}</p>`}</div>`}
-function profPg(){return `${topbar("جستجو...")}${hd("user","پروفایل","نام و تصویر پروفایلت را ویرایش کن")}<div class="sec" style="display:grid;gap:18px;max-width:640px"><div style="display:flex;align-items:center;gap:18px"><div class="av" style="width:96px;height:96px">${AV(S.pr.a,96)}</div><input id="pn2" value="${S.pr.n}" placeholder="نام"></div><div><div style="color:var(--mu);margin-bottom:10px">یک تصویر انتخاب کن</div><div class="chips">${AB.map((_,i)=>`<button class="av ${i==S.pr.a?"sa":""}" data-av="${i}" style="width:64px;height:64px">${AV(i,64)}</button>`).join("")}</div></div><button class="btn big" id="ps2">${I("check")}ذخیره</button></div>`}
+function profPg(){const name=String(S.pr.n||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const initial=Array.from(String(S.pr.n||"ر").trim())[0]||"ر";return `${topbar("جستجو...")}${hd("user","پروفایل","اطلاعات پروفایل؛ فقط نام نمایشی")}<div class="sec" style="display:grid;gap:18px;max-width:640px"><div style="display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--bd);border-radius:18px;background:var(--card)"><div class="av" aria-hidden="true" style="width:72px;height:72px;display:grid;place-items:center;font-size:28px;font-weight:800">${initial}</div><div><b>${name||"نام شما"}</b><p style="color:var(--mu);margin:6px 0 0">نمایش هویت با حرف اول نام؛ بدون بارگذاری یا انتخاب عکس</p></div></div><label for="pn2">نام نمایشی</label><input id="pn2" maxlength="50" autocomplete="nickname" value="${name}" placeholder="نامی که در Ravand نمایش داده شود"><p style="color:var(--mu);font-size:13px;margin:0">نام در همین دستگاه ذخیره می‌شود. هیچ درخواست تصویر پروفایل وجود ندارد.</p><button class="btn big" id="ps2">${I("check")}ذخیره نام</button></div>`}
 const jp=o=>{const x={};new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(dateOf(o)).forEach(p=>x[p.type]=+p.value);return x};
 const wcol=o=>(dateOf(o).getDay()+1)%7;let CM={f:0,len:30};
 function calPg(){const c=S.cd,md=S.cm,WD=["ش","ی","د","س","چ","پ","ج"],tsOf=o=>occ(o).sort(byT);let body,ttl,f=c-jp(c).day+1,len=1;while(jp(f+len).month==jp(f).month)len++;CM={f,len};
@@ -964,8 +964,7 @@ document.querySelectorAll("[data-ca]").forEach(b=>b.onclick=()=>tform(null,S.cd)
 document.querySelectorAll("[data-nn]").forEach(b=>b.onclick=()=>nform());
 document.querySelectorAll("[data-ne]").forEach(b=>b.onclick=()=>nform(b.dataset.ne));
 document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>{S.nts=S.nts.filter(n=>n.id!=b.dataset.nd);if(S.view=="note")S.view="notes";render();toast("حذف شد")});
-document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{S.pr.n=$("#pn2").value.trim()||S.pr.n;S.pr.a=+b.dataset.av;render()});
-const ps2=$("#ps2");if(ps2)ps2.onclick=()=>{S.pr.n=$("#pn2").value.trim()||S.pr.n;render();toast("ذخیره شد ✓")};
+const ps2=$("#ps2");if(ps2)ps2.onclick=()=>{const name=$("#pn2").value.trim();if(!name||name.length>50){toast("نام باید بین ۱ تا ۵۰ نویسه باشد");return}S.pr.n=name;save();render();toast("نام پروفایل ذخیره شد ✓")};
 const pf=$("#pf");if(pf)pf.onchange=e=>{S.pf=e.target.value;render()};
 const ps=$("#ps");if(ps)ps.onchange=e=>{S.pst=e.target.value;render()};
 const pq=$("#pq");if(pq)pq.oninput=e=>{S.pq=e.target.value;const p=e.target.selectionStart;render();const n=$("#pq");n.focus();n.setSelectionRange(p,p)};
@@ -1785,7 +1784,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
 
 <!-- Ravand account/authentication module -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./ravand-auth.js?v=68"></script>
+<script src="./ravand-auth.js?v=69"></script>
 <script src="./ravand-device.js?v=68"></script>
 <script src="./ravand-sync-client.js?v=68"></script>
 <script src="./ravand-e2ee-v1.js?v=68"></script>
