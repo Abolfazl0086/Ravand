@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="70">
-<meta name="ravand-version-name" content="4.27">
+<meta name="ravand-version" content="72">
+<meta name="ravand-version-name" content="4.29">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -890,7 +890,8 @@ document.querySelectorAll("[data-ca]").forEach(b=>b.onclick=()=>tform(null,S.cd)
 document.querySelectorAll("[data-nn]").forEach(b=>b.onclick=()=>nform());
 document.querySelectorAll("[data-ne]").forEach(b=>b.onclick=()=>nform(b.dataset.ne));
 document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=()=>{S.nts=S.nts.filter(n=>n.id!=b.dataset.nd);if(S.view=="note")S.view="notes";render();toast("حذف شد")});
-const ps2=$("#ps2");if(ps2)ps2.onclick=()=>{const name=$("#pn2").value.trim();if(!name||name.length>50){toast("نام باید بین ۱ تا ۵۰ نویسه باشد");return}S.pr.n=name;save();render();toast("نام پروفایل ذخیره شد ✓")};\nconst accountEntry=$("#rv-open-account");if(accountEntry)accountEntry.onclick=()=>{if(window.RavandAuth&&typeof window.RavandAuth.open==="function")window.RavandAuth.open();else toast("بخش حساب هنوز بارگذاری نشده؛ اتصال را بررسی و صفحه را تازه‌سازی کن")};
+const ps2=$("#ps2");if(ps2)ps2.onclick=()=>{const name=$("#pn2").value.trim();if(!name||name.length>50){toast("نام باید بین ۱ تا ۵۰ نویسه باشد");return}S.pr.n=name;save();render();toast("نام پروفایل ذخیره شد ✓")};
+const accountEntry=$("#rv-open-account");if(accountEntry)accountEntry.onclick=()=>{if(window.RavandAuth&&typeof window.RavandAuth.open==="function")window.RavandAuth.open();else toast("بخش حساب هنوز بارگذاری نشده؛ اتصال را بررسی و صفحه را تازه‌سازی کن")};
 const pf=$("#pf");if(pf)pf.onchange=e=>{S.pf=e.target.value;render()};
 const ps=$("#ps");if(ps)ps.onchange=e=>{S.pst=e.target.value;render()};
 const pq=$("#pq");if(pq)pq.oninput=e=>{S.pq=e.target.value;const p=e.target.selectionStart;render();const n=$("#pq");n.focus();n.setSelectionRange(p,p)};
@@ -1730,7 +1731,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
 
 <!-- Ravand account/authentication module -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./ravand-auth.js?v=70"></script>
+<script src="./ravand-auth.js?v=72"></script>
 <script src="./ravand-device.js?v=68"></script>
 <script src="./ravand-sync-client.js?v=68"></script>
 <script src="./ravand-e2ee-v1.js?v=68"></script>
