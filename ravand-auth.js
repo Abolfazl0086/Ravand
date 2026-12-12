@@ -78,6 +78,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 async function init(){
  mount();if(!window.supabase?.createClient){msg('کتابخانه Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن.','error');return}
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage,storageKey:'ravand-auth-v1'}});
+ const prior=localStorage.getItem('rv1')||localStorage.getItem('karha-v1');if(prior){try{const parsed=JSON.parse(prior);const snapshot=JSON.stringify(parsed);localStorage.setItem('ravand-local-backup-before-auth',snapshot)}catch(e){console.warn('Ravand pre-auth local snapshot skipped',e)}}
  const {data}=await client.auth.getSession();session=data.session;client.auth.onAuthStateChange((_event,s)=>{session=s;render();window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session:s}}))});
  window.RavandAuth={open,close,getSession:()=>session,getClient:()=>client};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-profile-toggle],.global-profile,[data-go="profile"],.av');if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open()}},true);
