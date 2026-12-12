@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="60">
-<meta name="ravand-version-name" content="4.17">
+<meta name="ravand-version" content="61">
+<meta name="ravand-version-name" content="4.18">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -1439,7 +1439,7 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     button.disabled=true;const label=button.textContent;button.textContent='در حال بررسی...';
     const current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
     try{
-      const response=await fetch('https://abolfazl0086.github.io/Ravand/app.html?manual='+Date.now(),{cache:'no-store'});
+      const response=await fetch('https://abolfazl0086.github.io/Ravand/index.html?manual='+Date.now(),{cache:'no-store'});
       if(!response.ok)throw new Error('network');
       const html=await response.text(),m=html.match(/name="ravand-version"\s+content="(\d+)"/),remote=m?Number(m[1]):0;
       if(!remote||html.length<5000||!html.includes('</html>'))throw new Error('invalid');
