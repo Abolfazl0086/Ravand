@@ -48,10 +48,20 @@ async function approve(session,challengeId,approverDeviceId){
  const signature=await crypto.subtle.sign({name:'Ed25519'},local.signingPrivate,new TextEncoder().encode(inspected.approvalSigningMessage));
  return await call(session,{action:'approve',challengeId,approverDeviceId,signature:b64(signature)});
 }
+async function recoverApproval(session,challengeId,recoverySecret){
+ if(!session?.user?.id)throw Error('ابتدا با ایمیل وارد حساب شو.');
+ if(!/^[0-9a-f-]{36}$/i.test(challengeId))throw Error('invalid_challenge_id');
+ if(typeof recoverySecret!=='string')throw Error('invalid_recovery_secret');
+ let raw;try{raw=Uint8Array.from(atob(recoverySecret),c=>c.charCodeAt(0))}catch{throw Error('invalid_recovery_secret_base64')}
+ if(raw.length!==32||btoa(String.fromCharCode(...raw))!==recoverySecret)throw Error('recovery_secret_must_be_canonical_32_byte_base64');
+ const result=await call(session,{action:'recover',challengeId,recoverySecret});
+ raw.fill(0);
+ return result;
+}
 async function completeApproved(session,challengeId,deviceId){
  const local=await load(deviceId);if(!local||local.userId!==session.user.id||!local.registrationMessage)throw Error('کلید یا پیام ثبت این دستگاه پیدا نشد.');
  const sig=await crypto.subtle.sign({name:'Ed25519'},local.signingPrivate,new TextEncoder().encode(local.registrationMessage));
  return await call(session,{action:'complete',challengeId,signature:b64(sig)});
 }
-window.RavandDevice={bootstrap,requestApproval,approve,completeApproved,all};
+window.RavandDevice={bootstrap,requestApproval,approve,recoverApproval,completeApproved,all};
 })();
