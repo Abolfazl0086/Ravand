@@ -81,6 +81,12 @@
   function dekId(accountId,epoch){assert(typeof accountId==='string'&&accountId.length>0&&Number.isInteger(epoch)&&epoch>0,'invalid_dek_storage_identity');return accountId+':'+epoch;}
   async function persistAccountDek(accountId,epoch,key){assert(key&&key.type==='secret'&&key.algorithm?.name==='AES-GCM'&&key.usages.includes('encrypt')&&key.usages.includes('decrypt')&&!key.extractable,'invalid_nonextractable_dek');const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readwrite');t.objectStore('deks').put({accountId,epoch,key,storedAt:Date.now()},dekId(accountId,epoch));t.oncomplete=()=>resolve(true);t.onerror=()=>reject(t.error);});}
   async function loadAccountDek(accountId,epoch){const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readonly'),q=t.objectStore('deks').get(dekId(accountId,epoch));q.onsuccess=()=>{const v=q.result;resolve(v&&v.accountId===accountId&&v.epoch===epoch?v.key:null);};q.onerror=()=>reject(q.error);});}
+  async function persistAccountDekAndSelfEnvelope(accountId,epoch,key,deviceId,envelope){
+    assert(key&&key.type==='secret'&&key.algorithm?.name==='AES-GCM'&&key.usages.includes('encrypt')&&key.usages.includes('decrypt')&&!key.extractable,'invalid_nonextractable_dek');
+    assert(typeof deviceId==='string'&&deviceId.length&&typeof envelope==='string'&&envelope.length===172,'invalid_local_self_envelope');
+    const d=await dekDb(),dekKey=dekId(accountId,epoch),wrapKey=accountId+':'+epoch+':'+deviceId;
+    return new Promise((resolve,reject)=>{const t=d.transaction(['deks','local-wraps'],'readwrite');t.objectStore('deks').put({accountId,epoch,key,storedAt:Date.now()},dekKey);t.objectStore('local-wraps').put({accountId,epoch,deviceId,envelope},wrapKey);t.oncomplete=()=>resolve(true);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});
+  }
   async function listAccountDekEpochs(accountId){const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readonly'),q=t.objectStore('deks').getAll();q.onsuccess=()=>resolve((q.result||[]).filter(v=>v.accountId===accountId).map(v=>v.epoch).sort((a,b)=>a-b));q.onerror=()=>reject(q.error);});}
-  root.RavandE2EEv1=Object.freeze({version:VERSION,createDek,importDek,encryptRecord,decryptRecord,wrapAccountDek,unwrapAccountDek,persistAccountDek,loadAccountDek,listAccountDekEpochs,base64:{encode:b64,decode:unb64}});
+  root.RavandE2EEv1=Object.freeze({version:VERSION,createDek,importDek,encryptRecord,decryptRecord,wrapAccountDek,unwrapAccountDek,persistAccountDek,persistAccountDekAndSelfEnvelope,loadAccountDek,listAccountDekEpochs,base64:{encode:b64,decode:unb64}});
 })(window);
