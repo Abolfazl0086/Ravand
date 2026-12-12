@@ -87,21 +87,21 @@ The dedicated `private.account_key_envelopes` table and account-envelope RPCs ar
 - The client calls the idempotent `bootstrap_current_user` RPC after restored sessions, OTP verification, and guest creation; this provisions profile, preferences, and sync-account rows.
 - First-device trusted registration is available to guest and email-authenticated identities only when the database confirms no device/trust record exists. The recovery secret is user-confirmed; existing accounts must use approved-device/recovery paths.
 - Trusted-device registration, account DEK primitives/coordinator, IndexedDB non-extractable CryptoKey persistence, and strict E2EE sync adapter are present.
-- The auth/device/E2EE groundwork was merged to `main` in PRs #62–#65. The live Sync Edge Function is ACTIVE v11 and device-registration is ACTIVE v6; JWT verification is enabled.
-- Account DEK initialization/sharing is still gated and not connected to a complete account onboarding action. Most importantly, actual `rv1` task/project data is not yet converted into encrypted per-entity mutations; there is no durable encrypted outbox or automatic push/pull scheduler.
+- The auth/device/E2EE groundwork was merged to `main` in PRs #62–#65. The live Sync Edge Function is ACTIVE v12 and device-registration is ACTIVE v6; JWT verification is enabled.
+- Explicit UI actions now initialize epoch 1 on a trusted first device, share the current DEK to an active approved device, and accept a recipient envelope. Actual `rv1` task/project data is not yet converted into encrypted per-entity mutations; there is no durable encrypted outbox or automatic push/pull scheduler.
 - Recovery-secret-to-DEK recovery, epoch rotation/re-encryption, historical epoch transfer, and real browser/Android WebView + multi-device E2E tests remain incomplete. Therefore do not advertise Ravand's existing task/project data as E2EE-synced yet.
 
 
 ## Account-key envelope API (Edge Function source contract)
 
-The sync Edge Function source exposes two service-mediated actions (the function must be deployed before clients can use them):
+The sync Edge Function source exposes service-mediated account-key and envelope actions:
 
 - `account_envelope_put`: `deviceId`, `targetDeviceId`, `epoch`, `envelopeVersion: 1`, `algorithmSuiteVersion: 1`, and `encryptedDekEnvelopeBase64`.
 - `account_envelopes_get`: `deviceId`, optional `epoch`; returns envelopes only for the active requesting device.
 
 Each recipient/epoch envelope is immutable. Repeating the exact ciphertext from the same sender is idempotent; different bytes or sender for an already-populated recipient+epoch are rejected. Rotation must use a new epoch, never overwrite a prior envelope.
 
-Operational status: the dedicated account-envelope and epoch migrations have been applied to the configured Supabase project. The Sync Edge Function is deployed ACTIVE v11 with JWT verification enabled; the device-registration Edge Function is ACTIVE v6 with JWT verification enabled. The client has a gated account-key coordinator for first-device initialization, self-envelope recovery, and explicit approved-device sharing/acceptance. This coordinator is not wired to a user-facing account flow and does not activate encrypted rv1/outbox sync. A reviewed recovery-secret format, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding.
+Operational status: account-envelope, epoch authority, and trusted-device agreement-key lookup migrations are applied to the configured Supabase project. The Sync Edge Function is ACTIVE v12 with JWT verification enabled; device-registration is ACTIVE v6 with JWT verification enabled. Account UI now provides explicit first-device DEK initialization and trusted-device DEK send/receive actions. Accepting a DEK persists the recipient non-extractable CryptoKey and a recipient-local self-envelope atomically. These changes do not activate encrypted rv1/outbox sync. A reviewed recovery-secret-to-DEK protocol, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding. A reviewed recovery-secret format, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding.
 
 
 ## Account epoch authority and local DEK persistence
@@ -109,7 +109,7 @@ Operational status: the dedicated account-envelope and epoch migrations have bee
 - `private.account_key_epochs` stores a per-account monotonic current epoch.
 - `account_epoch_set` delegates to `set_account_key_epoch`: first initialization is epoch 1; later advances must be exactly current+1. Repeating the current epoch is idempotent; arbitrary jumps and rollback are rejected.
 - Envelope writes are now restricted to the account's current epoch. The envelope row for a recipient+epoch remains immutable (exact same sender+ciphertext retry is idempotent).
-- `RavandSync.setAccountKeyEpoch`, `putAccountKeyEnvelope`, and `getAccountKeyEnvelopes` expose the client calls.
+- `RavandSync.setAccountKeyEpoch`, `putAccountKeyEnvelope`, `getAccountKeyEnvelopes`, and `getTrustedDeviceAgreementKey` expose the client calls. The last call routes through Sync Edge Function to a service-role-only RPC that returns only the agreement public key of an active trusted device; authenticated/anon direct execution is revoked.
 - `RavandE2EEv1.persistAccountDek/loadAccountDek/listAccountDekEpochs` persist only non-extractable AES-GCM CryptoKey objects in IndexedDB. Raw DEK bytes are not persisted by these methods. IndexedDB structured-clone support is a platform requirement; failure must stop E2EE rather than downgrade.
 
 Supabase live project was migrated for epoch authority and the sync Edge Function was deployed (active version 11, JWT verification remains enabled). This still does not activate encrypted entity sync: no application-level DEK bootstrap/rotation coordinator or rv1 payload conversion has been wired into the UI/data store, and no authenticated multi-device E2E test has been run.
@@ -120,7 +120,7 @@ Supabase live project was migrated for epoch authority and the sync Edge Functio
 - `ravand-account-keys.js` is loaded by both web entry documents but is inert until explicitly called.
 - First-device initialization is confirmation-gated, creates epoch 1, stores a non-extractable CryptoKey, and retains a device-local self-envelope encrypted to that device's X25519 public key. This allows later controlled rewrapping without persisting raw DEK bytes.
 - `shareEpochWithApprovedDevice` requires the caller to explicitly assert approval and the server independently requires both source and target device IDs to be active. It must only be called after the app's trusted-device approval flow has verified the target.
-- `acceptEnvelope` accepts the server RPC's snake_case fields or normalized camelCase records and stores only the non-extractable key. It does not by itself mark a device trusted.
+- `acceptEnvelope` accepts the server RPC's snake_case fields or normalized camelCase records, stores the non-extractable key and recipient-local self-envelope in one IndexedDB transaction, and never marks a device trusted by itself.
 - This is key lifecycle plumbing, not end-to-end sync activation. Do not claim user data is currently E2EE at rest or in transit beyond transport TLS.
 
 
