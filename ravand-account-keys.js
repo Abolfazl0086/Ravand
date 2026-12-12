@@ -49,10 +49,12 @@
  }
  async function acceptEnvelope(session,deviceId,record){
   requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
-  assert(record&&record.epoch>=1&&record.senderDeviceId&&record.encryptedDekEnvelopeBase64,'invalid_account_envelope_record');
+  const epoch=record?.epoch, senderDeviceId=record?.senderDeviceId||record?.sender_device_id;
+  const envelope=record?.encryptedDekEnvelopeBase64||record?.encrypted_dek_envelope_base64;
+  assert(Number.isInteger(epoch)&&epoch>=1&&typeof senderDeviceId==='string'&&typeof envelope==='string','invalid_account_envelope_record');
   const accountId=session.user.id,device=await localDevice(accountId,deviceId);
-  const opened=await root.RavandE2EEv1.unwrapAccountDek(record.encryptedDekEnvelopeBase64,device.agreementPrivate,{accountId,epoch:record.epoch,senderDeviceId:record.senderDeviceId,targetDeviceId:deviceId});
-  try{await root.RavandE2EEv1.persistAccountDek(accountId,record.epoch,opened.key);return {accepted:true,epoch:record.epoch};}
+  const opened=await root.RavandE2EEv1.unwrapAccountDek(envelope,device.agreementPrivate,{accountId,epoch,senderDeviceId,targetDeviceId:deviceId});
+  try{await root.RavandE2EEv1.persistAccountDek(accountId,epoch,opened.key);return {accepted:true,epoch};}
   finally{opened.raw.fill(0);}
  }
  root.RavandAccountKeys=Object.freeze({bootstrapFirstDevice,shareEpochWithApprovedDevice,acceptEnvelope});
