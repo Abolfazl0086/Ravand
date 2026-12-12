@@ -138,6 +138,17 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (body.action === "account_epoch_get") {
+      const { data, error } = await admin.rpc("get_account_key_epoch", {
+        p_user_id: userId, p_device_id: body.deviceId,
+      });
+      if (error) {
+        console.error("Account epoch read rejected:", error.code ?? "database_error");
+        return json({ error: "account_epoch_read_rejected" }, 409);
+      }
+      return json(data);
+    }
+
     if (body.action === "account_epoch_set") {
       if (!Number.isInteger(body.epoch) || body.epoch < 1) return json({ error: "invalid_epoch" }, 400);
       const { data, error } = await admin.rpc("set_account_key_epoch", {
@@ -194,9 +205,35 @@ Deno.serve(async (req: Request) => {
         typeof value === "string" && value.length <= 1_398_104 &&
         /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value);
 
+      const { data: epochInfo, error: epochReadError } = await admin.rpc("get_account_key_epoch", {
+        p_user_id: userId, p_device_id: body.deviceId,
+      });
+      if (epochReadError) {
+        console.error("Sync epoch gate rejected:", epochReadError.code ?? "database_error");
+        return json({ error: "sync_epoch_gate_unavailable" }, 409);
+      }
+      const currentEpoch = epochInfo?.current_epoch ?? null;
       for (const item of body.changes) {
         if (item === null || typeof item !== "object" || Array.isArray(item)) {
           return json({ error: "invalid_mutation_shape" }, 400);
+        }
+        if (currentEpoch !== null) {
+          const expected = item.expectedRevision;
+          if (Object.hasOwn(item, "payload") || !Object.hasOwn(item, "encryptedPayloadBase64") ||
+              item.encryptionVersion !== 1 || item.keyEpoch !== currentEpoch ||
+              !Number.isInteger(expected) || expected < 0) {
+            return json({ error: "account_e2ee_required_or_wrong_epoch" }, 409);
+          }
+          if (expected > 0) {
+            if (!Object.hasOwn(item, "baseEncryptedPayloadBase64") ||
+                item.baseEncryptionVersion !== 1 || item.baseKeyEpoch !== currentEpoch ||
+                Object.hasOwn(item, "basePayload")) {
+              return json({ error: "encrypted_base_snapshot_required" }, 409);
+            }
+          } else if (Object.hasOwn(item, "baseEncryptedPayloadBase64") ||
+                     Object.hasOwn(item, "baseEncryptionVersion") || Object.hasOwn(item, "baseKeyEpoch")) {
+            return json({ error: "unexpected_base_snapshot" }, 400);
+          }
         }
         if (Object.hasOwn(item, "encryptedPayloadBase64") &&
             !strictBase64(item.encryptedPayloadBase64)) {
@@ -248,6 +285,16 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "conflict_resolve") {
+      const { data: epochInfo, error: epochReadError } = await admin.rpc("get_account_key_epoch", {
+        p_user_id: userId, p_device_id: body.deviceId,
+      });
+      if (epochReadError) return json({ error: "conflict_epoch_gate_unavailable" }, 409);
+      const currentEpoch = epochInfo?.current_epoch ?? null;
+      if (currentEpoch !== null && body.strategy === "merged" &&
+          (body.mergedPayload != null || typeof body.mergedEncryptedPayloadBase64 !== "string" ||
+           body.mergedEncryptionVersion !== 1 || body.mergedKeyEpoch !== currentEpoch)) {
+        return json({ error: "encrypted_merge_required_or_wrong_epoch" }, 409);
+      }
       if (!isUuid(body.conflictId) || !isUuid(body.resolutionId) ||
           !["keep_server", "keep_client", "merged"].includes(body.strategy)) {
         return json({ error: "invalid_conflict_resolution" }, 400);
