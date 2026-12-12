@@ -31,8 +31,8 @@ function render(){
  if(session){
   const u=session.user,identity=u.email||('مهمان · '+u.id.slice(0,8));
   b.append(el('p',{},'وضعیت: '+(u.is_anonymous?'حساب مهمان':'حساب ایمیل')) ,el('p',{},identity));
-  const actions=el('div',{class:'rv-actions'});if(u.is_anonymous){actions.append(el('button',{id:'rv-link-email',class:'primary'},'ارتقای حساب مهمان به ایمیل'));}actions.append(el('button',{id:'rv-signout'},'خروج از حساب'));b.append(actions);
-  const link=b.querySelector('#rv-link-email');if(link)link.onclick=()=>{mode='link';render();};
+  const actions=el('div',{class:'rv-actions'});if(u.is_anonymous){actions.append(el('button',{id:'rv-link-email',class:'primary'},'ارتقای حساب مهمان به ایمیل'));actions.append(el('button',{id:'rv-device-bootstrap'},'اعتمادسازی این دستگاه'));}actions.append(el('button',{id:'rv-signout'},'خروج از حساب'));b.append(actions);
+  const link=b.querySelector('#rv-link-email');if(link)link.onclick=()=>{mode='link';render();};const dev=b.querySelector('#rv-device-bootstrap');if(dev)dev.onclick=async()=>{if(busy)return;if(!window.RavandDevice){msg('ماژول اعتمادسازی بارگذاری نشده است.','error');return}busy=true;dev.disabled=true;msg('در حال ثبت و اعتمادسازی امن دستگاه…');try{await window.RavandDevice.bootstrap(client,session);msg('اعتمادسازی دستگاه انجام شد.','ok');}catch(e){msg(String(e.message||e),'error')}finally{busy=false;if(dev.isConnected)dev.disabled=false}};
   b.querySelector('#rv-signout').onclick=async()=>{if(busy)return;busy=true;try{const {error}=await client.auth.signOut();if(error)throw error;session=null;render();msg('از حساب خارج شدی.','ok')}catch(e){msg(friendly(e),'error')}finally{busy=false}};
   if(mode==='link'&&!u.is_anonymous){msg('این حساب ایمیلی دارد.')}else if(mode==='link'){emailForm(true)}
   return;
