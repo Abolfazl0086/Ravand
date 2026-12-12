@@ -49,9 +49,7 @@ function email(){return (document.getElementById('rv-auth-email')?.value||'').tr
 async function sendOtp(){
  if(busy)return;const e=email();if(!/^\S+@\S+\.\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
  busy=true;msg('در حال ارسال کد…');try{
-  const opts={email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}};
-  if(session?.user?.is_anonymous)opts.options.data={...session.user.user_metadata,ravand_guest_upgrade:true};
-  const {error}=await client.auth.signInWithOtp(opts);if(error)throw error;
+  if(session?.user?.is_anonymous){const {error}=await client.auth.updateUser({email:e});if(error)throw error;}else{const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;}
   const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد و ورود</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
   b.querySelector('#rv-auth-verify').onclick=()=>verify(e,session?.user?.is_anonymous?'email_change':'email');b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
  }catch(x){msg(friendly(x),'error')}finally{busy=false}
