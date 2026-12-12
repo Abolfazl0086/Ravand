@@ -57,5 +57,17 @@
   try{await root.RavandE2EEv1.persistAccountDek(accountId,epoch,opened.key);return {accepted:true,epoch};}
   finally{opened.raw.fill(0);}
  }
- root.RavandAccountKeys=Object.freeze({bootstrapFirstDevice,shareEpochWithApprovedDevice,acceptEnvelope});
+ async function receiveLatestEnvelope(session,deviceId){
+  requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
+  const result=await root.RavandSync.getAccountKeyEnvelopes(session,deviceId);
+  const items=Array.isArray(result?.envelopes)?result.envelopes:[];
+  assert(items.length>0,'no_account_key_envelopes_for_device');
+  items.sort((a,b)=>Number(b.epoch)-Number(a.epoch));
+  const latest=items[0],epoch=Number(latest.epoch);
+  const existing=await root.RavandE2EEv1.loadAccountDek(session.user.id,epoch);
+  if(existing)return {accepted:false,alreadyPresent:true,epoch};
+  const accepted=await acceptEnvelope(session,deviceId,latest);
+  return {...accepted,senderDeviceId:latest.sender_device_id||latest.senderDeviceId};
+ }
+ root.RavandAccountKeys=Object.freeze({bootstrapFirstDevice,shareEpochWithApprovedDevice,acceptEnvelope,receiveLatestEnvelope});
 })(window);
