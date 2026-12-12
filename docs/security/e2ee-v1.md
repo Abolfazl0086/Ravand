@@ -79,10 +79,7 @@ Sender generates a fresh ephemeral X25519 keypair and salt+nonce per envelope. R
 
 ## Current backend gap (verified against live project)
 
-The Edge Function supports encrypted sync payloads and key_epoch. However, the available envelope RPCs are named and scoped to attachment key envelopes:
-- put_attachment_key_envelope requires attachment_id and target device.
-- get_attachment_key_envelopes returns envelopes for attachments.
-They cannot safely store account-DEK envelopes. Do not overload attachment_id with a sentinel or misuse this table. Before multi-device account sync is enabled, add a dedicated account-key-envelope table/RPC with active-device authorization, unique (user, epoch, recipient device), sender audit, revocation and RLS/service-role constraints. This requires a reviewed migration; not performed in this commit.
+The dedicated `private.account_key_envelopes` table and account-envelope RPCs are present in migrations `202612120001` and `202612120002`; attachment envelope storage is separate and must not be overloaded. The account RPCs enforce active sync-device membership, recipient scoping, sender audit, immutable recipient/epoch rows, and service-role-only execution. Account envelopes are pinned to the authoritative current epoch. Device revocation/row cleanup and rotation orchestration remain operational policy work.
 
 ## Implementation status
 
@@ -98,7 +95,7 @@ The sync Edge Function source exposes two service-mediated actions (the function
 
 Each recipient/epoch envelope is immutable. Repeating the exact ciphertext from the same sender is idempotent; different bytes or sender for an already-populated recipient+epoch are rejected. Rotation must use a new epoch, never overwrite a prior envelope.
 
-Operational status at this commit: migration was applied to the configured Supabase project; Edge Function action changes are committed in this branch but have **not** been deployed. Existing client does not yet orchestrate account DEK creation, per-device envelope distribution, recovery, or encrypted rv1/outbox sync. E2EE is not enabled end-to-end.
+Operational status: the dedicated account-envelope and epoch migrations have been applied to the configured Supabase project. The Sync Edge Function is deployed with JWT verification enabled (version 10). The client has a gated account-key coordinator for first-device initialization, self-envelope recovery, and explicit approved-device sharing/acceptance. This coordinator is not wired to a user-facing account flow and does not activate encrypted rv1/outbox sync. A reviewed recovery-secret format, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding.
 
 
 ## Account epoch authority and local DEK persistence
@@ -110,3 +107,12 @@ Operational status at this commit: migration was applied to the configured Supab
 - `RavandE2EEv1.persistAccountDek/loadAccountDek/listAccountDekEpochs` persist only non-extractable AES-GCM CryptoKey objects in IndexedDB. Raw DEK bytes are not persisted by these methods. IndexedDB structured-clone support is a platform requirement; failure must stop E2EE rather than downgrade.
 
 Supabase live project was migrated for epoch authority and the sync Edge Function was deployed (active version 9, JWT verification remains enabled). This still does not activate encrypted entity sync: no application-level DEK bootstrap/rotation coordinator or rv1 payload conversion has been wired into the UI/data store, and no authenticated multi-device E2E test has been run.
+
+
+## Coordinator implementation note (2026-12-12)
+
+- `ravand-account-keys.js` is loaded by both web entry documents but is inert until explicitly called.
+- First-device initialization is confirmation-gated, creates epoch 1, stores a non-extractable CryptoKey, and retains a device-local self-envelope encrypted to that device's X25519 public key. This allows later controlled rewrapping without persisting raw DEK bytes.
+- `shareEpochWithApprovedDevice` requires the caller to explicitly assert approval and the server independently requires both source and target device IDs to be active. It must only be called after the app's trusted-device approval flow has verified the target.
+- `acceptEnvelope` accepts the server RPC's snake_case fields or normalized camelCase records and stores only the non-extractable key. It does not by itself mark a device trusted.
+- This is key lifecycle plumbing, not end-to-end sync activation. Do not claim user data is currently E2EE at rest or in transit beyond transport TLS.
