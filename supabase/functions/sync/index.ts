@@ -138,6 +138,18 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (body.action === "account_epoch_set") {
+      if (!Number.isInteger(body.epoch) || body.epoch < 1) return json({ error: "invalid_epoch" }, 400);
+      const { data, error } = await admin.rpc("set_account_key_epoch", {
+        p_user_id: userId, p_device_id: body.deviceId, p_epoch: body.epoch,
+      });
+      if (error) {
+        console.error("Account epoch change rejected:", error.code ?? "database_error");
+        return json({ error: "account_epoch_change_rejected" }, 409);
+      }
+      return json(data);
+    }
+
     if (body.action === "account_envelopes_get") {
       const epoch = body.epoch ?? null;
       if (epoch !== null && (!Number.isInteger(epoch) || epoch < 1)) return json({ error: "invalid_epoch" }, 400);
