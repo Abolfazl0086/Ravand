@@ -1,6 +1,6 @@
 /* Ravand Service Worker — offline-first shell with network refresh */
 'use strict';
-const CACHE_NAME = 'ravand-shell-v72';
+const CACHE_NAME = 'ravand-shell-v73';
 const APP_SHELL = ['./','./index.html','./app.html','./manifest.webmanifest','./icons/ravand-192.png'];
 const scopePath = new URL(self.registration.scope).pathname;
 function inScope(url){return url.origin===self.location.origin&&url.pathname.startsWith(scopePath)}
