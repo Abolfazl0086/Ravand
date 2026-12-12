@@ -77,5 +77,10 @@
     shared.fill(0);assert(raw.length===32,'invalid_unwrapped_dek');
     return {raw,key:await importDek(raw,false)};
   }
-  root.RavandE2EEv1=Object.freeze({version:VERSION,createDek,importDek,encryptRecord,decryptRecord,wrapAccountDek,unwrapAccountDek,base64:{encode:b64,decode:unb64}});
+  function dekDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open('ravand-e2ee-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('deks'))r.result.createObjectStore('deks');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+  function dekId(accountId,epoch){assert(typeof accountId==='string'&&accountId.length>0&&Number.isInteger(epoch)&&epoch>0,'invalid_dek_storage_identity');return accountId+':'+epoch;}
+  async function persistAccountDek(accountId,epoch,key){assert(key&&key.type==='secret'&&key.algorithm?.name==='AES-GCM'&&key.usages.includes('encrypt')&&key.usages.includes('decrypt')&&!key.extractable,'invalid_nonextractable_dek');const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readwrite');t.objectStore('deks').put({accountId,epoch,key,storedAt:Date.now()},dekId(accountId,epoch));t.oncomplete=()=>resolve(true);t.onerror=()=>reject(t.error);});}
+  async function loadAccountDek(accountId,epoch){const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readonly'),q=t.objectStore('deks').get(dekId(accountId,epoch));q.onsuccess=()=>{const v=q.result;resolve(v&&v.accountId===accountId&&v.epoch===epoch?v.key:null);};q.onerror=()=>reject(q.error);});}
+  async function listAccountDekEpochs(accountId){const d=await dekDb();return new Promise((resolve,reject)=>{const t=d.transaction('deks','readonly'),q=t.objectStore('deks').getAll();q.onsuccess=()=>resolve((q.result||[]).filter(v=>v.accountId===accountId).map(v=>v.epoch).sort((a,b)=>a-b));q.onerror=()=>reject(q.error);});}
+  root.RavandE2EEv1=Object.freeze({version:VERSION,createDek,importDek,encryptRecord,decryptRecord,wrapAccountDek,unwrapAccountDek,persistAccountDek,loadAccountDek,listAccountDekEpochs,base64:{encode:b64,decode:unb64}});
 })(window);
