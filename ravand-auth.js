@@ -71,7 +71,7 @@ function emailForm(link){
 }
 function email(){return (document.getElementById('rv-auth-email')?.value||'').trim().toLowerCase()}
 async function sendOtp(){
- if(busy)return;const e=email()||pendingEmail;if(!/^\\S+@\\S+\\.\\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
+ if(busy)return;const e=email()||pendingEmail;if(!/^\S+@\S+\.\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
  busy=true;msg('در حال ارسال کد…');try{
   if(session?.user?.is_anonymous){
    if(mode==='link'&&pendingEmail===e){const {error}=await client.auth.resend({type:'email_change',email:e});if(error)throw error}
