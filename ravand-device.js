@@ -5,7 +5,9 @@ const anon='sb_publishable_S39Y292pmmI2gZNCqvWZkg_s7qO2t5s';
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const uuid=()=>crypto.randomUUID();
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open('ravand-device-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-async function save(v){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readwrite');t.objectStore('keys').put(v,v.deviceId);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}\nasync function load(id){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readonly'),q=t.objectStore('keys').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}\nasync function all(){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readonly'),q=t.objectStore('keys').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+async function save(v){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readwrite');t.objectStore('keys').put(v,v.deviceId);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function load(id){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readonly'),q=t.objectStore('keys').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function all(){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readonly'),q=t.objectStore('keys').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
 async function call(session,body){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':anon,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}
 async function bootstrap(client,session){
  if(!session?.user?.is_anonymous)throw Error('ثبت اولیه دستگاه فعلاً فقط برای حساب مهمان پشتیبانی می‌شود.');
