@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="61">
+<meta name="ravand-version" content="62">
 <script>
 /* Capacitor OTA loader: trial staged payloads, then persistently launch accepted payload. */
 (function(){
@@ -44,7 +44,7 @@
  }catch(e){}
 })();
 </script>
-<meta name="ravand-version-name" content="4.18">
+<meta name="ravand-version-name" content="4.19">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -1764,5 +1764,12 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
 
 
 
+
+<style id="ravand-android-sidebar-width-swipe-v1">
+@media(max-width:760px){body[data-app-mode="android"] #side{width:min(280px,76vw)!important;max-width:76vw!important;touch-action:pan-y}}
+</style>
+<script id="ravand-android-sidebar-swipe-v1">
+(function(){var side=document.getElementById('side');if(!side)return;var gesture=null,threshold=64;side.addEventListener('pointerdown',function(e){if(e.pointerType!=='touch'||!side.classList.contains('open'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,swiping:false}},{passive:true});side.addEventListener('pointermove',function(e){if(!gesture||gesture.id!==e.pointerId)return;var dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(dx>12&&dx>Math.abs(dy)*1.25)gesture.swiping=true;if(gesture.swiping&&e.cancelable)e.preventDefault()},{passive:false});side.addEventListener('pointerup',function(e){if(!gesture||gesture.id!==e.pointerId)return;var dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,close=gesture.swiping&&dx>=threshold&&dx>Math.abs(dy)*1.25;gesture=null;if(close&&side.classList.contains('open')){if(typeof setSb==='function')setSb(false);else{side.classList.remove('open');side.classList.add('cl');document.body.classList.add('scl');var hb=document.getElementById('hb');if(hb)hb.classList.remove('on')}}},{passive:true});side.addEventListener('pointercancel',function(){gesture=null},{passive:true})})();
+</script>
 </body>
 </html>
