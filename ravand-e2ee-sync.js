@@ -27,9 +27,10 @@
   assert(['upsert','delete','restore'].includes(operation),'invalid_operation');
   assert(typeof mutationId==='string'&&mutationId.length,'mutation_id_required');
   if(operation!=='delete')assert(payload!==undefined&&payload!==null,'payload_required');
+  if(expectedRevision>0)assert(basePayload!==undefined&&basePayload!==null,'base_snapshot_required_for_conflict_safe_encryption');
   const dek=await key(accountId,epoch),nextRev=expectedRevision+1;
   const meta={accountId,entityType,entityId,revision:nextRev,operation,keyEpoch:epoch};
-  const encrypted=await E.encryptRecord(dek,meta,payload===undefined?{tombstone:true}:payload);
+  const encrypted=await E.encryptRecord(dek,meta,operation==='delete'?{tombstone:true}:payload);
   const m={mutationId,entityType,entityId,operation,expectedRevision,encryptedPayloadBase64:pack(encrypted),encryptionVersion:1,keyEpoch:epoch};
   if(expectedRevision>0&&basePayload!==undefined){
    const base=await E.encryptRecord(dek,{...meta,revision:expectedRevision},basePayload);
