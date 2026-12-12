@@ -99,3 +99,14 @@ The sync Edge Function source exposes two service-mediated actions (the function
 Each recipient/epoch envelope is immutable. Repeating the exact ciphertext from the same sender is idempotent; different bytes or sender for an already-populated recipient+epoch are rejected. Rotation must use a new epoch, never overwrite a prior envelope.
 
 Operational status at this commit: migration was applied to the configured Supabase project; Edge Function action changes are committed in this branch but have **not** been deployed. Existing client does not yet orchestrate account DEK creation, per-device envelope distribution, recovery, or encrypted rv1/outbox sync. E2EE is not enabled end-to-end.
+
+
+## Account epoch authority and local DEK persistence
+
+- `private.account_key_epochs` stores a per-account monotonic current epoch.
+- `account_epoch_set` delegates to `set_account_key_epoch`: first initialization is epoch 1; later advances must be exactly current+1. Repeating the current epoch is idempotent; arbitrary jumps and rollback are rejected.
+- Envelope writes are now restricted to the account's current epoch. The envelope row for a recipient+epoch remains immutable (exact same sender+ciphertext retry is idempotent).
+- `RavandSync.setAccountKeyEpoch`, `putAccountKeyEnvelope`, and `getAccountKeyEnvelopes` expose the client calls.
+- `RavandE2EEv1.persistAccountDek/loadAccountDek/listAccountDekEpochs` persist only non-extractable AES-GCM CryptoKey objects in IndexedDB. Raw DEK bytes are not persisted by these methods. IndexedDB structured-clone support is a platform requirement; failure must stop E2EE rather than downgrade.
+
+Supabase live project was migrated for epoch authority and the sync Edge Function was deployed (active version 9, JWT verification remains enabled). This still does not activate encrypted entity sync: no application-level DEK bootstrap/rotation coordinator or rv1 payload conversion has been wired into the UI/data store, and no authenticated multi-device E2E test has been run.
