@@ -12,7 +12,7 @@ async function bootstrap(client,session){
  if(!crypto?.subtle||!indexedDB)throw Error('این مرورگر WebCrypto یا ذخیره‌سازی امن کلید را پشتیبانی نمی‌کند.');
  if(!crypto.randomUUID)throw Error('مولد شناسه امن این مرورگر در دسترس نیست.');
  const recovery=new Uint8Array(32);crypto.getRandomValues(recovery);const recoveryB64=b64(recovery);
- const saved=window.prompt('این کلید بازیابی ۳۲ بایتی را در جای امن و خارج از گوشی ذخیره کن. گم‌شدن آن ممکن است بازیابی دستگاه را دشوار کند. برای ادامه، متن را کپی کن:',recoveryB64);
+ const saved=window.prompt('این کلید بازیابی ۳۲ بایتی را در جای امن و خارج از گوشی ذخیره کن. برای ادامه متن را دقیقاً وارد کن:',recoveryB64);
  if(saved===null||saved!==recoveryB64)throw Error('ثبت دستگاه لغو شد؛ کلید بازیابی را دقیقاً ذخیره و تأیید کن.');
  let ed,x;
  try{
@@ -29,7 +29,7 @@ async function bootstrap(client,session){
  await call(session,{action:'recover',challengeId:issued.challengeId,recoverySecret:recoveryB64});
  const sig=await crypto.subtle.sign({name:'Ed25519'},signingPrivate,new TextEncoder().encode(issued.deviceSigningMessage));
  await call(session,{action:'complete',challengeId:issued.challengeId,signature:b64(sig)});
- return {deviceId,signingFingerprint:issued.deviceSigningMessage?b64(await crypto.subtle.digest('SHA-256',edPub)):''};
+ return {deviceId,signingFingerprint:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',edPub)),b=>b.toString(16).padStart(2,'0')).join('')};
 }
 async function requestApproval(session){
  if(!session)throw Error('ابتدا وارد حساب شو.');
@@ -38,7 +38,7 @@ async function requestApproval(session){
  const signingPrivate=await crypto.subtle.importKey('pkcs8',edPriv,{name:'Ed25519'},false,['sign']),agreementPrivate=await crypto.subtle.importKey('pkcs8',xPriv,{name:'X25519'},false,['deriveBits']);
  const issued=await call(session,{action:'issue',deviceId,signingPublicKey:b64(edPub),agreementPublicKey:b64(xPub),deviceLabel:'Ravand additional device',platform:'webcrypto',bootstrapFirstDevice:false});
  await save({deviceId,userId:session.user.id,signingPrivate,agreementPrivate,signingPublic:b64(edPub),agreementPublic:b64(xPub),registrationMessage:issued.deviceSigningMessage,createdAt:Date.now()});
- return {deviceId,challengeId:issued.challengeId,qrPayload:JSON.stringify(issued.qrPayload),expiresAtEpoch:issued.expiresAtEpoch};
+ return {deviceId,challengeId:issued.challengeId,qrPayload:JSON.stringify({version:1,challengeId:issued.challengeId,deviceId}),expiresAtEpoch:issued.expiresAtEpoch};
 }
 async function approve(session,challengeId,approverDeviceId){
  const local=await load(approverDeviceId);if(!local||local.userId!==session.user.id)throw Error('کلید خصوصی دستگاه تأییدکننده در این مرورگر پیدا نشد.');
