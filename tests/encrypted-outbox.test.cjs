@@ -4,3 +4,6 @@ test('outbox encryption occurs before durable insertion and requires nonextracta
 test('cloud entity ids and retry mutation ids are UUIDs; plaintext value is not serialized to row',()=>{assert.match(source,/cloud_entity_uuid_required/);assert.match(source,/outboxId:accountId\+':'+mutationId/);assert.match(source,/wire:item/);assert.doesNotMatch(source,/wire:\s*value/);});
 test('pending mutations are only removed through explicit acknowledgement',()=>{assert.match(source,/async function acknowledge/);assert.match(source,/os\.delete\(accountId\+':'+id\)/);assert.match(source,/async function markAttempt/);});
 test('existing account-key stores are preserved during DB version upgrade',()=>{assert.match(source,/for\(const s of \['deks','local-wraps'\]/);assert.match(source,/indexedDB\.open\(DB,VERSION\)/);});
+
+test('AAD revision is next entity revision and base snapshot uses expected revision',()=>{assert.match(source,/revision:revision\+1,operation/);assert.match(source,/\.\.\.metadata,revision,operation:'upsert'/);});
+test('retry schedule filters future-due rows and count includes all pending rows',()=>{assert.match(source,/nextAttemptAt<=Date\.now\(\)/);assert.match(source,/async function count\(accountId\)/);});
