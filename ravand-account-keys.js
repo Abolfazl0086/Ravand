@@ -17,6 +17,7 @@
   const accountId=session.user.id,device=await localDevice(accountId,deviceId);
   const epochInfo=await root.RavandSync.getAccountKeyEpoch(session,deviceId);
   const currentEpoch=epochInfo?.current_epoch??null;
+  if(currentEpoch!==null&&currentEpoch>1)throw Error('account_already_rotated; use_current_epoch_enrollment');
   const existing=await root.RavandE2EEv1.loadAccountDek(accountId,1);
   const existingWrap=await getSelfWrap(accountId,1,deviceId);
   if(existing&&existingWrap){
@@ -47,6 +48,8 @@
   assert(typeof targetDeviceId==='string'&&targetDeviceId.length>0&&targetDeviceId!==sourceDeviceId,'invalid_target_device');
   assert(Number.isInteger(epoch)&&epoch>=1,'invalid_epoch');
   const accountId=session.user.id,source=await localDevice(accountId,sourceDeviceId);
+  const current=await root.RavandSync.getAccountKeyEpoch(session,sourceDeviceId);
+  assert(current?.current_epoch===epoch,'requested_epoch_is_not_current');
   const localWrap=await getSelfWrap(accountId,epoch,sourceDeviceId);
   assert(localWrap?.envelope,'local_self_envelope_missing; key recovery required');
   const opened=await root.RavandE2EEv1.unwrapAccountDek(localWrap.envelope,source.agreementPrivate,{accountId,epoch,senderDeviceId:sourceDeviceId,targetDeviceId:sourceDeviceId});
@@ -67,11 +70,13 @@
  }
  async function receiveLatestEnvelope(session,deviceId){
   requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
-  const result=await root.RavandSync.getAccountKeyEnvelopes(session,deviceId);
+  const authority=await root.RavandSync.getAccountKeyEpoch(session,deviceId);
+  const epoch=Number(authority?.current_epoch);
+  assert(Number.isInteger(epoch)&&epoch>=1,'account_key_epoch_not_initialized');
+  const result=await root.RavandSync.getAccountKeyEnvelopes(session,deviceId,epoch);
   const items=Array.isArray(result?.envelopes)?result.envelopes:[];
-  assert(items.length>0,'no_account_key_envelopes_for_device');
-  items.sort((a,b)=>Number(b.epoch)-Number(a.epoch));
-  const latest=items[0],epoch=Number(latest.epoch);
+  assert(items.length>0,'no_envelope_for_authoritative_epoch');
+  const latest=items[0];
   const existing=await root.RavandE2EEv1.loadAccountDek(session.user.id,epoch);
   if(existing)return {accepted:false,alreadyPresent:true,epoch};
   const accepted=await acceptEnvelope(session,deviceId,latest);
