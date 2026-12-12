@@ -75,6 +75,17 @@ async function verify(e,type){
 }
 function friendly(e){const s=String(e?.message||e||'خطای ناشناخته');if(/anonymous.*disabled|anonymous sign-ins.*disabled/i.test(s))return 'ورود مهمان در Supabase فعال نیست؛ Anonymous Sign-Ins را فعال کن.';if(/rate limit/i.test(s))return 'محدودیت ارسال کد؛ کمی بعد دوباره تلاش کن.';if(/invalid.*otp|otp.*expired/i.test(s))return 'کد نادرست یا منقضی شده است.';return s}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function guest(){
+ if(busy)return;
+ busy=true;msg('در حال ساخت حساب مهمان…');
+ try{
+  const {data,error}=await client.auth.signInAnonymously();
+  if(error)throw error;
+  session=data.session;mode='email';render();
+  msg('حساب مهمان فعال شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را به حساب متصل کن.','ok');
+  window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
+ }catch(e){msg(friendly(e),'error')}finally{busy=false}
+}
 async function init(){
  mount();if(!window.supabase?.createClient){msg('کتابخانه Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن.','error');return}
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage,storageKey:'ravand-auth-v1'}});
