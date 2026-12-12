@@ -54,9 +54,7 @@ async function recoverApproval(session,challengeId,recoverySecret){
  if(typeof recoverySecret!=='string')throw Error('invalid_recovery_secret');
  let raw;try{raw=Uint8Array.from(atob(recoverySecret),c=>c.charCodeAt(0))}catch{throw Error('invalid_recovery_secret_base64')}
  if(raw.length!==32||btoa(String.fromCharCode(...raw))!==recoverySecret)throw Error('recovery_secret_must_be_canonical_32_byte_base64');
- const result=await call(session,{action:'recover',challengeId,recoverySecret});
- raw.fill(0);
- return result;
+ try{return await call(session,{action:'recover',challengeId,recoverySecret});}finally{raw.fill(0);}
 }
 async function completeApproved(session,challengeId,deviceId){
  const local=await load(deviceId);if(!local||local.userId!==session.user.id||!local.registrationMessage)throw Error('کلید یا پیام ثبت این دستگاه پیدا نشد.');
