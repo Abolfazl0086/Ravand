@@ -4,7 +4,7 @@
  */
 (function(root){
  'use strict';
- const DB='ravand-e2ee-v1',VERSION=4,STORE='sync-outbox';
+ const DB='ravand-e2ee-v1',VERSION=5,STORE='sync-outbox';
  const assert=(v,c)=>{if(!v)throw Error(c);};
  const uuid=()=>crypto.randomUUID();
  const validUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
