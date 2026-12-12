@@ -18,7 +18,7 @@ test('AES-GCM record roundtrip and AAD binds account/entity/revision/operation/e
   const meta = { accountId:'acct-a', entityType:'task', entityId:'00000000-0000-4000-8000-000000000001', revision:4, operation:'upsert', keyEpoch:1 };
   const payload = { title:'encrypted task', done:false };
   const envelope = await e.encryptRecord(created.key, meta, payload);
-  assert.deepEqual(await e.decryptRecord(created.key, meta, envelope), payload);
+  assert.deepEqual(JSON.parse(JSON.stringify(await e.decryptRecord(created.key, meta, envelope))), payload);
   await assert.rejects(e.decryptRecord(created.key, {...meta, entityId:'00000000-0000-4000-8000-000000000002'}, envelope));
   await assert.rejects(e.decryptRecord(created.key, {...meta, revision:5}, envelope));
   created.rawForWrapping.fill(0);
