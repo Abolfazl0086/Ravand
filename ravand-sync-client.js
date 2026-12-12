@@ -22,6 +22,13 @@ async function pull(session,deviceId,cursor='0',upperBound=null,limit=200){
  return request(session,{action:'pull',deviceId,cursor:String(cursor),upperBound:upperBound===null?null:String(upperBound),limit});
 }
 async function ack(session,deviceId,cursor){device(deviceId);if(!/^(0|[1-9][0-9]{0,18})$/.test(String(cursor)))throw Error('Cursor نامعتبر است.');return request(session,{action:'ack',deviceId,cursor:String(cursor)})}
-async function conflicts(session,deviceId,limit=50,afterCreatedAt=null,afterId=null){device(deviceId);if(!Number.isInteger(limit)||limit<1||limit>100)throw Error('Limit نامعتبر است.');return request(session,{action:'conflicts_list',deviceId,limit,afterCreatedAt,afterId})}
-window.RavandSync={protocolVersion,push,pull,ack,conflicts};
+async function conflicts(session,deviceId,limit=50,afterCreatedAt=null,afterId=null){device(deviceId);if(!Number.isInteger(limit)||limit<1||limit>100)throw Error('Limit نامعتبر است.');if((afterCreatedAt==null)!==(afterId==null))throw Error('Conflict cursor باید جفتی ارسال شود.');return request(session,{action:'conflicts_list',deviceId,limit,afterCreatedAt,afterId})}
+async function resolveConflict(session,deviceId,{conflictId,resolutionId,strategy,mergedPayload=null,mergedEncryptedPayloadBase64=null,mergedEncryptionVersion=null,mergedKeyEpoch=null,mergedOperation=null}){
+ device(deviceId);if(!['keep_server','keep_client','merged'].includes(strategy))throw Error('راهبرد حل تعارض نامعتبر است.');
+ if(strategy==='merged'&&mergedPayload==null&&mergedEncryptedPayloadBase64==null)throw Error('برای merged باید payload ادغام‌شده ارائه شود.');
+ return request(session,{action:'conflict_resolve',deviceId,conflictId,resolutionId,strategy,mergedPayload,mergedEncryptedPayloadBase64,mergedEncryptionVersion,mergedKeyEpoch,mergedOperation});
+}
+async function getEnvelopes(session,deviceId,limit=100,afterId=null){device(deviceId);if(!Number.isInteger(limit)||limit<1||limit>200)throw Error('Limit نامعتبر است.');return request(session,{action:'envelopes_get',deviceId,limit,afterId});}
+async function putEnvelope(session,deviceId,{targetDeviceId,attachmentId,keyEpoch,envelopeVersion,algorithmSuiteVersion,encryptedKeyEnvelopeBase64}){device(deviceId);if(typeof encryptedKeyEnvelopeBase64!=='string'||encryptedKeyEnvelopeBase64.length>21848)throw Error('Envelope نامعتبر یا بیش از حد بزرگ است.');return request(session,{action:'envelope_put',deviceId,targetDeviceId,attachmentId,keyEpoch,envelopeVersion,algorithmSuiteVersion,encryptedKeyEnvelopeBase64});}
+window.RavandSync={protocolVersion,push,pull,ack,conflicts,resolveConflict,getEnvelopes,putEnvelope};
 })();
