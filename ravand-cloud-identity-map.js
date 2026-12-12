@@ -3,7 +3,7 @@
  */
 (function(root){
  'use strict';
- const DB='ravand-e2ee-v1',VERSION=4,IDENTITIES='cloud-identities';
+ const DB='ravand-e2ee-v1',VERSION=5,IDENTITIES='cloud-identities';
  const assert=(v,c)=>{if(!v)throw Error(c);};
  const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('deks'))d.createObjectStore('deks');if(!d.objectStoreNames.contains('local-wraps'))d.createObjectStore('local-wraps');if(!d.objectStoreNames.contains('sync-outbox')){const o=d.createObjectStore('sync-outbox',{keyPath:'outboxId'});o.createIndex('byAccount','accountId',{unique:false});o.createIndex('byAccountStatus','accountStatus',{unique:false});}if(!d.objectStoreNames.contains(IDENTITIES)){const o=d.createObjectStore(IDENTITIES,{keyPath:'localKey'});o.createIndex('byCloudId','cloudId',{unique:true});o.createIndex('byAccountType','accountTypeKey',{unique:false});}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('identity_db_upgrade_blocked'));});}
