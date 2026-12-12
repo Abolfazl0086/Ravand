@@ -87,3 +87,15 @@ They cannot safely store account-DEK envelopes. Do not overload attachment_id wi
 ## Implementation status
 
 This branch adds a pure WebCrypto client primitive module. It does not initialize accounts, persist DEKs, modify rv1, upload envelopes, or activate sync. Those integrations remain intentionally gated until account-envelope storage and recovery format are approved and tested.
+
+
+## Account-key envelope API (Edge Function source contract)
+
+The sync Edge Function source exposes two service-mediated actions (the function must be deployed before clients can use them):
+
+- `account_envelope_put`: `deviceId`, `targetDeviceId`, `epoch`, `envelopeVersion: 1`, `algorithmSuiteVersion: 1`, and `encryptedDekEnvelopeBase64`.
+- `account_envelopes_get`: `deviceId`, optional `epoch`; returns envelopes only for the active requesting device.
+
+Each recipient/epoch envelope is immutable. Repeating the exact ciphertext from the same sender is idempotent; different bytes or sender for an already-populated recipient+epoch are rejected. Rotation must use a new epoch, never overwrite a prior envelope.
+
+Operational status at this commit: migration was applied to the configured Supabase project; Edge Function action changes are committed in this branch but have **not** been deployed. Existing client does not yet orchestrate account DEK creation, per-device envelope distribution, recovery, or encrypted rv1/outbox sync. E2EE is not enabled end-to-end.
