@@ -31,5 +31,25 @@ async function bootstrap(client,session){
  await call(session,{action:'complete',challengeId:issued.challengeId,signature:b64(sig)});
  return {deviceId,signingFingerprint:issued.deviceSigningMessage?b64(await crypto.subtle.digest('SHA-256',edPub)):''};
 }
+async function requestApproval(session){
+ if(!session)throw Error('ابتدا وارد حساب شو.');
+ const ed=await crypto.subtle.generateKey({name:'Ed25519'},true,['sign','verify']),x=await crypto.subtle.generateKey({name:'X25519'},true,['deriveBits']);
+ const edPub=await crypto.subtle.exportKey('raw',ed.publicKey),edPriv=await crypto.subtle.exportKey('pkcs8',ed.privateKey),xPub=await crypto.subtle.exportKey('raw',x.publicKey),xPriv=await crypto.subtle.exportKey('pkcs8',x.privateKey),deviceId=uuid();
+ const signingPrivate=await crypto.subtle.importKey('pkcs8',edPriv,{name:'Ed25519'},false,['sign']),agreementPrivate=await crypto.subtle.importKey('pkcs8',xPriv,{name:'X25519'},false,['deriveBits']);
+ const issued=await call(session,{action:'issue',deviceId,signingPublicKey:b64(edPub),agreementPublicKey:b64(xPub),deviceLabel:'Ravand additional device',platform:'webcrypto',bootstrapFirstDevice:false});
+ await save({deviceId,userId:session.user.id,signingPrivate,agreementPrivate,signingPublic:b64(edPub),agreementPublic:b64(xPub),registrationMessage:issued.deviceSigningMessage,createdAt:Date.now()});
+ return {deviceId,challengeId:issued.challengeId,qrPayload:JSON.stringify(issued.qrPayload),expiresAtEpoch:issued.expiresAtEpoch};
+}
+async function approve(session,challengeId,approverDeviceId){
+ const local=await load(approverDeviceId);if(!local||local.userId!==session.user.id)throw Error('کلید خصوصی دستگاه تأییدکننده در این مرورگر پیدا نشد.');
+ const inspected=await call(session,{action:'inspect',challengeId,approverDeviceId});
+ const signature=await crypto.subtle.sign({name:'Ed25519'},local.signingPrivate,new TextEncoder().encode(inspected.approvalSigningMessage));
+ return await call(session,{action:'approve',challengeId,approverDeviceId,signature:b64(signature)});
+}
+async function completeApproved(session,challengeId,deviceId){
+ const local=await load(deviceId);if(!local||local.userId!==session.user.id||!local.registrationMessage)throw Error('کلید یا پیام ثبت این دستگاه پیدا نشد.');
+ const sig=await crypto.subtle.sign({name:'Ed25519'},local.signingPrivate,new TextEncoder().encode(local.registrationMessage));
+ return await call(session,{action:'complete',challengeId,signature:b64(sig)});
+}
 window.RavandDevice={bootstrap,requestApproval,approve,completeApproved,all};
 })();
