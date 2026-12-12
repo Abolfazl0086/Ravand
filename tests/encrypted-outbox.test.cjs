@@ -10,3 +10,5 @@ test('retry schedule filters future-due rows and count includes all pending rows
 
 test('push drain acknowledges only server-confirmed applied mutations and blocks conflicts',()=>{assert.match(source,/result\.status==='applied'/);assert.match(source,/result\.status==='duplicate'&&result\.original_status==='applied'/);assert.match(source,/markServerOutcome\(accountId,blocked\)/);assert.match(source,/root\.RavandSync\.push\(session,deviceId/);});
 test('transport drain enforces account and device binding',()=>{assert.match(source,/session\?\.user\?\.id===accountId/);assert.match(source,/outbox_device_mismatch/);});
+
+test('pending scan filters due retries before limiting to avoid starvation',()=>{assert.match(source,/getAll\(accountId\)/);assert.match(source,/nextAttemptAt<=Date\.now\(\)[\s\S]*\.slice\(0,limit\)/);});
