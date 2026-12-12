@@ -81,9 +81,15 @@ Sender generates a fresh ephemeral X25519 keypair and salt+nonce per envelope. R
 
 The dedicated `private.account_key_envelopes` table and account-envelope RPCs are present in migrations `202612120001` and `202612120002`; attachment envelope storage is separate and must not be overloaded. The account RPCs enforce active sync-device membership, recipient scoping, sender audit, immutable recipient/epoch rows, and service-role-only execution. Account envelopes are pinned to the authoritative current epoch. Device revocation/row cleanup and rotation orchestration remain operational policy work.
 
-## Implementation status
+## Implementation status (main branch as of 2026-12-12)
 
-This branch adds a pure WebCrypto client primitive module. It does not initialize accounts, persist DEKs, modify rv1, upload envelopes, or activate sync. Those integrations remain intentionally gated until account-envelope storage and recovery format are approved and tested.
+- Email OTP sign-in/account creation and anonymous guest sign-in are implemented in the account overlay.
+- The client calls the idempotent `bootstrap_current_user` RPC after restored sessions, OTP verification, and guest creation; this provisions profile, preferences, and sync-account rows.
+- First-device trusted registration is available to guest and email-authenticated identities only when the database confirms no device/trust record exists. The recovery secret is user-confirmed; existing accounts must use approved-device/recovery paths.
+- Trusted-device registration, account DEK primitives/coordinator, IndexedDB non-extractable CryptoKey persistence, and strict E2EE sync adapter are present.
+- The auth/device/E2EE groundwork was merged to `main` in PRs #62–#65. The live Sync Edge Function is ACTIVE v11 and device-registration is ACTIVE v6; JWT verification is enabled.
+- Account DEK initialization/sharing is still gated and not connected to a complete account onboarding action. Most importantly, actual `rv1` task/project data is not yet converted into encrypted per-entity mutations; there is no durable encrypted outbox or automatic push/pull scheduler.
+- Recovery-secret-to-DEK recovery, epoch rotation/re-encryption, historical epoch transfer, and real browser/Android WebView + multi-device E2E tests remain incomplete. Therefore do not advertise Ravand's existing task/project data as E2EE-synced yet.
 
 
 ## Account-key envelope API (Edge Function source contract)
@@ -95,7 +101,7 @@ The sync Edge Function source exposes two service-mediated actions (the function
 
 Each recipient/epoch envelope is immutable. Repeating the exact ciphertext from the same sender is idempotent; different bytes or sender for an already-populated recipient+epoch are rejected. Rotation must use a new epoch, never overwrite a prior envelope.
 
-Operational status: the dedicated account-envelope and epoch migrations have been applied to the configured Supabase project. The Sync Edge Function is deployed with JWT verification enabled (version 10). The client has a gated account-key coordinator for first-device initialization, self-envelope recovery, and explicit approved-device sharing/acceptance. This coordinator is not wired to a user-facing account flow and does not activate encrypted rv1/outbox sync. A reviewed recovery-secret format, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding.
+Operational status: the dedicated account-envelope and epoch migrations have been applied to the configured Supabase project. The Sync Edge Function is deployed ACTIVE v11 with JWT verification enabled; the device-registration Edge Function is ACTIVE v6 with JWT verification enabled. The client has a gated account-key coordinator for first-device initialization, self-envelope recovery, and explicit approved-device sharing/acceptance. This coordinator is not wired to a user-facing account flow and does not activate encrypted rv1/outbox sync. A reviewed recovery-secret format, account-wide rotation/re-encryption workflow, and authenticated multi-device E2E tests remain outstanding.
 
 
 ## Account epoch authority and local DEK persistence
