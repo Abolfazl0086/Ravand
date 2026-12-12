@@ -172,7 +172,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.rpc("put_account_key_envelope", {
         p_user_id: userId, p_source_device_id: body.deviceId, p_target_device_id: body.targetDeviceId,
         p_epoch: body.epoch, p_envelope_version: body.envelopeVersion,
-        p_algorithm_suite_version: body.algorithmSuiteVersion, p_encrypted_dek_envelope: "\\\\x" + toHex(envelope),
+        p_algorithm_suite_version: body.algorithmSuiteVersion, p_encrypted_dek_envelope: "\\x" + toHex(envelope),
       });
       if (error) {
         console.error("Account envelope write rejected:", error.code ?? "database_error");
