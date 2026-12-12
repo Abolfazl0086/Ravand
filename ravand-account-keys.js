@@ -16,15 +16,20 @@
   assert(explicitFirstDeviceConfirmation===true,'first_device_confirmation_required');
   const accountId=session.user.id,device=await localDevice(accountId,deviceId);
   const existing=await root.RavandE2EEv1.loadAccountDek(accountId,1);
-  if(existing){return {initialized:false,epoch:1,reason:'local_epoch_key_exists'};}
   const existingWrap=await getSelfWrap(accountId,1,deviceId);
-  if(existingWrap)throw Error('local_dek_key_missing_but_self_envelope_exists; use recovery workflow');
+  if(existing&&existingWrap)return {initialized:false,epoch:1,reason:'local_epoch_key_exists'};
+  if(existing&&!existingWrap)throw Error('local_dek_exists_without_self_envelope; cannot_export_nonextractable_key');
+  if(existingWrap&&!existing){
+   const restored=await root.RavandE2EEv1.unwrapAccountDek(existingWrap.envelope,device.agreementPrivate,{accountId,epoch:1,senderDeviceId:deviceId,targetDeviceId:deviceId});
+   try{await root.RavandE2EEv1.persistAccountDek(accountId,1,restored.key);return {initialized:false,epoch:1,restoredFromLocalSelfEnvelope:true};}
+   finally{restored.raw.fill(0);}
+  }
   await root.RavandSync.setAccountKeyEpoch(session,deviceId,1);
   const created=await root.RavandE2EEv1.createDek();
   try{
    const selfEnvelope=await root.RavandE2EEv1.wrapAccountDek(created.rawForWrapping,unb64(device.agreementPublic),{accountId,epoch:1,senderDeviceId:deviceId,targetDeviceId:deviceId});
-   await root.RavandE2EEv1.persistAccountDek(accountId,1,created.key);
    await saveSelfWrap(accountId,1,deviceId,selfEnvelope);
+   await root.RavandE2EEv1.persistAccountDek(accountId,1,created.key);
    return {initialized:true,epoch:1,selfEnvelopeStored:true};
   }finally{created.rawForWrapping.fill(0);}
  }
