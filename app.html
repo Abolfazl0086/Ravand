@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="ravand-version" content="60">
-<meta name="ravand-version-name" content="4.17">
+<meta name="ravand-version" content="61">
+<meta name="ravand-version-name" content="4.18">
 <meta name="theme-color" content="#167b6d">
 <title>Ravand</title>
 <link rel="icon" type="image/svg+xml" href="./icons/ravand.svg">
@@ -1727,5 +1727,31 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
 
 
 
+<!-- Ravand Android OTA auto-check v1 -->
+<script>
+(function(){
+ if(document.body.dataset.appMode!=='android')return;
+ var current=Number(document.querySelector('meta[name="ravand-version"]')?.content||0);
+ if(!current||window.__ravandAutoOtaStarted)return;window.__ravandAutoOtaStarted=true;
+ setTimeout(async function(){
+  try{
+   var response=await fetch('https://abolfazl0086.github.io/Ravand/app.html?ota='+Date.now(),{cache:'no-store'});
+   if(!response.ok)return;
+   var html=await response.text(),match=html.match(/name="ravand-version"\s+content="(\d+)"/),remote=match?Number(match[1]):0;
+   if(remote<=current||html.length<180000||!html.includes('</html>')||!/<body\b[^>]*\bdata-app-mode\s*=\s*["']android["']/i.test(html))return;
+   var rejected=Number(localStorage.getItem('ravand-ota-bad')||0);if(remote<=rejected)return;
+   var prior=localStorage.getItem('ravand-ota-html'),priorV=localStorage.getItem('ravand-ota-v'),priorActive=localStorage.getItem('ravand-ota-active');
+   try{
+    localStorage.setItem('ravand-ota-prev-html',document.documentElement.outerHTML);
+    localStorage.setItem('ravand-ota-html',html);localStorage.setItem('ravand-ota-v',String(remote));localStorage.setItem('ravand-ota-active','1');
+   }catch(storageError){
+    try{if(prior===null)localStorage.removeItem('ravand-ota-html');else localStorage.setItem('ravand-ota-html',prior);if(priorV===null)localStorage.removeItem('ravand-ota-v');else localStorage.setItem('ravand-ota-v',priorV);if(priorActive===null)localStorage.removeItem('ravand-ota-active');else localStorage.setItem('ravand-ota-active',priorActive)}catch(restoreError){}
+    return;
+   }
+   document.open();document.write(html);document.close();
+  }catch(otaError){console.warn('Ravand OTA check skipped',otaError)}
+ },1200);
+})();
+</script>
 </body>
 </html>
