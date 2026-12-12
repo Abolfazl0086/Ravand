@@ -1494,7 +1494,8 @@ const h=location.hash.slice(1);if(h&&(h in TITLES||["home","today","projects"].i
     }
     if(b.dataset.mdone){const p=project(S.pid),m=(p.milestones||[]).find(x=>idEq(x.id,b.dataset.mdone));if(m)m.done=!m.done;render();return}
     if(b.dataset.mdelete){const p=project(S.pid);p.milestones=(p.milestones||[]).filter(x=>!idEq(x.id,b.dataset.mdelete));render();return}
-    if(b.dataset.profileToggle){e.preventDefault();S.view=S.view==='profile'?'home':'profile';location.hash=S.view;render();return}\n    if(b.dataset.notify||(b.classList&&b.classList.contains('bell'))){const ov=q('#ov'),md=q('#md');if(ov&&ov.classList.contains('on')&&md&&md.dataset.modalKind==='notifications'){close();return}notifications();return}
+    if(b.dataset.profileToggle){e.preventDefault();S.view=S.view==='profile'?'home':'profile';location.hash=S.view;render();return}
+    if(b.dataset.notify||(b.classList&&b.classList.contains('bell'))){const ov=q('#ov'),md=q('#md');if(ov&&ov.classList.contains('on')&&md&&md.dataset.modalKind==='notifications'){close();return}notifications();return}
     if(b.dataset.themeToggle){S.theme=S.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save();render();return}
     if(b.id==='backup'){await exportBackup();return}
     if(b.id==='restoreBtn'){q('#restoreFile').click();return}
