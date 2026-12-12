@@ -2,7 +2,8 @@
 'use strict';
 const URL='https://yubzeruocbthzrgnenqh.supabase.co',KEY='sb_publishable_S39Y292pmmI2gZNCqvWZkg_s7qO2t5s';
 let client=null,session=null,mode='email',busy=false,pendingEmail=null;const provisionedUsers=new Set(),provisioningUsers=new Map();
-const css=`
+const css=`#rv-auth-card .rv-entry-choices{display:block;margin-top:16px}#rv-auth-card .rv-entry-choices .rv-actions{grid-template-columns:1fr;gap:10px}#rv-auth-card .rv-entry-choices button{min-height:52px;font-weight:650}#rv-auth-card .rv-entry-choices #rv-auth-guest{background:#20c99b;color:#04271f;border:0;font-weight:800}
+
 #rv-auth-overlay{position:fixed;inset:0;z-index:100000;background:#0009;backdrop-filter:blur(7px);display:none;place-items:center;padding:16px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
 #rv-auth-card{width:min(520px,100%);max-height:min(92dvh,860px);overflow:auto;background:linear-gradient(155deg,var(--card,#10211f),var(--side,#0b1917));color:var(--tx,#f0f7f5);border:1px solid color-mix(in srgb,var(--ac,#31e6c0) 24%,var(--bd,#1d3732));border-radius:28px;padding:24px;box-shadow:0 28px 90px #0009}
 #rv-auth-card .rv-profile-head{display:flex;align-items:center;gap:14px;padding:18px 16px;margin:12px 0 18px;border:1px solid var(--bd);border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 12%,var(--card2)),var(--card2))}
@@ -54,13 +55,19 @@ function render(){
   if(mode==='link'&&!u.is_anonymous){msg('این حساب ایمیلی دارد.')}else if(mode==='link'){emailForm(true)}
   return;
  }
- const intro=el('p',{},'ورود با کد یک‌بارمصرف ایمیل یا استفاده از حساب مهمان.');
- const form=el('div');form.innerHTML='<label for="rv-auth-email">ایمیل</label><input id="rv-auth-email" type="email" autocomplete="email" placeholder="name@example.com" required><div class="rv-actions"><button class="primary" id="rv-auth-send">ارسال کد ورود / افتتاح حساب</button><button id="rv-auth-guest">ادامه به‌صورت مهمان</button></div>';
- b.append(intro,form);form.querySelector('#rv-auth-send').onclick=sendOtp;form.querySelector('#rv-auth-guest').onclick=guest;
+ const intro=el('p',{},'برای ادامه یکی از سه روش زیر را انتخاب کن.');
+ const form=el('div',{class:'rv-entry-choices'});
+ form.innerHTML='<div class="rv-actions"><button class="primary" id="rv-auth-guest">ورود به‌صورت مهمان</button><button id="rv-auth-signin">ورود به حساب</button><button id="rv-auth-signup">ثبت‌نام حساب جدید</button></div><p class="rv-account-foot">حساب مهمان بدون ایمیل ساخته می‌شود. برای همگام‌سازی چنددستگاهی، بعداً می‌توانی آن را به ایمیل پیوند بدهی.</p>';
+ b.append(intro,form);
+ form.querySelector('#rv-auth-guest').onclick=guest;
+ form.querySelector('#rv-auth-signin').onclick=()=>{mode='signin';emailForm(false)};
+ form.querySelector('#rv-auth-signup').onclick=()=>{mode='signup';emailForm(false)};
 }
 function emailForm(link){
- const b=body();b.replaceChildren();b.append(el('p',{},'ایمیل را وارد کن تا حساب مهمان به حساب ایمیلی تبدیل شود.'));
- const f=el('div');f.innerHTML='<label for="rv-auth-email">ایمیل</label><input id="rv-auth-email" type="email" autocomplete="email" placeholder="name@example.com" required><div class="rv-actions"><button class="primary" id="rv-auth-send">ارسال کد</button><button id="rv-auth-back">بازگشت</button></div>';b.append(f);f.querySelector('#rv-auth-send').onclick=sendOtp;f.querySelector('#rv-auth-back').onclick=()=>{mode='email';render();msg('')};
+ const b=body();b.replaceChildren();
+ const title=link?'ایمیل را وارد کن تا حساب مهمان به حساب ایمیلی تبدیل شود.':mode==='signup'?'برای ثبت‌نام حساب جدید، ایمیلت را وارد کن.':'برای ورود، ایمیل حسابی را که قبلاً ساخته‌ای وارد کن.';
+ b.append(el('p',{},title));
+ const f=el('div');f.innerHTML='<label for="rv-auth-email">ایمیل</label><input id="rv-auth-email" type="email" autocomplete="email" placeholder="name@example.com" required><div class="rv-actions"><button class="primary" id="rv-auth-send">'+(link?'ارسال کد پیوند':mode==='signup'?'ارسال کد ثبت‌نام':'ارسال کد ورود')+'</button><button id="rv-auth-back">بازگشت به انتخاب روش</button></div>';b.append(f);f.querySelector('#rv-auth-send').onclick=sendOtp;f.querySelector('#rv-auth-back').onclick=()=>{mode='email';render();msg('')};
 }
 function email(){return (document.getElementById('rv-auth-email')?.value||'').trim().toLowerCase()}
 async function sendOtp(){
@@ -70,8 +77,8 @@ async function sendOtp(){
    if(mode==='link'&&pendingEmail===e){const {error}=await client.auth.resend({type:'email_change',email:e});if(error)throw error}
    else{const {error}=await client.auth.updateUser({email:e});if(error)throw error;mode='link';pendingEmail=e}
   }else{
-   const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-   mode='email';pendingEmail=e;
+   const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:mode==='signup',emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+   pendingEmail=e;
   }
   const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
   b.querySelector('#rv-auth-verify').onclick=()=>verify(e,mode);b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
