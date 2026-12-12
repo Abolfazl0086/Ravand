@@ -4,13 +4,13 @@
  */
 (function(root){
  'use strict';
- const DB='ravand-e2ee-v1',VERSION=3,STORE='sync-outbox';
+ const DB='ravand-e2ee-v1',VERSION=4,STORE='sync-outbox';
  const assert=(v,c)=>{if(!v)throw Error(c);};
  const uuid=()=>crypto.randomUUID();
  const validUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  const enc=new TextEncoder();
  const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
- function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;for(const s of ['deks','local-wraps'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s);if(!d.objectStoreNames.contains(STORE)){const os=d.createObjectStore(STORE,{keyPath:'outboxId'});os.createIndex('byAccount','accountId',{unique:false});os.createIndex('byAccountStatus','accountStatus',{unique:false});}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('outbox_db_upgrade_blocked'));});}
+ function openDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;for(const s of ['deks','local-wraps'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s);if(!d.objectStoreNames.contains(STORE)){const os=d.createObjectStore(STORE,{keyPath:'outboxId'});os.createIndex('byAccount','accountId',{unique:false});os.createIndex('byAccountStatus','accountStatus',{unique:false});}if(!d.objectStoreNames.contains('cloud-identities')){const ids=d.createObjectStore('cloud-identities',{keyPath:'localKey'});ids.createIndex('byCloudId','cloudId',{unique:true});ids.createIndex('byAccountType','accountTypeKey',{unique:false});}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('outbox_db_upgrade_blocked'));});}
  function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||Error('transaction_aborted'));});}
  function entity(v){assert(typeof v==='string'&&v.length<=80&&/^[a-z][a-z0-9_-]*$/.test(v),'invalid_entity_type');return v;}
  function cloudId(v){assert(validUuid(v),'cloud_entity_uuid_required');return v;}
