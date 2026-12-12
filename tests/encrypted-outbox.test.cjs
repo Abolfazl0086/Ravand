@@ -7,3 +7,6 @@ test('existing account-key stores are preserved during DB version upgrade',()=>{
 
 test('AAD revision is next entity revision and base snapshot uses expected revision',()=>{assert.match(source,/revision:revision\+1,operation/);assert.match(source,/\.\.\.metadata,revision,operation:'upsert'/);});
 test('retry schedule filters future-due rows and count includes all pending rows',()=>{assert.match(source,/nextAttemptAt<=Date\.now\(\)/);assert.match(source,/async function count\(accountId\)/);});
+
+test('push drain acknowledges only server-confirmed applied mutations and blocks conflicts',()=>{assert.match(source,/result\.status==='applied'/);assert.match(source,/result\.status==='duplicate'&&result\.original_status==='applied'/);assert.match(source,/markServerOutcome\(accountId,blocked\)/);assert.match(source,/root\.RavandSync\.push\(session,deviceId/);});
+test('transport drain enforces account and device binding',()=>{assert.match(source,/session\?\.user\?\.id===accountId/);assert.match(source,/outbox_device_mismatch/);});
