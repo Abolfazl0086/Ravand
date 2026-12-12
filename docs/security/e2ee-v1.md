@@ -1,0 +1,89 @@
+# Ravand E2EE Protocol v1 (Draft / Client Crypto Contract)
+
+Status: implementation baseline, not yet enabled for production sync.
+Branch: feature/auth-email-otp-guest
+Date: 2026-12-12
+
+## Security goals and boundaries
+
+- Encrypt entity contents on the client before they enter the sync API.
+- Keep the account data-encryption key (DEK) unavailable to Supabase.
+- Authenticate ciphertext to its logical record and operation through AES-GCM AAD.
+- Permit trusted-device key transfer using ephemeral X25519 + HKDF-SHA-256 + AES-256-GCM.
+- Keep public routing metadata (entity type/id, revision, operation, epoch, device identifiers) visible to the sync service as required by its conflict/revision model. This is not metadata-hiding.
+
+Threat boundary: a trusted device that has received a DEK can retain it and decrypt data copied while trusted. Revocation cannot claw back old plaintext or old epochs; revocation requires a new epoch and rewrapping/re-encryption for remaining devices.
+
+## Suite identifiers
+
+- Protocol version: 1
+- Entity payload suite: AES-256-GCM, 96-bit random nonce, 128-bit tag.
+- Device agreement: X25519.
+- KDF: HKDF-SHA-256, 256-bit output.
+- DEK wrapping: AES-256-GCM, 96-bit random nonce, 128-bit tag.
+- Device signatures/approval remain Ed25519 in the existing device registration workflow.
+- Randomness: WebCrypto crypto.getRandomValues only.
+
+## Account key lifecycle
+
+1. A newly bootstrapped account creates a random 32-byte DEK for epoch 1.
+2. Import DEK as a non-extractable AES-GCM CryptoKey for ordinary encrypt/decrypt use.
+3. For device enrollment, export the 32-byte DEK only in the transient wrapping operation; wrap it to the approved target's X25519 public key. Do not persist raw DEK or plaintext export.
+4. Persist the imported non-extractable key in IndexedDB (structured-clone CryptoKey support required) keyed by account UUID + epoch. If unsupported, fail closed and do not silently fall back to localStorage.
+5. On recovery, derive a separate wrapping key from recovery secret via HKDF (never use recovery secret directly as AES key). A concrete recovery-envelope format and recovery UX must be reviewed before implementation; current device-registration recovery secret handling is not that protocol.
+6. Maintain an epoch counter. On device revocation, create a fresh DEK epoch, distribute to remaining active devices, and re-encrypt current records or create new epoch-bound versions. Historical ciphertext policy must be explicit.
+
+## Entity ciphertext envelope
+
+JSON transport shape:
+```json
+{
+  "protocolVersion": 1,
+  "suite": "A256GCM",
+  "keyEpoch": 1,
+  "nonceBase64": "<12 bytes>",
+  "ciphertextBase64": "<ciphertext followed by 16-byte GCM tag>"
+}
+```
+
+Canonical AAD is UTF-8 JSON array in this exact order:
+`["ravand-e2ee",1,accountId,entityType,entityId,revision,operation,keyEpoch]`
+
+All values are validated strings/integers; operation is one of upsert/delete/restore. Do not serialize arbitrary objects as AAD. Payload JSON is UTF-8 and should be canonicalized by a stable JSON canonicalization implementation before encryption if byte-level reproducibility is needed; GCM itself does not require deterministic plaintext serialization.
+
+Tombstones should encrypt minimal content or use authenticated empty payload; the operation remains in AAD and sync metadata.
+
+## Device DEK envelope
+
+Binary envelope v1 (base64 transport):
+- magic ASCII `RVE1`
+- 32-byte ephemeral X25519 public key (raw)
+- 32-byte HKDF salt
+- 12-byte AES-GCM nonce
+- AES-GCM ciphertext (32-byte DEK + 16-byte tag)
+
+HKDF info: UTF-8 `ravand/e2ee/account-dek-wrap/v1`.
+AAD canonical UTF-8 JSON array:
+`["ravand-e2ee-wrap",1,accountId,epoch,senderDeviceId,targetDeviceId]`
+
+Sender generates a fresh ephemeral X25519 keypair and salt+nonce per envelope. Recipient derives shared secret using its private agreement key and envelope ephemeral public key, then HKDF and GCM-decrypts. Verify sender/recipient identity and active-device approval outside this primitive before accepting envelope. This format is account-DEK envelope, not attachment-key envelope.
+
+## Sync integration contract
+
+- Push only encrypted payload fields: encryptedPayloadBase64, encryptionVersion=1, keyEpoch. No plaintext payload fallback for E2EE-enabled account.
+- Outbox records must be durable IndexedDB records with stable mutationId/batchId; retries reuse IDs. Delete only after server idempotent acknowledgement.
+- Apply pulled ciphertext to local state only after successful GCM verification/decryption and durable local write; acknowledge cursor only after local application is durable.
+- AAD mismatch, unknown epoch, malformed nonce/tag, or unsupported protocol must quarantine the record and block cursor advancement past it until explicit recovery/resolution.
+- Conflict strategies keep_server/keep_client/merged must operate on decrypted local models, then re-encrypt merged payload under the active epoch; never send merged plaintext to the Edge Function.
+- Local rv1 snapshot migration and anonymous-to-email upgrade must preserve account binding and must not upload pre-auth local data to a different authenticated account without explicit confirmation.
+
+## Current backend gap (verified against live project)
+
+The Edge Function supports encrypted sync payloads and key_epoch. However, the available envelope RPCs are named and scoped to attachment key envelopes:
+- put_attachment_key_envelope requires attachment_id and target device.
+- get_attachment_key_envelopes returns envelopes for attachments.
+They cannot safely store account-DEK envelopes. Do not overload attachment_id with a sentinel or misuse this table. Before multi-device account sync is enabled, add a dedicated account-key-envelope table/RPC with active-device authorization, unique (user, epoch, recipient device), sender audit, revocation and RLS/service-role constraints. This requires a reviewed migration; not performed in this commit.
+
+## Implementation status
+
+This branch adds a pure WebCrypto client primitive module. It does not initialize accounts, persist DEKs, modify rv1, upload envelopes, or activate sync. Those integrations remain intentionally gated until account-envelope storage and recovery format are approved and tested.
