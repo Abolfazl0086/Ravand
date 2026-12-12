@@ -123,3 +123,12 @@ Supabase live project was migrated for epoch authority and the sync Edge Functio
 `ravand-e2ee-sync.js` is loaded by both web entry documents. It translates the v1 AES-GCM record envelope into the existing sync RPC binary field (12-byte nonce concatenated with ciphertext+tag, base64 transport), and reverses that representation on pull. It builds record AAD from the account UUID, entity type/id, server-assigned revision (expected revision + 1), operation, and epoch. Mutations use stable caller-provided mutation IDs and include encrypted base snapshots for revisions above zero; absent base snapshots are rejected to avoid silently creating incomplete conflict records.
 
 The adapter's `applyPageAndAck` decrypts the entire page, awaits a host-provided durable local-transaction callback, and only then acknowledges the cursor. The host callback must commit before resolving. Ciphertext-only page handling is fail-closed: a plaintext record, missing key epoch, malformed ciphertext, unsupported suite, or authentication failure prevents the callback and therefore prevents acknowledgement. This adapter is plumbing; the app's local task/project persistence has not yet been connected to it, and there is no automatic background sync enabled.
+
+
+## Epoch enforcement (2026-12-12)
+
+- A device-gated `get_account_key_epoch` RPC is deployed; it is executable by service_role only and calls the active-device assertion.
+- When an account epoch exists, the Sync Edge Function rejects plaintext mutations, wrong/missing encryption version or key epoch, and revision>0 mutations without an encrypted base snapshot bound to the same current epoch. Legacy accounts without an initialized account-key epoch retain their existing sync mode until explicitly bootstrapped.
+- Encrypted conflict merges are also required to carry v1 ciphertext at the authoritative current epoch; plaintext merge payloads are refused.
+- First-device DEK and local self-envelope are persisted in a single IndexedDB transaction before epoch 1 is initialized. Retry repairs the case where local persistence succeeded but the server epoch RPC did not. If server epoch exists but local epoch-1 material is absent, bootstrap refuses to mint a replacement key and signals recovery instead.
+- Device enrollment imports only the envelope for the server-authoritative current epoch; it does not silently fall back to a stale historical envelope.
