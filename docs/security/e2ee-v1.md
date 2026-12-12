@@ -106,7 +106,7 @@ Operational status: the dedicated account-envelope and epoch migrations have bee
 - `RavandSync.setAccountKeyEpoch`, `putAccountKeyEnvelope`, and `getAccountKeyEnvelopes` expose the client calls.
 - `RavandE2EEv1.persistAccountDek/loadAccountDek/listAccountDekEpochs` persist only non-extractable AES-GCM CryptoKey objects in IndexedDB. Raw DEK bytes are not persisted by these methods. IndexedDB structured-clone support is a platform requirement; failure must stop E2EE rather than downgrade.
 
-Supabase live project was migrated for epoch authority and the sync Edge Function was deployed (active version 9, JWT verification remains enabled). This still does not activate encrypted entity sync: no application-level DEK bootstrap/rotation coordinator or rv1 payload conversion has been wired into the UI/data store, and no authenticated multi-device E2E test has been run.
+Supabase live project was migrated for epoch authority and the sync Edge Function was deployed (active version 11, JWT verification remains enabled). This still does not activate encrypted entity sync: no application-level DEK bootstrap/rotation coordinator or rv1 payload conversion has been wired into the UI/data store, and no authenticated multi-device E2E test has been run.
 
 
 ## Coordinator implementation note (2026-12-12)
@@ -132,3 +132,10 @@ The adapter's `applyPageAndAck` decrypts the entire page, awaits a host-provided
 - Encrypted conflict merges are also required to carry v1 ciphertext at the authoritative current epoch; plaintext merge payloads are refused.
 - First-device DEK and local self-envelope are persisted in a single IndexedDB transaction before epoch 1 is initialized. Retry repairs the case where local persistence succeeded but the server epoch RPC did not. If server epoch exists but local epoch-1 material is absent, bootstrap refuses to mint a replacement key and signals recovery instead.
 - Device enrollment imports only the envelope for the server-authoritative current epoch; it does not silently fall back to a stale historical envelope.
+
+
+## Local application model audit (2026-12-12)
+
+The current shell's authoritative working state is the closure model `S`, persisted synchronously to `localStorage.rv1`. The legacy `karha-v1` writer is lossy and is not a suitable sync source. Attachments are stored separately in IndexedDB `karha-files` object store `f`; their metadata is referenced from task records. The local model includes projects, tasks, nested project categories, project board/knowledge data (`kb`), notes, recurring-task overrides, and UI/preferences. Existing local IDs are mixed-format rather than UUIDs, and task→project/category relationships rely on those IDs.
+
+A detailed audit and staged integration plan is in `docs/security/local-sync-integration-audit.md`. No local-to-cloud identity migration, outbox, import/apply transaction, or user-facing sync activation has been performed. Do not upload whole rv1 snapshots or enable encrypted sync on existing accounts until the codec, identity mapping, durable encrypted outbox, rollback, and legacy-data migration have been implemented and tested.
