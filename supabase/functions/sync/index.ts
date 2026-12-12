@@ -138,6 +138,18 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    if (body.action === "trusted_device_agreement_key_get") {
+      if (!isUuid(body.targetDeviceId)) return json({ error: "invalid_target_device_id" }, 400);
+      const { data, error } = await admin.rpc("get_trusted_device_agreement_key", {
+        p_user_id: userId, p_device_id: body.targetDeviceId,
+      });
+      if (error) {
+        console.error("Trusted device agreement-key lookup rejected:", error.code ?? "database_error");
+        return json({ error: "trusted_device_key_lookup_rejected" }, 409);
+      }
+      return json(data);
+    }
+
     if (body.action === "account_epoch_get") {
       const { data, error } = await admin.rpc("get_account_key_epoch", {
         p_user_id: userId, p_device_id: body.deviceId,

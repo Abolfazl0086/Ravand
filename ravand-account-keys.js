@@ -65,8 +65,11 @@
   assert(Number.isInteger(epoch)&&epoch>=1&&typeof senderDeviceId==='string'&&typeof envelope==='string','invalid_account_envelope_record');
   const accountId=session.user.id,device=await localDevice(accountId,deviceId);
   const opened=await root.RavandE2EEv1.unwrapAccountDek(envelope,device.agreementPrivate,{accountId,epoch,senderDeviceId,targetDeviceId:deviceId});
-  try{await root.RavandE2EEv1.persistAccountDek(accountId,epoch,opened.key);return {accepted:true,epoch};}
-  finally{opened.raw.fill(0);}
+  try{
+   const selfEnvelope=await root.RavandE2EEv1.wrapAccountDek(opened.raw,unb64(device.agreementPublic),{accountId,epoch,senderDeviceId:deviceId,targetDeviceId:deviceId});
+   await root.RavandE2EEv1.persistAccountDekAndSelfEnvelope(accountId,epoch,opened.key,deviceId,selfEnvelope);
+   return {accepted:true,epoch,selfEnvelopeStored:true};
+  }finally{opened.raw.fill(0);}
  }
  async function receiveLatestEnvelope(session,deviceId){
   requireModules();assert(session?.user?.id&&!session.user.is_anonymous,'registered_account_required');
