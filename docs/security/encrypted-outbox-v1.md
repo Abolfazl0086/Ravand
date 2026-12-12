@@ -9,7 +9,8 @@ Status: opt-in primitive only; not wired into rv1 mutations or scheduled network
 - Stores only the encrypted record envelope (base64 JSON) and necessary routing/revision/retry metadata. Domain plaintext is not put in the row.
 - Revision > 0 requires a base snapshot; revision 0 forbids one. The base is separately encrypted.
 - A stable mutation UUID is generated at enqueue and retained across retries.
-- Pending rows are removed only by explicit acknowledge(), which the future transport must call only after the server confirms the mutation IDs.
+- The explicit pushPending() drain calls the existing authenticated Sync push transport; it acknowledges/deletes only mutation IDs whose server result is applied or duplicate-of-applied. Conflict/rejected/deferred outcomes are retained as blocked for explicit handling.
+- Network failures leave rows durable and schedule a retry delay; mutation UUIDs remain stable across attempts. No background scheduler is installed.
 
 ## Deliberate limitations
 - This is not yet a full atomic local-domain-mutation + outbox transaction. The current rv1 save boundary is synchronous and catches storage errors; do not claim queued durability for UI changes.
@@ -19,7 +20,7 @@ Status: opt-in primitive only; not wired into rv1 mutations or scheduled network
 - Database version is upgraded to 3 while preserving the existing `deks` and `local-wraps` stores.
 
 ## Next integration gates
-1. Inspect/confirm apply_sync_batch's exact mutation schema and response idempotency contract.
+1. Confirmed live SQL contract: apply_sync_batch expects mutationId/entityType/entityId/operation/expectedRevision and encryptedPayloadBase64 with encryptionVersion/keyEpoch; revision conflicts return conflict and mutation replay returns duplicate with original_status. Client wire is mapped to that schema.
 2. Build versioned rv1 domain codec and cloud UUID mapping with fixture coverage.
 3. Introduce explicit async domain mutation service and atomic IndexedDB transaction for mutation metadata + encrypted outbox.
 4. Implement authenticated push/pull staging, durable apply, cursor commit only after successful decrypt/apply, and server-confirmed ack.
