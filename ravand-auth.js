@@ -1,0 +1,102 @@
+(function(){
+'use strict';
+const URL='https://yubzeruocbthzrgnenqh.supabase.co',KEY='sb_publishable_S39Y292pmmI2gZNCqvWZkg_s7qO2t5s';
+let client=null,session=null,mode='email',busy=false,pendingEmail=null;
+const css=`
+#rv-auth-overlay{position:fixed;inset:0;z-index:100000;background:#0009;backdrop-filter:blur(7px);display:none;place-items:center;padding:16px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
+#rv-auth-overlay.open{display:grid}
+#rv-auth-card{width:min(440px,100%);max-height:92dvh;overflow:auto;background:var(--card,#10211f);color:var(--tx,#f0f7f5);border:1px solid var(--bd,#1d3732);border-radius:24px;padding:22px;box-shadow:0 20px 70px #0008}
+#rv-auth-card h2{font-size:21px;margin:0 0 8px}#rv-auth-card p{color:var(--mu,#9baeaa);line-height:1.9;margin:8px 0}
+#rv-auth-card label{display:block;font-size:13px;margin:12px 0 6px}
+#rv-auth-card input{width:100%;padding:12px;border:1px solid var(--bd,#1d3732);border-radius:12px;background:var(--card2,#0b1917);color:inherit;box-sizing:border-box;direction:ltr;text-align:left}
+#rv-auth-card .rv-actions{display:grid;gap:9px;margin-top:16px}
+#rv-auth-card button{border:1px solid var(--bd,#1d3732);border-radius:13px;padding:11px 14px;cursor:pointer;color:inherit;background:var(--card2,#0b1917)}
+#rv-auth-card button.primary{background:#20c99b;color:#04271f;border:0;font-weight:700}
+#rv-auth-card button:disabled{opacity:.55}#rv-auth-card .rv-close{float:left;border-radius:50%;width:36px;height:36px;padding:0}
+#rv-auth-msg{font-size:13px;min-height:24px;overflow-wrap:anywhere}#rv-auth-msg.error{color:#ff6978}#rv-auth-msg.ok{color:#39d8a6}
+`;
+function el(tag,attrs={},txt){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt!=null)n.textContent=txt;return n}
+function mount(){
+ if(document.getElementById('rv-auth-overlay'))return;
+ const st=el('style');st.textContent=css;document.head.appendChild(st);
+ const ov=el('div',{id:'rv-auth-overlay',role:'dialog','aria-modal':'true','aria-label':'حساب کاربری Ravand'});
+ ov.innerHTML='<section id="rv-auth-card"><button class="rv-close" id="rv-auth-close" aria-label="بستن">×</button><h2>حساب Ravand</h2><p id="rv-auth-sub">برای همگام‌سازی و نگهداری امن اطلاعات، وارد حساب شو یا حساب مهمان بساز.</p><div id="rv-auth-body"></div><p id="rv-auth-msg" aria-live="polite"></p></section>';
+ document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('#rv-auth-close').onclick=close;
+}
+function body(){return document.getElementById('rv-auth-body')}function msg(t,kind=''){const n=document.getElementById('rv-auth-msg');n.textContent=t||'';n.className=kind}
+function open(){mount();render();document.getElementById('rv-auth-overlay').classList.add('open');}
+function close(){const n=document.getElementById('rv-auth-overlay');if(n)n.classList.remove('open')}
+function render(){
+ const b=body();if(!b)return;b.replaceChildren();
+ if(session){
+  const u=session.user,identity=u.email||('مهمان · '+u.id.slice(0,8));
+  b.append(el('p',{},'وضعیت: '+(u.is_anonymous?'حساب مهمان':'حساب ایمیل')) ,el('p',{},identity));
+  const actions=el('div',{class:'rv-actions'});if(u.is_anonymous){actions.append(el('button',{id:'rv-link-email',class:'primary'},'ارتقای حساب مهمان به ایمیل'));actions.append(el('button',{id:'rv-device-bootstrap'},'اعتمادسازی اولین دستگاه'));}actions.append(el('button',{id:'rv-device-request'},'درخواست افزودن دستگاه با QR'));actions.append(el('button',{id:'rv-device-approve'},'تأیید درخواست دستگاه'));actions.append(el('button',{id:'rv-device-finish'},'تکمیل ثبت دستگاه تأییدشده'));actions.append(el('button',{id:'rv-signout'},'خروج از حساب'));b.append(actions);
+  const link=b.querySelector('#rv-link-email');if(link)link.onclick=()=>{mode='link';render();};const dev=b.querySelector('#rv-device-bootstrap');if(dev)dev.onclick=async()=>{if(busy)return;if(!window.RavandDevice){msg('ماژول اعتمادسازی بارگذاری نشده است.','error');return}busy=true;dev.disabled=true;msg('در حال ثبت و اعتمادسازی امن دستگاه…');try{await window.RavandDevice.bootstrap(client,session);msg('اعتمادسازی دستگاه انجام شد.','ok');}catch(e){msg(String(e.message||e),'error')}finally{busy=false;if(dev.isConnected)dev.disabled=false}};
+ const req=b.querySelector('#rv-device-request');if(req)req.onclick=async()=>{try{const d=await window.RavandDevice.requestApproval(session);window.prompt('QR payload را به دستگاه قبلی منتقل کن:',d.qrPayload);msg('درخواست دستگاه ساخته شد؛ روی دستگاه قبلی تأییدش کن.','ok')}catch(e){msg(String(e.message||e),'error')}};
+ const fin=b.querySelector('#rv-device-finish');if(fin)fin.onclick=async()=>{try{const challengeId=window.prompt('شناسه challenge را وارد کن:');if(!challengeId)return;const devices=await window.RavandDevice.all(),mine=devices.filter(x=>x.userId===session.user.id&&x.registrationMessage);if(!mine.length)throw Error('اطلاعات ثبت دستگاه pending در این مرورگر پیدا نشد.');const id=window.prompt('شناسه دستگاه pending:\\n'+mine.map(x=>x.deviceId).join('\\n'),mine[mine.length-1].deviceId);if(!id)return;await window.RavandDevice.completeApproved(session,challengeId,id);msg('ثبت دستگاه تکمیل شد.','ok')}catch(e){msg(String(e.message||e),'error')}};
+ const ap=b.querySelector('#rv-device-approve');if(ap)ap.onclick=async()=>{try{const list=await window.RavandDevice.all(),mine=list.filter(x=>x.userId===session.user.id);if(!mine.length)throw Error('کلید دستگاهی در این مرورگر ثبت نشده.');const id=window.prompt('شناسه دستگاه تأییدکننده:\\n'+mine.map(x=>x.deviceId).join('\\n'),mine[0].deviceId);if(!id)return;let payload=window.prompt('QR payload یا challengeId دستگاه جدید:');if(!payload)return;let challengeId=payload.trim();try{const j=JSON.parse(challengeId);challengeId=j.challengeId||j.challenge_id||challengeId}catch{}await window.RavandDevice.approve(session,challengeId,id);msg('درخواست تأیید شد؛ در دستگاه جدید ثبت نهایی را انجام بده.','ok')}catch(e){msg(String(e.message||e),'error')}};
+  b.querySelector('#rv-signout').onclick=async()=>{if(busy)return;busy=true;try{const {error}=await client.auth.signOut();if(error)throw error;session=null;render();msg('از حساب خارج شدی.','ok')}catch(e){msg(friendly(e),'error')}finally{busy=false}};
+  if(mode==='link'&&!u.is_anonymous){msg('این حساب ایمیلی دارد.')}else if(mode==='link'){emailForm(true)}
+  return;
+ }
+ const intro=el('p',{},'ورود با کد یک‌بارمصرف ایمیل یا استفاده از حساب مهمان.');
+ const form=el('div');form.innerHTML='<label for="rv-auth-email">ایمیل</label><input id="rv-auth-email" type="email" autocomplete="email" placeholder="name@example.com" required><div class="rv-actions"><button class="primary" id="rv-auth-send">ارسال کد ورود / افتتاح حساب</button><button id="rv-auth-guest">ادامه به‌صورت مهمان</button></div>';
+ b.append(intro,form);form.querySelector('#rv-auth-send').onclick=sendOtp;form.querySelector('#rv-auth-guest').onclick=guest;
+}
+function emailForm(link){
+ const b=body();b.replaceChildren();b.append(el('p',{},'ایمیل را وارد کن تا حساب مهمان به حساب ایمیلی تبدیل شود.'));
+ const f=el('div');f.innerHTML='<label for="rv-auth-email">ایمیل</label><input id="rv-auth-email" type="email" autocomplete="email" placeholder="name@example.com" required><div class="rv-actions"><button class="primary" id="rv-auth-send">ارسال کد</button><button id="rv-auth-back">بازگشت</button></div>';b.append(f);f.querySelector('#rv-auth-send').onclick=sendOtp;f.querySelector('#rv-auth-back').onclick=()=>{mode='email';render();msg('')};
+}
+function email(){return (document.getElementById('rv-auth-email')?.value||'').trim().toLowerCase()}
+async function sendOtp(){
+ if(busy)return;const e=email();if(!/^\\S+@\\S+\\.\\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
+ busy=true;msg('در حال ارسال کد…');try{
+  if(session?.user?.is_anonymous){
+   const {error}=await client.auth.updateUser({email:e});if(error)throw error;
+   mode='link';pendingEmail=e;
+  }else{
+   const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+   mode='email';
+  }
+  const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
+  b.querySelector('#rv-auth-verify').onclick=()=>verify(e,mode);b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
+ }catch(x){msg(friendly(x),'error')}finally{busy=false}
+}
+async function verify(e,type){
+ if(busy)return;const token=(document.getElementById('rv-auth-token')?.value||'').trim();if(token.length<6){msg('کد کامل را وارد کن.','error');return}
+ busy=true;msg('در حال تأیید…');try{
+  let result;
+  if(type==='link'&&session?.user?.is_anonymous){
+   result=await client.auth.verifyOtp({email:e,token,type:'email_change'});
+  }else{
+   result=await client.auth.verifyOtp({email:e,token,type:'email'});
+  }
+  if(result.error)throw result.error;
+  session=result.data.session||session;mode='email';render();msg('احراز هویت موفق بود.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
+ }catch(x){msg(friendly(x),'error')}finally{busy=false}
+}
+function friendly(e){const s=String(e?.message||e||'خطای ناشناخته');if(/anonymous.*disabled|anonymous sign-ins.*disabled/i.test(s))return 'ورود مهمان در Supabase فعال نیست؛ Anonymous Sign-Ins را فعال کن.';if(/rate limit/i.test(s))return 'محدودیت ارسال کد؛ کمی بعد دوباره تلاش کن.';if(/invalid.*otp|otp.*expired/i.test(s))return 'کد نادرست یا منقضی شده است.';return s}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function guest(){
+ if(busy)return;
+ busy=true;msg('در حال ساخت حساب مهمان…');
+ try{
+  const {data,error}=await client.auth.signInAnonymously();
+  if(error)throw error;
+  session=data.session;mode='email';render();
+  msg('حساب مهمان فعال شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را به حساب متصل کن.','ok');
+  window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
+ }catch(e){msg(friendly(e),'error')}finally{busy=false}
+}
+async function init(){
+ mount();if(!window.supabase?.createClient){msg('کتابخانه Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن.','error');return}
+ client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage,storageKey:'ravand-auth-v1'}});
+ const prior=localStorage.getItem('rv1')||localStorage.getItem('karha-v1');if(prior){try{const parsed=JSON.parse(prior);const snapshot=JSON.stringify(parsed);localStorage.setItem('ravand-local-backup-before-auth',snapshot)}catch(e){console.warn('Ravand pre-auth local snapshot skipped',e)}}
+ const {data}=await client.auth.getSession();session=data.session;client.auth.onAuthStateChange((_event,s)=>{session=s;render();window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session:s}}))});
+ window.RavandAuth={open,close,getSession:()=>session,getClient:()=>client};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-profile-toggle],.global-profile,[data-go="profile"],.av');if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open()}},true);
+ if(new URLSearchParams(location.search).has('auth'))open();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
