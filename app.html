@@ -674,6 +674,20 @@ tasks:[
 {id:8,t:"برنامه‌ریزی مطالعه برای هفته آینده",p:"uni",pr:"low",day:null,done:0}],
 notes:[{t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",tm:"امروز، ۱۴:۳۰"}],pq:"",pst:"all",grid:1,kb:{dev:SEEDKB()},kv:1,pid:"dev",sb:innerWidth>760?1:0,cm:"month",cd:0,pr:{n:"آقا ابوالفضل",a:0},nts:[{id:1,t:"برنامه‌ریزی بهتر، زندگی بهتر ✨",b:"هر شب کارهای فردا را بنویس.",tm:"امروز، ۱۴:۳۰",c:"#f5b23c"},{id:2,t:"ایده‌های جدید اپ",b:"یادآوری و همگام‌سازی ابری.",tm:"دیروز",c:"#31E6C0"}]};
 try{S={...seed,...JSON.parse(localStorage.getItem("rv1")||"{}")}}catch(e){S={...seed}}
+/* Defensive state migration: older/corrupt rv1 payloads must never prevent the first render. */
+try{
+ if(!Array.isArray(S.projects))S.projects=seed.projects.map(x=>({...x}));
+ if(!Array.isArray(S.tasks))S.tasks=seed.tasks.map(x=>({...x}));
+ if(!Array.isArray(S.nts))S.nts=seed.nts.map(x=>({...x}));
+ S.projects=S.projects.filter(x=>x&&typeof x==="object");
+ S.tasks=S.tasks.filter(x=>x&&typeof x==="object");
+ S.nts=S.nts.filter(x=>x&&typeof x==="object");
+ if(!S.kb||typeof S.kb!=="object"||Array.isArray(S.kb))S.kb={...seed.kb};
+ if(!S.pr||typeof S.pr!=="object"||Array.isArray(S.pr))S.pr={...seed.pr};
+ const validViews=["home","today","projects","proj","imp","done","calendar","notes","profile","late","plan","note","tags","settings"];
+ if(!validViews.includes(S.view))S.view="home";
+ if(!Number.isFinite(Number(S.sb)))S.sb=innerWidth>760?1:0;
+}catch(stateError){S={...seed,projects:seed.projects.map(x=>({...x})),tasks:seed.tasks.map(x=>({...x})),nts:seed.nts.map(x=>({...x}))};}
 const dn0=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(S.d0!=null&&S.d0!==dn0)S.tasks.forEach(t=>{if(t.day!=null)t.day+=S.d0-dn0});S.d0=dn0;S.cd=0;S.day=0;S.cs=null;
 const save=()=>{if(window.__ravandStorageWriteBlocked)return;try{localStorage.setItem("rv1",JSON.stringify(S))}catch(e){}};
 const proj=id=>S.projects.find(p=>p.id===id)||(id===""?{n:"بدون پروژه",c:"#9BAEAA",id:""}:S.projects[0]);
