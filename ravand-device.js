@@ -28,7 +28,7 @@ async function bootstrap(client,session){
  const deviceId=uuid();
  await save({deviceId,userId:session.user.id,signingPrivate,agreementPrivate,signingPublic:b64(edPub),agreementPublic:b64(xPub),createdAt:Date.now()});
  const issued=await call(session,{action:'issue',deviceId,signingPublicKey:b64(edPub),agreementPublicKey:b64(xPub),deviceLabel:'Ravand trusted device',platform:'webcrypto',bootstrapFirstDevice:true,recoverySecret:recoveryB64});
- await call(session,{action:'recover',challengeId:issued.challengeId,recoverySecret:recoveryB64});
+ // The issue RPC already marks a no-device bootstrap challenge approved and stores its recovery hash.
  const sig=await crypto.subtle.sign({name:'Ed25519'},signingPrivate,new TextEncoder().encode(issued.deviceSigningMessage));
  await call(session,{action:'complete',challengeId:issued.challengeId,signature:b64(sig)});
  return {deviceId,signingFingerprint:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',edPub)),b=>b.toString(16).padStart(2,'0')).join('')};
