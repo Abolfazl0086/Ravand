@@ -10,7 +10,7 @@ async function load(id){const d=await db();return new Promise((res,rej)=>{const 
 async function all(){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('keys','readonly'),q=t.objectStore('keys').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
 async function call(session,body){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':anon,'Authorization':'Bearer '+session.access_token},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j}
 async function bootstrap(client,session){
- if(!session?.user?.is_anonymous)throw Error('ثبت اولیه دستگاه فعلاً فقط برای حساب مهمان پشتیبانی می‌شود.');
+ if(!session?.user?.id)throw Error('ابتدا وارد حساب شو.');
  if(!crypto?.subtle||!indexedDB)throw Error('این مرورگر WebCrypto یا ذخیره‌سازی امن کلید را پشتیبانی نمی‌کند.');
  if(!crypto.randomUUID)throw Error('مولد شناسه امن این مرورگر در دسترس نیست.');
  const recovery=new Uint8Array(32);crypto.getRandomValues(recovery);const recoveryB64=b64(recovery);
