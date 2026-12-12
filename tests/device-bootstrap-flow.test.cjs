@@ -1,0 +1,2 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const source=fs.readFileSync(require('node:path').join(__dirname,'..','ravand-device.js'),'utf8');
+test('first-device bootstrap uses preapproved bootstrap challenge and does not re-approve via recovery RPC',()=>{assert.match(source,/bootstrapFirstDevice:true/);assert.match(source,/action:'complete',challengeId:issued\.challengeId/);assert.doesNotMatch(source,/action:'recover',challengeId:issued\.challengeId/);});
