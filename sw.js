@@ -1,6 +1,6 @@
 /* Ravand Service Worker — offline app shell and automatic desktop updates */
 'use strict';
-const CACHE_NAME = 'ravand-shell-v59';
+const CACHE_NAME = 'ravand-shell-v60';
 const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icons/ravand-192.png'];
 self.addEventListener('install', event => { event.waitUntil((async () => { const cache = await caches.open(CACHE_NAME); await cache.addAll(APP_SHELL.map(path => new Request(path, {cache:'reload'}))); })()); });
 self.addEventListener('message', event => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
