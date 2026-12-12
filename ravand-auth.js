@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const URL='https://yubzeruocbthzrgnenqh.supabase.co',KEY='sb_publishable_S39Y292pmmI2gZNCqvWZkg_s7qO2t5s';
-let client=null,session=null,mode='email',busy=false,pendingEmail=null;
+let client=null,session=null,mode='email',busy=false,pendingEmail=null;const provisionedUsers=new Set(),provisioningUsers=new Map();
 const css=`
 #rv-auth-overlay{position:fixed;inset:0;z-index:100000;background:#0009;backdrop-filter:blur(7px);display:none;place-items:center;padding:16px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
 #rv-auth-overlay.open{display:grid}
@@ -73,8 +73,16 @@ async function verify(e,type){
    result=await client.auth.verifyOtp({email:e,token,type:'email'});
   }
   if(result.error)throw result.error;
-  session=result.data.session||session;mode='email';render();msg('احراز هویت موفق بود.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
+  session=result.data.session||session;mode='email';render();const provisioned=await provisionAccount(session);msg(provisioned?'احراز هویت و آماده‌سازی حساب موفق بود.':'ورود انجام شد؛ آماده‌سازی پروفایل سمت سرور ناموفق بود، دوباره وارد شو یا اتصال را بررسی کن.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
  }catch(x){msg(friendly(x),'error')}finally{busy=false}
+}
+async function provisionAccount(s){
+ if(!s?.user?.id||!client)return false;
+ const uid=s.user.id;if(provisionedUsers.has(uid))return true;if(provisioningUsers.has(uid))return provisioningUsers.get(uid);
+ const job=(async()=>{const meta=s.user.user_metadata||{};let timezone=null;try{timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||null}catch{}
+  const {error}=await client.rpc('bootstrap_current_user',{p_display_name:meta.full_name||meta.name||null,p_locale:'fa-IR',p_timezone:timezone});
+  if(error)throw error;provisionedUsers.add(uid);return true;
+ })();provisioningUsers.set(uid,job);try{return await job}catch(e){console.warn('Ravand account provisioning failed',e);return false}finally{provisioningUsers.delete(uid)}
 }
 function friendly(e){const s=String(e?.message||e||'خطای ناشناخته');if(/anonymous.*disabled|anonymous sign-ins.*disabled/i.test(s))return 'ورود مهمان در Supabase فعال نیست؛ Anonymous Sign-Ins را فعال کن.';if(/rate limit/i.test(s))return 'محدودیت ارسال کد؛ کمی بعد دوباره تلاش کن.';if(/invalid.*otp|otp.*expired/i.test(s))return 'کد نادرست یا منقضی شده است.';return s}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -84,8 +92,8 @@ async function guest(){
  try{
   const {data,error}=await client.auth.signInAnonymously();
   if(error)throw error;
-  session=data.session;mode='email';render();
-  msg('حساب مهمان فعال شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را به حساب متصل کن.','ok');
+  session=data.session;mode='email';render();const provisioned=await provisionAccount(session);
+  msg(provisioned?'حساب مهمان ساخته و در سرور آماده شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را پیوند بده.':'حساب مهمان ساخته شد، اما آماده‌سازی پروفایل سرور ناموفق بود. اتصال را بررسی و دوباره وارد شو.','ok');
   window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
  }catch(e){msg(friendly(e),'error')}finally{busy=false}
 }
@@ -93,7 +101,7 @@ async function init(){
  mount();if(!window.supabase?.createClient){msg('کتابخانه Supabase بارگذاری نشد. اتصال اینترنت را بررسی کن.','error');return}
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:localStorage,storageKey:'ravand-auth-v1'}});
  const prior=localStorage.getItem('rv1')||localStorage.getItem('karha-v1');if(prior){try{const parsed=JSON.parse(prior);const snapshot=JSON.stringify(parsed);localStorage.setItem('ravand-local-backup-before-auth',snapshot)}catch(e){console.warn('Ravand pre-auth local snapshot skipped',e)}}
- const {data}=await client.auth.getSession();session=data.session;client.auth.onAuthStateChange((_event,s)=>{session=s;render();window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session:s}}))});
+ const {data}=await client.auth.getSession();session=data.session;if(session)await provisionAccount(session);client.auth.onAuthStateChange((_event,s)=>{session=s;render();window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session:s}}));if(s)setTimeout(()=>{provisionAccount(s)},0)});
  window.RavandAuth={open,close,getSession:()=>session,getClient:()=>client};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-profile-toggle],.global-profile,[data-go="profile"],.av');if(b){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open()}},true);
  if(new URLSearchParams(location.search).has('auth'))open();
