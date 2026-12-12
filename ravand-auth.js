@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const URL='https://yubzeruocbthzrgnenqh.supabase.co',KEY='sb_publishable_S39Y292pmmI2gZNCqvWZkg_s7qO2t5s';
-let client=null,session=null,mode='email',busy=false;
+let client=null,session=null,mode='email',busy=false,pendingEmail=null;
 const css=`
 #rv-auth-overlay{position:fixed;inset:0;z-index:100000;background:#0009;backdrop-filter:blur(7px);display:none;place-items:center;padding:16px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif}
 #rv-auth-overlay.open{display:grid}
@@ -47,24 +47,32 @@ function emailForm(link){
 }
 function email(){return (document.getElementById('rv-auth-email')?.value||'').trim().toLowerCase()}
 async function sendOtp(){
- if(busy)return;const e=email();if(!/^\S+@\S+\.\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
+ if(busy)return;const e=email();if(!/^\\S+@\\S+\\.\\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
  busy=true;msg('در حال ارسال کد…');try{
-  if(session?.user?.is_anonymous){const {error}=await client.auth.updateUser({email:e});if(error)throw error;}else{const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;}
-  const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد و ورود</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
-  b.querySelector('#rv-auth-verify').onclick=()=>verify(e,session?.user?.is_anonymous?'email_change':'email');b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
+  if(session?.user?.is_anonymous){
+   const {error}=await client.auth.updateUser({email:e});if(error)throw error;
+   mode='link';pendingEmail=e;
+  }else{
+   const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+   mode='email';
+  }
+  const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
+  b.querySelector('#rv-auth-verify').onclick=()=>verify(e,mode);b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
  }catch(x){msg(friendly(x),'error')}finally{busy=false}
 }
 async function verify(e,type){
  if(busy)return;const token=(document.getElementById('rv-auth-token')?.value||'').trim();if(token.length<6){msg('کد کامل را وارد کن.','error');return}
  busy=true;msg('در حال تأیید…');try{
   let result;
-  if(type==='email_change'&&session?.user?.is_anonymous)result=await client.auth.updateUser({email:e});
-  else result=await client.auth.verifyOtp({email:e,token,type:'email'});
+  if(type==='link'&&session?.user?.is_anonymous){
+   result=await client.auth.verifyOtp({email:e,token,type:'email_change'});
+  }else{
+   result=await client.auth.verifyOtp({email:e,token,type:'email'});
+  }
   if(result.error)throw result.error;
   session=result.data.session||session;mode='email';render();msg('احراز هویت موفق بود.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
  }catch(x){msg(friendly(x),'error')}finally{busy=false}
 }
-async function guest(){if(busy)return;busy=true;msg('در حال ایجاد حساب مهمان…');try{const {data,error}=await client.auth.signInAnonymously();if(error)throw error;session=data.session;mode='email';render();msg('حساب مهمان فعال شد.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}))}catch(e){msg(friendly(e),'error')}finally{busy=false}}
 function friendly(e){const s=String(e?.message||e||'خطای ناشناخته');if(/anonymous.*disabled|anonymous sign-ins.*disabled/i.test(s))return 'ورود مهمان در Supabase فعال نیست؛ Anonymous Sign-Ins را فعال کن.';if(/rate limit/i.test(s))return 'محدودیت ارسال کد؛ کمی بعد دوباره تلاش کن.';if(/invalid.*otp|otp.*expired/i.test(s))return 'کد نادرست یا منقضی شده است.';return s}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function init(){
