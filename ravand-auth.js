@@ -53,14 +53,14 @@ function emailForm(link){
 }
 function email(){return (document.getElementById('rv-auth-email')?.value||'').trim().toLowerCase()}
 async function sendOtp(){
- if(busy)return;const e=email();if(!/^\\S+@\\S+\\.\\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
+ if(busy)return;const e=email()||pendingEmail;if(!/^\\S+@\\S+\\.\\S+$/.test(e)){msg('ایمیل معتبر وارد کن.','error');return}
  busy=true;msg('در حال ارسال کد…');try{
   if(session?.user?.is_anonymous){
-   const {error}=await client.auth.updateUser({email:e});if(error)throw error;
-   mode='link';pendingEmail=e;
+   if(mode==='link'&&pendingEmail===e){const {error}=await client.auth.resend({type:'email_change',email:e});if(error)throw error}
+   else{const {error}=await client.auth.updateUser({email:e});if(error)throw error;mode='link';pendingEmail=e}
   }else{
    const {error}=await client.auth.signInWithOtp({email:e,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-   mode='email';
+   mode='email';pendingEmail=e;
   }
   const b=body();b.innerHTML='<p>کد ارسال‌شده به '+esc(e)+' را وارد کن.</p><label for="rv-auth-token">کد یک‌بارمصرف</label><input id="rv-auth-token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل"><div class="rv-actions"><button class="primary" id="rv-auth-verify">تأیید کد</button><button id="rv-auth-resend">ارسال دوباره</button></div>';
   b.querySelector('#rv-auth-verify').onclick=()=>verify(e,mode);b.querySelector('#rv-auth-resend').onclick=sendOtp;msg('کد ارسال شد. پوشه Spam را هم بررسی کن.','ok');
@@ -76,7 +76,7 @@ async function verify(e,type){
    result=await client.auth.verifyOtp({email:e,token,type:'email'});
   }
   if(result.error)throw result.error;
-  session=result.data.session||session;mode='email';render();const provisioned=await provisionAccount(session);msg(provisioned?'احراز هویت و آماده‌سازی حساب موفق بود.':'ورود انجام شد؛ آماده‌سازی پروفایل سمت سرور ناموفق بود، دوباره وارد شو یا اتصال را بررسی کن.','ok');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
+  session=result.data.session||session;mode='email';render();const provisioned=await provisionAccount(session);msg(provisioned?'احراز هویت و آماده‌سازی حساب موفق بود.':'ورود انجام شد؛ آماده‌سازی پروفایل سمت سرور ناموفق بود، دوباره تلاش کن یا اتصال را بررسی کن.',provisioned?'ok':'error');window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
  }catch(x){msg(friendly(x),'error')}finally{busy=false}
 }
 async function provisionAccount(s){
@@ -96,7 +96,7 @@ async function guest(){
   const {data,error}=await client.auth.signInAnonymously();
   if(error)throw error;
   session=data.session;mode='email';render();const provisioned=await provisionAccount(session);
-  msg(provisioned?'حساب مهمان ساخته و در سرور آماده شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را پیوند بده.':'حساب مهمان ساخته شد، اما آماده‌سازی پروفایل سرور ناموفق بود. اتصال را بررسی و دوباره وارد شو.','ok');
+  msg(provisioned?'حساب مهمان ساخته و در سرور آماده شد. برای همگام‌سازی چنددستگاهی بعداً ایمیل را پیوند بده.':'حساب مهمان ساخته شد، اما آماده‌سازی پروفایل سرور ناموفق بود. اتصال را بررسی و دوباره وارد شو.',provisioned?'ok':'error');
   window.dispatchEvent(new CustomEvent('ravand:auth-changed',{detail:{session}}));
  }catch(e){msg(friendly(e),'error')}finally{busy=false}
 }
