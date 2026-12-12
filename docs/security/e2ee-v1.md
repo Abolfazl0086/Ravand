@@ -116,3 +116,10 @@ Supabase live project was migrated for epoch authority and the sync Edge Functio
 - `shareEpochWithApprovedDevice` requires the caller to explicitly assert approval and the server independently requires both source and target device IDs to be active. It must only be called after the app's trusted-device approval flow has verified the target.
 - `acceptEnvelope` accepts the server RPC's snake_case fields or normalized camelCase records and stores only the non-extractable key. It does not by itself mark a device trusted.
 - This is key lifecycle plumbing, not end-to-end sync activation. Do not claim user data is currently E2EE at rest or in transit beyond transport TLS.
+
+
+## Encrypted sync adapter contract
+
+`ravand-e2ee-sync.js` is loaded by both web entry documents. It translates the v1 AES-GCM record envelope into the existing sync RPC binary field (12-byte nonce concatenated with ciphertext+tag, base64 transport), and reverses that representation on pull. It builds record AAD from the account UUID, entity type/id, server-assigned revision (expected revision + 1), operation, and epoch. Mutations use stable caller-provided mutation IDs and include encrypted base snapshots for revisions above zero; absent base snapshots are rejected to avoid silently creating incomplete conflict records.
+
+The adapter's `applyPageAndAck` decrypts the entire page, awaits a host-provided durable local-transaction callback, and only then acknowledges the cursor. The host callback must commit before resolving. Ciphertext-only page handling is fail-closed: a plaintext record, missing key epoch, malformed ciphertext, unsupported suite, or authentication failure prevents the callback and therefore prevents acknowledgement. This adapter is plumbing; the app's local task/project persistence has not yet been connected to it, and there is no automatic background sync enabled.
